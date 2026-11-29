@@ -281,6 +281,12 @@ body.in-shop .sticky { display: none; }
 body.shop-first header, body.shop-first #landing, body.shop-first .banner { order: -3; }
 body.shop-first #range-sec, body.shop-first #shop { order: -2; }
 
+/* picture strip under the main preview */
+.thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.thumb { font: inherit; padding: 4px; border-radius: 8px; border: 2px solid var(--line); background: var(--panel); color: var(--ink-2); cursor: pointer; display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 13px; font-weight: 600; text-align: center; }
+.thumb canvas { width: 100%; height: auto; display: block; border-radius: 5px; }
+.thumb.on { border-color: var(--ink); color: var(--ink); }
+
 </style>
 </head>
 <body>
@@ -418,8 +424,8 @@ body.shop-first #range-sec, body.shop-first #shop { order: -2; }
     <div class="offer">
       <div class="preview">
         <canvas id="poster" class="poster shadow" role="img" aria-label="Preview of the poster: number of parkruns, every week of every year, every finish time and a map of venues"></canvas>
-        <canvas id="mugmock" class="mugmock" role="img" aria-label="Preview of the mug from both sides: a race bib with the number of parkruns, a map, and four numbers"></canvas>
         <canvas id="tile" class="tile-pv" role="img" aria-label="Preview of the chosen product"></canvas>
+        <div class="thumbs" id="thumbs" role="group" aria-label="More pictures"></div>
         <p class="sub" id="preview-note"></p>
       </div>
       <div class="offer-side">
@@ -935,6 +941,26 @@ function drawMapPanel(g, c, S, geo, x, y, w, h) {
   return true;
 }
 
+/* For runners without a map's worth of venues: a dot per finish, and where they ran. */
+function drawYearsPanel(g, c, S, x, y, w, h) {
+  const pad = 60, colW = w * 0.34, dk = c === SKINS.dark;
+  g.fillStyle = c.panel; g.fillRect(x, y, w, h);
+  posterLabel(g, c, 'Every finish, in order  ·  bright = a PB', x + pad, y + 98);
+  drawDotGrid(g, c, S, x + pad, y + 140, w - 2 * pad - colW - 90, h - 140 - pad, dk);
+  const x0 = x + w - pad - colW, top = y + 150, room = h - 150 - pad, vs = S.venues, max = Math.max(1, Math.floor(room / 64));
+  posterLabel(g, c, vs.length === 1 ? 'Home' : 'Where', x0, y + 98);
+  const shown = vs.length > max ? vs.slice(0, max - 1) : vs, rowH = Math.min(86, room / Math.max(1, shown.length + (vs.length > max ? 1 : 0))), size = Math.min(52, rowH * 0.62);
+  shown.forEach((v, i) => {
+    const yy = top + rowH * (i + 0.5) + size * 0.35;
+    g.textAlign = 'right'; g.font = dispFont(size * 1.1); g.fillStyle = c.ink;
+    const cnt = '×' + v.visits; g.fillText(cnt, x0 + colW, yy);
+    const cw = g.measureText(cnt).width + 30;
+    g.textAlign = 'left'; g.font = bodyFont(size, 600);
+    g.fillText(clipText(g, v.event, colW - cw), x0, yy);
+  });
+  if (vs.length > max) { g.font = bodyFont(size * 0.8, 500); g.fillStyle = c.ink2; g.textAlign = 'left'; g.fillText('and ' + (vs.length - shown.length) + ' more', x0, top + rowH * (shown.length + 0.5) + size * 0.3); }
+}
+
 function drawPoster(canvas, S, name, skinName, scale, opts) {
   opts = opts || {};
   const c = SKINS[skinName] || SKINS.light, W = POSTER.w, H = POSTER.h, M = 230, IW = W - 2 * M;
@@ -960,11 +986,7 @@ function drawPoster(canvas, S, name, skinName, scale, opts) {
   g.fillStyle = c.onHi; g.textAlign = 'center';
   g.fillText(title, W / 2, y + TH / 2 + tSize * 0.355);
   y += TH + 40;
-  const facts = [[String(S.venues.length), S.venues.length === 1 ? 'venue' : 'venues']];
-  if (S.year) facts.push([String(S.newVenues), S.newVenues === 1 ? 'new venue' : 'new venues']);
-  else if (S.countries.length > 1) facts.push([String(S.countries.length), 'countries']);
-  facts.push([S.km.toLocaleString('en-GB'), 'kilometres']);
-  facts.push([String(S.weekStreak.len), S.weekStreak.len === 1 ? 'week' : 'weeks in a row']);
+  const facts = pickStats(S, 4, wd, true);
   const fw = IW / facts.length;
   facts.forEach((f, i) => {
     const x = M + i * fw;
@@ -1097,29 +1119,8 @@ function drawPoster(canvas, S, name, skinName, scale, opts) {
   // map, or the venue list when positions are not available
   y += 70;
   const bottom = H - M - 120;
-  if (!drawMapPanel(g, c, S, opts.geo, M, y, IW, bottom - y)) {
-    const names = [];
-    for (const r of S.runs) if (!names.includes(r.event)) names.push(r.event);
-    rule(y, c.line, 3);
-    label(names.length === 1 ? 'Home' : 'Every venue, in order of first visit', M, y + 90);
-    const top = y + 130, sep = '   ·   ';
-    const wrap = size => {
-      g.font = bodyFont(size, 500);
-      const lines = []; let cur = '';
-      for (const nm of names) {
-        const t = cur ? cur + sep + nm : nm;
-        if (!cur || g.measureText(t).width <= IW) cur = t; else { lines.push(cur); cur = nm; }
-      }
-      lines.push(cur);
-      return lines;
-    };
-    let size = 56, lines = wrap(size);
-    while (size > 24 && lines.length * size * 1.45 > bottom - top) { size -= 2; lines = wrap(size); }
-    const maxLines = Math.max(1, Math.floor((bottom - top) / (size * 1.45)));
-    if (lines.length > maxLines) { lines = lines.slice(0, maxLines); lines[maxLines - 1] = clipText(g, lines[maxLines - 1] + sep + 'and more', IW); }
-    g.fillStyle = c.ink; g.textAlign = 'left';
-    lines.forEach((ln, i) => g.fillText(clipText(g, ln, IW), M, top + size + i * size * 1.45));
-  }
+  if (mapWorthIt(S, opts.geo)) drawMapPanel(g, c, S, opts.geo, M, y, IW, bottom - y);
+  else drawYearsPanel(g, c, S, M, y, IW, bottom - y);
 
   // footer
   g.font = bodyFont(38, 500); g.fillStyle = c.ink2; g.textAlign = 'left';
@@ -1150,39 +1151,69 @@ function spaced(g, text, x, y, px) {
   if ('letterSpacing' in g) g.letterSpacing = '0px';
 }
 
-/* Race-bib design: bib with the count on one face, the country map opposite the handle, four numbers on the other face. */
+/* Up to n headline numbers, chosen so a runner who has stuck to one venue gets numbers as strong as a tourist's. */
+function pickStats(S, n, wd, skipCount) {
+  const out = [], home = S.home, years = new Date(S.last.t).getUTCFullYear() - new Date(S.first.t).getUTCFullYear() + 1;
+  const add = (v, l) => { if (out.length < n) out.push([String(v), l]); };
+  if (!skipCount) add(S.count, S.count === 1 ? wd[0] : wd[1]);
+  if (S.venues.length >= 5) add(S.venues.length, 'VENUES');
+  if (S.countries.length >= 2) add(S.countries.length, 'COUNTRIES');
+  add(S.km.toLocaleString('en-GB'), 'KILOMETRES');
+  add(fmtTime(S.fastest.secs), 'FASTEST');
+  if (S.weekStreak.len >= 4) add(S.weekStreak.len, 'WEEKS IN A ROW');
+  if (S.venues.length < 5 && home.visits >= 5) add(home.visits, 'AT ' + home.event.toUpperCase());
+  if (years >= 2) add(years, 'YEARS');
+  add(Math.round(S.secs / 3600), 'HOURS ON THE COURSE');
+  if (S.bestAg) add(S.bestAg.ag.toFixed(1) + '%', 'BEST AGE GRADE');
+  if (S.venues.length >= 2) add(S.venues.length, S.venues.length === 1 ? 'VENUE' : 'VENUES');
+  return out;
+}
+/* A map earns its place once there are a handful of dots on it. */
+function mapWorthIt(S, geo) {
+  const M = geo ? mapParts(S) : null;
+  return M && M.main.length >= 5 ? M : null;
+}
+/* One dot per finish, in order, filling the box whatever the count. Dots that were a personal best at the time are bright.
+   This stands in for the map when a runner has not been to a map's worth of venues. */
+function drawDotGrid(g, c, S, x, y, w, h, dk) {
+  const n = S.runs.length, cols = Math.max(1, Math.ceil(Math.sqrt(n * w / h))), rows = Math.ceil(n / cols);
+  const cell = Math.min(w / cols, h / rows), r = cell * 0.38, x0 = x + (w - cols * cell) / 2, y0 = y + (h - rows * cell) / 2;
+  S.runs.forEach((run, i) => {
+    g.beginPath(); g.arc(x0 + (i % cols + 0.5) * cell, y0 + (Math.floor(i / cols) + 0.5) * cell, r, 0, Math.PI * 2);
+    g.fillStyle = run.careerBest ? (dk ? c.hi : c.s2) : (dk ? '#56695E' : c.s1);
+    g.fill();
+  });
+}
+
+/* Mug wrap: the number on a race bib on one face, the map (or a dot per finish) opposite the handle, four headline numbers on the other face. */
 function drawMug(canvas, S, name, skinName, scale, opts) {
   opts = opts || {};
-  const c = mugSkin(skinName);
+  const c = mugSkin(skinName), wd = opts.word || ['PARKRUN', 'PARKRUNS'];
   canvas.width = Math.round(MUG.w * scale); canvas.height = Math.round(MUG.h * scale);
   const g = canvas.getContext('2d');
   g.setTransform(scale, 0, 0, scale, 0, 0);
   g.fillStyle = c.ground; g.fillRect(0, 0, MUG.w, MUG.h);
   g.textBaseline = 'alphabetic';
-
-  // left face: the bib
-  const wd = opts.word || ['PARKRUN', 'PARKRUNS'];
   drawBib(g, 120, 120, 850, S, name, c, wd, c.ground, !c.dark);
 
-  // opposite the handle: the country map
-  const M = opts.geo ? mapParts(S) : null;
+  const M = mapWorthIt(S, opts.geo);
   if (M) {
     drawCountryMap(g, c, opts.geo, M, 1045, 130, 385, MUG.h - 360, 0.6, c.dark ? c.hi : c.s2);
     g.fillStyle = c.ink; g.textAlign = 'center'; g.font = bodyFont(34, 600);
-    spaced(g, M.main.length + (M.main.length === 1 ? ' VENUE' : ' VENUES'), 1237, MUG.h - 168, 5);
+    spaced(g, M.main.length + ' VENUES', 1237, MUG.h - 168, 5);
     if (M.home.geo.country) {
       g.fillStyle = c.ink2; g.font = bodyFont(28, 600);
       spaced(g, clipText(g, M.home.geo.country.toUpperCase(), 380), 1237, MUG.h - 122, 4);
     }
+  } else {
+    drawDotGrid(g, c, S, 1062, 140, 356, MUG.h - 390, c.dark);
+    g.fillStyle = c.ink; g.textAlign = 'center'; g.font = bodyFont(34, 600);
+    spaced(g, 'EVERY FINISH', 1237, MUG.h - 168, 5);
+    g.fillStyle = c.ink2; g.font = bodyFont(28, 600);
+    spaced(g, 'BRIGHT = A PB', 1237, MUG.h - 122, 4);
   }
 
-  // right face: four numbers
-  const cells = [
-    [String(S.venues.length), S.venues.length === 1 ? 'VENUE' : 'VENUES'],
-    S.countries.length > 1 ? [String(S.countries.length), 'COUNTRIES'] : [String(S.weekStreak.len), 'WEEKS IN A ROW'],
-    [S.km.toLocaleString('en-GB'), 'KILOMETRES'],
-    [fmtTime(S.fastest.secs), 'FASTEST']
-  ];
+  const cells = pickStats(S, 4, wd, true);
   const gx = 1500, cw = 440, gapX = 40, rowH = (MUG.h - 300) / 2;
   cells.forEach((cell, i) => {
     const x = gx + (i % 2) * (cw + gapX), y = 150 + Math.floor(i / 2) * rowH;
@@ -1192,7 +1223,9 @@ function drawMug(canvas, S, name, skinName, scale, opts) {
     fitFont(g, cell[0], px => dispFont(px), 230, cw - 10, 110);
     g.fillText(cell[0], x, y + 250);
     g.fillStyle = c.dark ? c.ink : c.ink2; g.font = bodyFont(38, 600);
-    spaced(g, cell[1], x, y + 322, 5);
+    if ('letterSpacing' in g) g.letterSpacing = '5px';
+    g.fillText(clipText(g, cell[1], cw), x, y + 322);
+    if ('letterSpacing' in g) g.letterSpacing = '0px';
   });
 }
 
@@ -1237,78 +1270,192 @@ function artStart(canvas, w, h, scale, fill) {
   g.textBaseline = 'alphabetic';
   return g;
 }
-/* Greetings card front, 7 x 5 in portrait: 1500 x 2100 px at 300 dpi. */
-function drawCardArt(canvas, S, name, skinName, scale, opts) {
-  opts = opts || {};
-  const c = SKINS[skinName] || SKINS.light, W = 1500, H = 2100, g = artStart(canvas, W, H, scale, c.ground);
-  drawBib(g, 180, 170, 1140, S, name, c, opts.word || ['PARKRUN', 'PARKRUNS'], c.ground, false);
-  const cells = [[String(S.venues.length), S.venues.length === 1 ? 'VENUE' : 'VENUES'], [S.km.toLocaleString('en-GB'), 'KILOMETRES'], [fmtTime(S.fastest.secs), 'FASTEST']];
-  const y = 170 + 1140 * BIB_RATIO + 110, cw = 1140 / 3;
-  cells.forEach((cell, i) => {
-    const x = 180 + i * cw;
-    g.strokeStyle = c.ink; g.lineWidth = 5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + cw - 40, y); g.stroke();
-    g.fillStyle = c.ink; g.textAlign = 'left';
-    fitFont(g, cell[0], px => dispFont(px), 170, cw - 50, 80);
-    g.fillText(cell[0], x, y + 190);
-    g.fillStyle = c.ink2; g.font = bodyFont(36, 600);
-    spaced(g, cell[1], x, y + 256, 5);
+/* ---------- the three designs, each drawn in a square of side w ---------- */
+function designHead(g, S, name, c, dk, right) {
+  g.font = bodyFont(38, 600); g.fillStyle = dk ? c.ink : c.ink2;
+  if ('letterSpacing' in g) g.letterSpacing = '5px';
+  g.textAlign = 'left'; g.fillText(clipText(g, name.toUpperCase(), 620), 0, 44);
+  g.textAlign = 'right'; g.fillText(right, 1000, 44);
+  if ('letterSpacing' in g) g.letterSpacing = '0px';
+  g.strokeStyle = dk ? c.ink : c.ink; g.lineWidth = 6;
+  g.beginPath(); g.moveTo(0, 72); g.lineTo(1000, 72); g.stroke();
+}
+const yearSpan = S => { const a = new Date(S.first.t).getUTCFullYear(), b = new Date(S.last.t).getUTCFullYear(); return a === b ? String(a) : a + ' – ' + b; };
+/* Key stats: the count in a hi-vis block, three more numbers chosen to suit the runner. */
+function drawStatsDesign(g, x, y, w, S, name, c, dk, wd) {
+  g.save(); g.translate(x, y); g.scale(w / 1000, w / 1000); g.textBaseline = 'alphabetic';
+  designHead(g, S, name, c, dk, yearSpan(S));
+  pickStats(S, 4, wd, false).forEach((cell, i) => {
+    const cx = (i % 2) * 520, cy = 112 + Math.floor(i / 2) * 444, cw = 480, ch = 404;
+    if (i === 0) { g.fillStyle = c.hi; g.fillRect(cx, cy, cw, ch); }
+    else { g.strokeStyle = dk ? c.ink2 : c.ink; g.lineWidth = 5; g.beginPath(); g.moveTo(cx, cy + 3); g.lineTo(cx + cw, cy + 3); g.stroke(); }
+    const pad = i === 0 ? 34 : 0;
+    g.textAlign = 'left'; g.fillStyle = i === 0 ? c.onHi : (dk ? c.hi : c.ink);
+    fitFont(g, cell[0], px => dispFont(px), 250, cw - 2 * pad - 6, 100);
+    g.fillText(cell[0], cx + pad, cy + 262);
+    g.fillStyle = i === 0 ? c.onHi : (dk ? c.ink : c.ink2); g.font = bodyFont(38, 600);
+    if ('letterSpacing' in g) g.letterSpacing = '5px';
+    g.fillText(clipText(g, cell[1], cw - 2 * pad), cx + pad, cy + 340);
+    if ('letterSpacing' in g) g.letterSpacing = '0px';
   });
+  g.restore();
+}
+/* The map: every venue in the main country. Without a map's worth of venues it becomes a dot for every finish. */
+function drawMapDesign(g, x, y, w, S, name, c, dk, wd, geo, land) {
+  g.save(); g.translate(x, y); g.scale(w / 1000, w / 1000); g.textBaseline = 'alphabetic';
+  const M = mapWorthIt(S, geo), word = S.count === 1 ? wd[0] : wd[1];
+  designHead(g, S, name, c, dk, S.count + ' ' + word);
+  let foot;
+  if (M) {
+    const cc = Object.assign({}, c, { land: land || (dk ? '#2A3D34' : '#E4E9E0') });
+    drawCountryMap(g, cc, geo, M, 0, 100, 1000, 790, 1.25, dk ? c.hi : c.s2);
+    foot = M.main.length + ' VENUES' + (M.home.geo.country ? '  ·  ' + M.home.geo.country.toUpperCase() : '') + (S.countries.length > 1 ? '  ·  ' + S.countries.length + ' COUNTRIES' : '');
+  } else {
+    drawDotGrid(g, c, S, 0, 110, 1000, 770, dk);
+    foot = 'EVERY FINISH  ·  BRIGHT = A PB';
+  }
+  g.font = bodyFont(36, 600); g.fillStyle = dk ? c.ink : c.ink2; g.textAlign = 'left';
+  if ('letterSpacing' in g) g.letterSpacing = '5px';
+  g.fillText(clipText(g, foot, 1000), 0, 962);
+  if ('letterSpacing' in g) g.letterSpacing = '0px';
+  g.restore();
+}
+/* design: 'stats' | 'map' | 'number'. back is the colour behind it (for the bib's pin holes), null for a clear background. */
+function drawDesign(g, design, x, y, w, S, name, skinName, opts, back, land) {
+  const dk = skinName === 'dark', c = SKINS[dk ? 'dark' : 'light'], wd = opts.word || ['PARKRUN', 'PARKRUNS'];
+  if (design === 'number') { const bw = w * 0.88; drawBib(g, x + (w - bw) / 2, y + (w - bw * BIB_RATIO) / 2, bw, S, name, c, wd, back, false); }
+  else if (design === 'map') drawMapDesign(g, x, y, w, S, name, c, dk, wd, opts.geo, land);
+  else drawStatsDesign(g, x, y, w, S, name, c, dk, wd);
+}
+/* Print art. Card front, 7 x 5 in portrait: 1500 x 2100 px at 300 dpi. */
+function drawCardArt(canvas, design, S, name, skinName, scale, opts) {
+  opts = opts || {};
+  const dk = skinName === 'dark', c = SKINS[dk ? 'dark' : 'light'], g = artStart(canvas, 1500, 2100, scale, c.ground);
+  drawDesign(g, design, 180, 200, 1140, S, name, skinName, opts, c.ground, dk ? null : '#FFFFFF');
+  const wd = opts.word || ['PARKRUN', 'PARKRUNS'];
+  g.strokeStyle = c.ink; g.lineWidth = 6; g.beginPath(); g.moveTo(180, 1530); g.lineTo(1320, 1530); g.stroke();
+  g.fillStyle = c.ink; g.textAlign = 'left';
+  fitFont(g, name.toUpperCase(), px => dispFont(px), 150, 1140, 70);
+  g.fillText(clipText(g, name.toUpperCase(), 1140), 180, 1700);
+  g.fillStyle = c.ink2; g.font = bodyFont(44, 600);
+  spaced(g, S.count + ' ' + (S.count === 1 ? wd[0] : wd[1]) + '  ·  ' + yearSpan(S), 180, 1790, 5);
 }
 /* Coaster, square: 1200 x 1200 px. */
-function drawCoasterArt(canvas, S, name, skinName, scale, opts) {
+function drawCoasterArt(canvas, design, S, name, skinName, scale, opts) {
   opts = opts || {};
-  const c = SKINS[skinName] || SKINS.light, g = artStart(canvas, 1200, 1200, scale, c.ground);
-  const w = 900;
-  drawBib(g, (1200 - w) / 2, (1200 - w * BIB_RATIO) / 2, w, S, name, c, opts.word || ['PARKRUN', 'PARKRUNS'], c.ground, skinName !== 'dark');
+  const dk = skinName === 'dark', c = SKINS[dk ? 'dark' : 'light'], g = artStart(canvas, 1200, 1200, scale, c.ground);
+  drawDesign(g, design, 110, 110, 980, S, name, skinName, opts, c.ground, dk ? null : '#FFFFFF');
 }
-/* The bib alone on a clear background, for tote bags and t-shirts: 3000 px wide. */
-function drawBibArt(canvas, S, name, skinName, scale, opts) {
+/* A design alone on a clear background, for tote bags and t-shirts: 3000 x 3000 px. */
+function drawClearArt(canvas, design, S, name, skinName, scale, opts) {
   opts = opts || {};
-  const c = SKINS[skinName] || SKINS.light, g = artStart(canvas, 3000, Math.round(3000 * BIB_RATIO), scale, null);
-  drawBib(g, 0, 0, 3000, S, name, c, opts.word || ['PARKRUN', 'PARKRUNS'], null, false);
+  const g = artStart(canvas, 3000, 3000, scale, null);
+  drawDesign(g, design, 0, 0, 3000, S, name, skinName, opts, null, null);
 }
 
-/* A rough picture of any product, 1000 x 1000, for the range grid and the shop preview. */
+/* One mug seen from the side. wrapCx is the part of the wrap facing the viewer; handle is 'left', 'right' or 'none'. */
+function drawMugView(g, wrap, skinName, cx, y0, R, wrapCx, handle) {
+  const dark = skinName === 'dark', bh = R * 2.36, perRad = 479.4, ws = wrap.width / MUG.w, k = R / 165, x0 = cx - R;
+  const hcol = dark ? '#151515' : '#FFFFFF', inside = dark ? '#1b1b1b' : '#F4F4F1';
+  g.fillStyle = 'rgba(0,0,0,0.16)';
+  g.beginPath(); g.ellipse(cx, y0 + bh + 6 * k, R * 1.08, 20 * k, 0, 0, Math.PI * 2); g.fill();
+  if (handle !== 'none') {
+    const hx = handle === 'left' ? x0 + 6 * k : x0 + 2 * R - 6 * k;
+    g.lineWidth = 34 * k; g.strokeStyle = 'rgba(0,0,0,0.28)';
+    g.beginPath(); g.ellipse(hx, y0 + bh * 0.5, 74 * k, 112 * k, 0, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = 30 * k; g.strokeStyle = hcol;
+    g.beginPath(); g.ellipse(hx, y0 + bh * 0.5, 74 * k, 112 * k, 0, 0, Math.PI * 2); g.stroke();
+  }
+  g.save();
+  g.beginPath();
+  g.moveTo(x0, y0); g.lineTo(x0 + 2 * R, y0); g.lineTo(x0 + 2 * R, y0 + bh - 26 * k);
+  g.quadraticCurveTo(x0 + 2 * R, y0 + bh, x0 + 2 * R - 30 * k, y0 + bh);
+  g.lineTo(x0 + 30 * k, y0 + bh); g.quadraticCurveTo(x0, y0 + bh, x0, y0 + bh - 26 * k);
+  g.closePath(); g.clip();
+  g.fillStyle = '#FFFFFF'; g.fillRect(x0, y0, 2 * R, bh);
+  const inset = 12 * k;
+  for (let i = -R; i < R; i++) {
+    const th = Math.asin((i + 0.5) / R), wx = wrapCx + th * perRad, sw = perRad / (R * Math.cos(th));
+    if (wx < 0 || wx + sw > MUG.w) continue;
+    g.drawImage(wrap, wx * ws, 0, Math.max(1, sw * ws), wrap.height, x0 + i + R, y0 + inset, 1.5, bh - 2 * inset);
+  }
+  const sh = g.createLinearGradient(x0, 0, x0 + 2 * R, 0);
+  sh.addColorStop(0, 'rgba(0,0,0,0.42)'); sh.addColorStop(0.18, 'rgba(0,0,0,0.08)'); sh.addColorStop(0.36, 'rgba(255,255,255,0.10)');
+  sh.addColorStop(0.6, 'rgba(0,0,0,0)'); sh.addColorStop(0.86, 'rgba(0,0,0,0.12)'); sh.addColorStop(1, 'rgba(0,0,0,0.46)');
+  g.fillStyle = sh; g.fillRect(x0, y0, 2 * R, bh);
+  g.restore();
+  g.fillStyle = inside; g.strokeStyle = dark ? '#3a3a3a' : '#D5D8D2'; g.lineWidth = 8 * k;
+  g.beginPath(); g.ellipse(cx, y0, R - 3 * k, 30 * k, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+}
+const MUG_FACE = { number: [545, 'left'], map: [1237, 'none'], stats: [1930, 'right'] };
+/* Two mugs side by side: the stats face and the number face. */
+function drawMugMock(canvas, wrap, skinName) {
+  canvas.width = 1200; canvas.height = 620;
+  const g = canvas.getContext('2d');
+  g.clearRect(0, 0, 1200, 620);
+  drawMugView(g, wrap, skinName, 324, 130, 165, 545, 'left');
+  drawMugView(g, wrap, skinName, 876, 130, 165, 1930, 'right');
+}
+
+/* Which pictures each product gets in the shop. For t-shirt, tote, coaster and card these are the three designs to choose from. */
+const VIEWS = {
+  poster: [['full', 'Whole poster'], ['top', 'Close-up'], ['map', 'Where they ran']],
+  framed: [['framed', 'Framed'], ['full', 'The print'], ['top', 'Close-up']],
+  mug: [['stats', 'Stats side'], ['map', 'Middle'], ['number', 'Number side'], ['wrap', 'Whole design']],
+  both: [['full', 'Poster'], ['stats', 'Mug: stats'], ['map', 'Mug: middle'], ['number', 'Mug: number']],
+  panel: [['stats', 'Key stats'], ['map', 'Map'], ['number', 'The number']]
+};
+const viewsFor = pid => VIEWS[pid] || VIEWS.panel;
+
+/* A picture of a product, 1000 x 1000. opts.view picks which (see VIEWS); it defaults to the first. */
 function drawTile(canvas, pid, S, name, skinName, opts) {
   opts = opts || {};
-  const dark = skinName === 'dark', c = SKINS[dark ? 'dark' : 'light'], W = 1000;
+  const dark = skinName === 'dark', c = SKINS[dark ? 'dark' : 'light'], W = 1000, view = opts.view || viewsFor(pid)[0][0];
   canvas.width = W; canvas.height = W;
   const g = canvas.getContext('2d');
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, W, W);
-  g.fillStyle = opts.back || (dark ? '#34443B' : c.cell);
+  const backCol = opts.back || (dark ? '#34443B' : c.cell);
+  g.fillStyle = backCol;
   g.beginPath(); if (g.roundRect) g.roundRect(0, 0, W, W, 28); else g.rect(0, 0, W, W); g.fill();
   const off = () => document.createElement('canvas');
   const shadow = on => { g.shadowColor = on ? 'rgba(0,0,0,0.30)' : 'transparent'; g.shadowBlur = on ? 34 : 0; g.shadowOffsetY = on ? 16 : 0; };
   const cloth = dark ? '#17181A' : '#FFFFFF', edge = dark ? '#3a3d40' : '#C9CEC6';
-  const poster = (x, y, h) => {
-    const p = off(); drawPoster(p, S, name, skinName, 0.25, opts);
-    const w = h * p.width / p.height;
-    shadow(true); g.drawImage(p, x, y, w, h); shadow(false);
-    return w;
+  const posterAt = (x, y, h, sc) => { const p = off(); drawPoster(p, S, name, skinName, sc || 0.25, opts); const w = h * p.width / p.height; shadow(true); g.drawImage(p, x, y, w, h); shadow(false); return w; };
+  const crop = (fx, fy, fw, fh) => {
+    const p = off(); drawPoster(p, S, name, skinName, 0.5, opts);
+    const sw = p.width * fw, shh = p.height * fh, dw = 920, dh = dw * shh / sw;
+    shadow(true); g.drawImage(p, p.width * fx, p.height * fy, sw, shh, 40, (W - dh) / 2, dw, dh); shadow(false);
   };
-  const mugs = (x, y, w) => {
-    const wr = off(), m = off(); drawMug(wr, S, name, skinName, 0.5, opts); drawMugMock(m, wr, skinName);
-    g.drawImage(m, x, y, w, w * m.height / m.width);
-  };
-  if (pid === 'poster') { const h = 880, w = h * POSTER.w / POSTER.h; poster((W - w) / 2, 60, h); }
-  else if (pid === 'framed') {
+  const wrapOf = () => { const wr = off(); drawMug(wr, S, name, skinName, 0.6, opts); return wr; };
+
+  if ((pid === 'poster' || pid === 'both' || pid === 'framed') && view === 'full') { const h = 900, w = h * POSTER.w / POSTER.h; posterAt((W - w) / 2, 50, h, 0.3); }
+  else if (view === 'top') crop(0.04, 0.045, 0.92, 0.40);
+  else if (view === 'map' && (pid === 'poster' || pid === 'framed')) crop(0.04, 0.60, 0.92, 0.345);
+  else if (view === 'framed') {
     const h = 760, w = h * POSTER.w / POSTER.h, x = (W - w) / 2, y = 120, mount = 34, fr = 24;
     shadow(true); g.fillStyle = dark ? '#111214' : '#B98F5B';
     g.fillRect(x - mount - fr, y - mount - fr, w + 2 * (mount + fr), h + 2 * (mount + fr)); shadow(false);
     g.fillStyle = '#FBFBF8'; g.fillRect(x - mount, y - mount, w + 2 * mount, h + 2 * mount);
     const p = off(); drawPoster(p, S, name, skinName, 0.25, opts); g.drawImage(p, x, y, w, h);
   }
-  else if (pid === 'mug') mugs(-40, 250, 1080);
-  else if (pid === 'both') { poster(70, 70, 760); mugs(330, 520, 700); }
+  else if (pid === 'mug' || pid === 'both') {
+    const wr = wrapOf();
+    if (view === 'wrap') {
+      const dw = 940, dh = dw * MUG.h / MUG.w;
+      shadow(true); g.drawImage(wr, 30, (W - dh) / 2, dw, dh); shadow(false);
+      g.font = bodyFont(30, 500); g.fillStyle = c.ink2; g.textAlign = 'center';
+      g.fillText('The whole design, laid flat. It wraps right round the mug.', W / 2, (W + dh) / 2 + 70);
+    } else { const f = MUG_FACE[view] || MUG_FACE.stats; drawMugView(g, wr, skinName, f[1] === 'left' ? 540 : f[1] === 'right' ? 460 : 500, 185, 290, f[0], f[1]); }
+  }
   else if (pid === 'card') {
-    const a = off(); drawCardArt(a, S, name, skinName, 0.4, opts);
+    const a = off(); drawCardArt(a, view, S, name, skinName, 0.4, opts);
     g.save(); g.translate(560, 520); g.rotate(0.10); shadow(true); g.fillStyle = '#C9AE86'; g.fillRect(-300, -410, 600, 820); shadow(false);
     g.strokeStyle = 'rgba(0,0,0,0.18)'; g.lineWidth = 3; g.beginPath(); g.moveTo(-300, -410); g.lineTo(0, -120); g.lineTo(300, -410); g.stroke(); g.restore();
     g.save(); g.translate(450, 500); g.rotate(-0.07); shadow(true); g.drawImage(a, -270, -378, 540, 756); shadow(false); g.restore();
   }
   else if (pid === 'coaster') {
-    const a = off(); drawCoasterArt(a, S, name, skinName, 0.5, opts);
+    const a = off(); drawCoasterArt(a, view, S, name, skinName, 0.6, opts);
     g.save(); g.translate(500, 500); g.rotate(-0.06);
     shadow(true); g.fillStyle = '#B79468'; g.beginPath(); g.roundRect ? g.roundRect(-345, -338, 690, 690, 44) : g.rect(-345, -338, 690, 690); g.fill(); shadow(false);
     g.beginPath(); g.roundRect ? g.roundRect(-345, -345, 690, 690, 44) : g.rect(-345, -345, 690, 690); g.clip();
@@ -1320,63 +1467,17 @@ function drawTile(canvas, pid, S, name, skinName, opts) {
     g.beginPath(); g.moveTo(bx + 130, by + 20); g.bezierCurveTo(bx + 130, by - 300, bx + bw - 130, by - 300, bx + bw - 130, by + 20); g.stroke();
     shadow(true); g.fillStyle = bag; g.fillRect(bx, by, bw, bh); shadow(false);
     g.strokeStyle = dark ? edge : '#CFC5A8'; g.lineWidth = 3; g.strokeRect(bx, by, bw, bh);
-    const w = 330; drawBib(g, bx + (bw - w) / 2, by + (bh - w * BIB_RATIO) / 2, w, S, name, c, opts.word || ['PARKRUN', 'PARKRUNS'], bag, false);
+    const w = 400; drawDesign(g, view, bx + (bw - w) / 2, by + (bh - w) / 2, w, S, name, skinName, opts, bag, dark ? null : '#D6CCB0');
   }
-  else if (pid === 'tee') {
+  else {   // t-shirt
     g.beginPath();
     g.moveTo(400, 150); g.quadraticCurveTo(500, 222, 600, 150);
     g.lineTo(765, 205); g.lineTo(935, 370); g.lineTo(830, 480); g.lineTo(742, 408); g.lineTo(742, 890);
     g.lineTo(258, 890); g.lineTo(258, 408); g.lineTo(170, 480); g.lineTo(65, 370); g.lineTo(235, 205); g.closePath();
     shadow(true); g.fillStyle = cloth; g.fill(); shadow(false);
     g.strokeStyle = edge; g.lineWidth = 4; g.stroke();
-    const w = 300; drawBib(g, 500 - w / 2, 320, w, S, name, c, opts.word || ['PARKRUN', 'PARKRUNS'], cloth, false);
+    const w = 340; drawDesign(g, view, 500 - w / 2, 300, w, S, name, skinName, opts, cloth, null);
   }
-}
-
-/* Two rough views of the mug with the wrap bent round it. wrap is a canvas drawn by drawMug. */
-function drawMugMock(canvas, wrap, skinName) {
-  const dark = skinName === 'dark', W = 1200, H = 620;
-  canvas.width = W; canvas.height = H;
-  const g = canvas.getContext('2d');
-  g.clearRect(0, 0, W, H);
-  const R = 165, bh = 390, y0 = 130, perRad = 479.4, ws = wrap.width / MUG.w;
-  const handle = dark ? '#151515' : '#FFFFFF', inside = dark ? '#1b1b1b' : '#F4F4F1';
-  const one = (cx, wrapCx, handleLeft) => {
-    const x0 = cx - R;
-    // shadow on the table
-    g.fillStyle = 'rgba(0,0,0,0.16)';
-    g.beginPath(); g.ellipse(cx, y0 + bh + 6, R * 1.08, 20, 0, 0, Math.PI * 2); g.fill();
-    // handle
-    const hx = handleLeft ? x0 + 6 : x0 + 2 * R - 6;
-    g.lineWidth = 34; g.strokeStyle = 'rgba(0,0,0,0.28)';
-    g.beginPath(); g.ellipse(hx, y0 + bh * 0.5, 74, 112, 0, 0, Math.PI * 2); g.stroke();
-    g.lineWidth = 30; g.strokeStyle = handle;
-    g.beginPath(); g.ellipse(hx, y0 + bh * 0.5, 74, 112, 0, 0, Math.PI * 2); g.stroke();
-    // body
-    g.save();
-    g.beginPath();
-    g.moveTo(x0, y0); g.lineTo(x0 + 2 * R, y0); g.lineTo(x0 + 2 * R, y0 + bh - 26);
-    g.quadraticCurveTo(x0 + 2 * R, y0 + bh, x0 + 2 * R - 30, y0 + bh);
-    g.lineTo(x0 + 30, y0 + bh); g.quadraticCurveTo(x0, y0 + bh, x0, y0 + bh - 26);
-    g.closePath(); g.clip();
-    g.fillStyle = '#FFFFFF'; g.fillRect(x0, y0, 2 * R, bh);
-    const inset = 12;
-    for (let i = -R; i < R; i++) {
-      const th = Math.asin((i + 0.5) / R), wx = wrapCx + th * perRad, sw = perRad / (R * Math.cos(th));
-      if (wx < 0 || wx + sw > MUG.w) continue;
-      g.drawImage(wrap, wx * ws, 0, Math.max(1, sw * ws), wrap.height, x0 + i + R, y0 + inset, 1.5, bh - 2 * inset);
-    }
-    const sh = g.createLinearGradient(x0, 0, x0 + 2 * R, 0);
-    sh.addColorStop(0, 'rgba(0,0,0,0.42)'); sh.addColorStop(0.18, 'rgba(0,0,0,0.08)'); sh.addColorStop(0.36, 'rgba(255,255,255,0.10)');
-    sh.addColorStop(0.6, 'rgba(0,0,0,0)'); sh.addColorStop(0.86, 'rgba(0,0,0,0.12)'); sh.addColorStop(1, 'rgba(0,0,0,0.46)');
-    g.fillStyle = sh; g.fillRect(x0, y0, 2 * R, bh);
-    g.restore();
-    // rim
-    g.fillStyle = inside; g.strokeStyle = dark ? '#3a3a3a' : '#D5D8D2'; g.lineWidth = 8;
-    g.beginPath(); g.ellipse(cx, y0, R - 3, 30, 0, 0, Math.PI * 2); g.fill(); g.stroke();
-  };
-  one(W * 0.27, 545, true);
-  one(W * 0.73, 1930, false);
 }
 
 /* Share card, 1080 x 1350. */
@@ -1474,20 +1575,20 @@ const SHOP = {
   giftPromise: 'We email you the finished design; reply within 12 hours if anything looks wrong.',
   // art = which print file the product uses (see the admin view). Prices marked "check" are provisional until Prodigi's cost is confirmed.
   products: [
-    { id: 'poster', art: 'poster', label: 'A3 poster', price: '£29', title: 'Put it on the wall', blurb: 'The whole career on one A3 matte art print (297 × 420 mm, fits any A3 frame): the number, every week run, every finish time and a map of everywhere they’ve been.' },
-    { id: 'framed', art: 'poster', label: 'Framed poster', price: '£59', title: 'Framed and ready to hang', blurb: 'The A3 poster in a wooden frame with a white mount, delivered ready to hang. Black frame with the dark design, natural wood with the light one.' },   // check
-    { id: 'mug', art: 'mug', label: 'Mug', price: '£17', title: 'Or drink from it', blurb: 'An 11oz ceramic mug printed all the way round: a race bib with the number on one side, the map in the middle and four headline numbers on the other.' },
-    { id: 'both', art: 'poster+mug', label: 'Poster + mug', price: '£42', title: 'The full set', blurb: 'The A3 poster and the mug together, £4 less than buying them separately. They are made in different places, so they arrive separately.' },
-    { id: 'tee', art: 'bib', label: 'T-shirt', price: '£24', title: 'Wear the number', blurb: 'A cotton t-shirt with the race bib on the chest: name, number and years. Black with the dark design, white with the light. Choose the size at checkout.' },   // check
-    { id: 'tote', art: 'bib', label: 'Tote bag', price: '£17', title: 'For the post-run coffee', blurb: 'A canvas tote bag with the race bib printed on the front. Black with the dark design, natural with the light.' },   // check
-    { id: 'coaster', art: 'coaster', label: 'Coaster', price: '£11', title: 'Goes with the mug', blurb: 'A square coaster with the race bib: name, number and years.' },   // check
-    { id: 'card', art: 'card', label: 'Card', price: '£5.95', title: 'A card that took some effort', blurb: 'A 7 × 5 inch greetings card with the race bib and three headline numbers on the front, blank inside, with an envelope. Good for milestones: 50, 100, 250.' }   // check
+    { id: 'poster', lead: 'full', art: 'poster', label: 'A3 poster', price: '£29', title: 'Put it on the wall', blurb: 'The whole career on one A3 matte art print (297 × 420 mm, fits any A3 frame): the number, every week run, every finish time and a map of everywhere they’ve been.' },
+    { id: 'framed', lead: 'framed', art: 'poster', label: 'Framed poster', price: '£59', title: 'Framed and ready to hang', blurb: 'The A3 poster in a wooden frame with a white mount, delivered ready to hang. Black frame with the dark design, natural wood with the light one.' },   // check
+    { id: 'mug', lead: 'stats', art: 'mug', label: 'Mug', price: '£17', title: 'Or drink from it', blurb: 'An 11oz ceramic mug printed all the way round with three graphics: four headline numbers on one side, the map of everywhere they’ve run in the middle, and the number on a race bib on the other.' },
+    { id: 'both', lead: 'full', art: 'poster+mug', label: 'Poster + mug', price: '£42', title: 'The full set', blurb: 'The A3 poster and the mug together, £4 less than buying them separately. They are made in different places, so they arrive separately.' },
+    { id: 'tee', lead: 'stats', art: 'clear', label: 'T-shirt', price: '£24', title: 'Wear the number', blurb: 'A cotton t-shirt in a choice of three designs: their key stats, the map of everywhere they’ve run, or the number on a race bib. Black with the dark design, white with the light. Choose the size at checkout.' },   // check
+    { id: 'tote', lead: 'map', art: 'clear', label: 'Tote bag', price: '£17', title: 'For the post-run coffee', blurb: 'A canvas tote bag in a choice of three designs: the map of everywhere they’ve run, their key stats, or the number on a race bib. Black with the dark design, natural with the light.' },   // check
+    { id: 'coaster', lead: 'map', art: 'coaster', label: 'Coaster', price: '£11', title: 'Goes with the mug', blurb: 'A square coaster in a choice of three designs: the map, their key stats, or the number on a race bib.' },   // check
+    { id: 'card', lead: 'stats', art: 'card', label: 'Card', price: '£5.95', title: 'A card that took some effort', blurb: 'A 7 × 5 inch greetings card with their key stats, map or number on the front and their name underneath. Blank inside, with an envelope. Good for milestones: 50, 100, 250.' }   // check
   ]
 };
 /* parkrun's own sites, for the "open my results page" link. */
 const SITES = [['United Kingdom', 'www.parkrun.org.uk'], ['Ireland', 'www.parkrun.ie'], ['Australia', 'www.parkrun.com.au'], ['New Zealand', 'www.parkrun.co.nz'], ['South Africa', 'www.parkrun.co.za'], ['USA', 'www.parkrun.us'], ['Canada', 'www.parkrun.ca'], ['Germany', 'www.parkrun.com.de'], ['Netherlands', 'www.parkrun.co.nl'], ['Poland', 'www.parkrun.pl']];
 
-const state = { data: null, isExample: true, scope: null, allVenues: false, skin: 'light', product: 'poster', geo: null, way: 'gift', showStart: false, gift: null, id: '', orderOpen: false, admin: false, shareMade: false };
+const state = { data: null, isExample: true, scope: null, allVenues: false, skin: 'light', product: 'poster', view: 0, geo: null, way: 'gift', showStart: false, gift: null, id: '', orderOpen: false, admin: false, shareMade: false };
 let exampleCache = null;
 
 function loadExample() {
@@ -1719,12 +1820,20 @@ function siteSkin() {
   return cs.indexOf('dark') >= 0 ? 'dark' : 'light';
 }
 function product() { return SHOP.products.find(p => p.id === state.product) || SHOP.products[0]; }
+const isPanel = pid => !VIEWS[pid];                       // t-shirt, tote, coaster, card: the pictures are designs to choose between
+const curView = () => (viewsFor(state.product)[state.view] || viewsFor(state.product)[0])[0];
+const DESIGN_NAMES = { stats: 'key stats', map: 'map', number: 'the number' };
+function setProduct(pid, view) {
+  state.product = pid;
+  const vs = viewsFor(pid), want = view || (SHOP.products.find(p => p.id === pid) || {}).lead;
+  state.view = Math.max(0, vs.findIndex(v => v[0] === want));
+}
 const slug = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
 /* Travels to Stripe as client_reference_id: letters, digits, dashes and underscores only. */
 function orderRef() {
   const who = state.gift ? state.gift : { id: state.data.id, name: state.data.name };
   const id = cleanId(who.id) ? 'A' + cleanId(who.id) : (slug(who.id) || 'noid');
-  return [state.gift ? 'id' : 'me', id, state.product, state.skin, state.gift ? 'all' : (state.scope || 'all'), slug(who.name)].join('_').slice(0, 200);
+  return [state.gift ? 'id' : 'me', id, state.product + (isPanel(state.product) ? '-' + curView() : ''), state.skin, state.gift ? 'all' : (state.scope || 'all'), slug(who.name)].join('_').slice(0, 200);
 }
 function orderText() {
   const p = product();
@@ -1733,7 +1842,7 @@ function orderText() {
     SHOP.brand + ' order',
     'Runner: ' + who.name,
     'parkrun ID: ' + (who.id || 'not given'),
-    'Item: ' + p.label + ' (' + p.price + ')',
+    'Item: ' + p.label + ' (' + p.price + ')' + (isPanel(p.id) ? ', design: ' + DESIGN_NAMES[curView()] : ''),
     'Colour: ' + state.skin,
     'Covers: ' + (state.gift || !state.scope ? 'whole career' : state.scope + ' only'),
     'Reference: ' + orderRef()
@@ -1763,11 +1872,17 @@ function renderFunnel() {
   $('#products').innerHTML = SHOP.products.map(q =>
     `<button type="button" class="seg${q.id === p.id ? ' on' : ''}" aria-pressed="${q.id === p.id}" data-product="${q.id}">${esc(q.label)} · ${esc(q.price)}</button>`).join('');
   $('#offer-scope').textContent = gift ? 'Built from ' + first + '’s whole parkrun career.' : 'Showing ' + (state.scope ? state.scope + ' only' : 'the whole career') + '. Change it with the year buttons under the name.';
-  const pv = state.product;
-  $('#poster').hidden = !(pv === 'poster' || pv === 'both');
-  $('#mugmock').hidden = !(pv === 'mug' || pv === 'both');
-  $('#tile').hidden = pv === 'poster' || pv === 'mug' || pv === 'both';
-  $('#preview-note').textContent = gift ? 'Example design. ' + first + '’s is built from their own results and emailed to you before printing.' : ex ? 'Example design, from a made-up runner’s results.' : (state.admin ? '' : 'Preview. The watermark is not on the print.');
+  const pv = state.product, bigPoster = curView() === 'full';
+  $('#poster').hidden = !bigPoster;
+  $('#tile').hidden = bigPoster;
+  const sig = pv + '|' + viewsFor(pv).length;
+  if ($('#thumbs').dataset.sig !== sig) {
+    $('#thumbs').dataset.sig = sig;
+    $('#thumbs').innerHTML = viewsFor(pv).map((v, i) => `<button type="button" class="thumb" data-thumb="${i}"><canvas role="img" aria-label="${esc(v[1])}"></canvas>${esc(v[1])}</button>`).join('');
+  }
+  document.querySelectorAll('.thumb').forEach(b => { const on = +b.dataset.thumb === state.view; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const designNote = isPanel(pv) ? 'Three designs: tap a picture to choose. If the runner has stuck to a few venues, the map becomes a dot for every finish. ' : '';
+  $('#preview-note').textContent = designNote + (gift ? 'Example design. ' + first + '’s is built from their own results and emailed to you before printing.' : ex ? 'Example design, from a made-up runner’s results.' : (state.admin ? '' : 'Preview. The watermark is not on the print.'));
   $('#assure-delivery').textContent = SHOP.delivery;
   $('#assure-deadline').textContent = (gift ? SHOP.giftPromise + ' ' : '') + SHOP.deadline;
 
@@ -1787,8 +1902,8 @@ function renderFunnel() {
   document.body.classList.toggle('shop-first', ex);
   $('#range-sec').hidden = !ex;
   $('#range-sub').textContent = canOrder() ? 'Tap one to choose it.' : 'Example designs. Tap one to see it bigger.';
-  if (!$('#range').childElementCount) $('#range').innerHTML = SHOP.products.map(q => `<button type="button" class="rcard" data-pick="${q.id}"><canvas data-tile="${q.id}" role="img" aria-label="${esc(q.label)} example"></canvas><strong>${esc(q.label)}</strong><span>${esc(q.price)}</span></button>`).join('');
-  if (!$('#admin-prints').childElementCount) $('#admin-prints').innerHTML = ['poster', 'mug', 'card', 'coaster', 'bib'].map(k => ['light', 'dark'].map(sk => `<button class="btn" type="button" data-print="${k}-${sk}">${k.charAt(0).toUpperCase() + k.slice(1)} · ${sk}</button>`).join('')).join('');
+  if (!$('#range').childElementCount) $('#range').innerHTML = SHOP.products.map(q => `<button type="button" class="rcard" data-pick="${q.id}"><canvas data-tile="${q.id}" data-lead="${q.lead}" role="img" aria-label="${esc(q.label)} example"></canvas><strong>${esc(q.label)}</strong><span>${esc(q.price)}</span></button>`).join('');
+  if (!$('#admin-prints').childElementCount) $('#admin-prints').innerHTML = '<button class="btn" type="button" data-print="current">Save the print file for what is chosen above</button>';
   $('#share-card').hidden = ex;
   $('#teaser').hidden = ex;
   if (!ex) {
@@ -1837,14 +1952,11 @@ function drawCanvases() {
   if (!current || !current.count) return;
   const name = state.data.name;
   const po = { geo: state.geo, word: SHOP.word, watermark: !state.admin, footer: 'Made with ' + SHOP.brand }, pv = state.product;
-  if (pv === 'poster' || pv === 'both') drawPoster($('#poster'), current, name, state.skin, 0.4, { geo: state.geo, word: SHOP.word, watermark: !state.admin, footer: 'Made with ' + SHOP.brand });
-  if (pv === 'mug' || pv === 'both') {
-    drawMug(wrapCanvas, current, name, state.skin, 0.5, { geo: state.geo, word: SHOP.word });
-    drawMugMock($('#mugmock'), wrapCanvas, state.skin);
-  }
-  if (!(pv === 'poster' || pv === 'mug' || pv === 'both')) drawTile($('#tile'), pv, current, name, state.skin, Object.assign({}, po, { watermark: false }));
   const to = Object.assign({}, po, { watermark: false });
-  document.querySelectorAll('[data-tile]').forEach(cv => drawTile(cv, cv.dataset.tile, current, name, state.skin, to));
+  if (curView() === 'full') drawPoster($('#poster'), current, name, state.skin, 0.4, po);
+  else drawTile($('#tile'), pv, current, name, state.skin, Object.assign({}, to, { view: curView() }));
+  document.querySelectorAll('.thumb').forEach(b => drawTile(b.querySelector('canvas'), pv, current, name, state.skin, Object.assign({}, to, { view: viewsFor(pv)[+b.dataset.thumb][0], back: 'rgba(0,0,0,0)' })));
+  document.querySelectorAll('[data-tile]').forEach(cv => drawTile(cv, cv.dataset.tile, current, name, state.skin, Object.assign({}, to, { view: cv.dataset.lead })));
   if (!state.isExample) {
     const w = document.createElement('canvas');
     drawPoster($('#teaser-poster'), current, name, state.skin, 0.2, { geo: state.geo, word: SHOP.word, watermark: !state.admin, footer: 'Made with ' + SHOP.brand });
@@ -1882,27 +1994,32 @@ function saveMessage(e) {
   const code = e && e.code;
   return code === 'declined' ? 'Not saved.' : code === 'rate_limited' ? 'One moment, then try again.' : 'Could not save here' + (e && e.message ? ': ' + e.message : '.');
 }
-function printFile(kind) {
-  const [what, skin] = kind.split('-'), cv = document.createElement('canvas'), name = state.data.name, o = { geo: state.geo, word: SHOP.word, footer: 'Made with ' + SHOP.brand };
-  if (what === 'poster') drawPoster(cv, current, name, skin, 3508 / POSTER.w, o);
-  else if (what === 'mug') drawMug(cv, current, name, skin, 1, o);
-  else if (what === 'card') drawCardArt(cv, current, name, skin, 1, o);
-  else if (what === 'coaster') drawCoasterArt(cv, current, name, skin, 1, o);
-  else drawBibArt(cv, current, name, skin, 1, o);
-  const file = [slug(name).toLowerCase() || 'runner', what, skin, current.year || 'career', 'print'].join('-') + '.png';
-  return saveCanvas(cv, file).then(() => file + ' saved (' + cv.width + ' × ' + cv.height + ' px).');
+/* The print file (two for the poster + mug set) for the product, colour, design and year chosen in the shop. */
+async function printCurrent() {
+  const p = product(), skin = state.skin, name = state.data.name, o = { geo: state.geo, word: SHOP.word, footer: 'Made with ' + SHOP.brand }, done = [];
+  const save = async (what, draw) => {
+    const cv = document.createElement('canvas'); draw(cv);
+    const file = [slug(name).toLowerCase() || 'runner', what, skin, current.year || 'career', 'print'].join('-') + '.png';
+    await saveCanvas(cv, file); done.push(file + ' (' + cv.width + ' × ' + cv.height + ' px)');
+  };
+  if (p.art.indexOf('poster') >= 0) await save('poster', cv => drawPoster(cv, current, name, skin, 3508 / POSTER.w, o));
+  if (p.art.indexOf('mug') >= 0) await save('mug', cv => drawMug(cv, current, name, skin, 1, o));
+  if (p.art === 'card') await save('card-' + curView(), cv => drawCardArt(cv, curView(), current, name, skin, 1, o));
+  if (p.art === 'coaster') await save('coaster-' + curView(), cv => drawCoasterArt(cv, curView(), current, name, skin, 1, o));
+  if (p.art === 'clear') await save(p.id + '-' + curView(), cv => drawClearArt(cv, curView(), current, name, skin, 1, o));
+  return 'Saved ' + done.join(' and ') + '.';
 }
 function applyRef(ref) {
   const parts = String(ref).trim().split('_');
   if (parts.length < 5) return 'That does not look like an order reference.';
-  if (SHOP.products.some(p => p.id === parts[2])) state.product = parts[2];
+  const pd = parts[2].split('-');
+  if (SHOP.products.some(p => p.id === pd[0])) setProduct(pd[0], pd[1]);
   if (parts[3] === 'light' || parts[3] === 'dark') state.skin = parts[3];
   const yr = +parts[4];
   state.scope = yr && state.data.runs.some(r => r.year === yr) ? yr : null;
   document.querySelectorAll('[data-skin]').forEach(b => { const on = b.dataset.skin === state.skin; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   render();
-  const pr = SHOP.products.find(q => q.id === parts[2]);
-  return 'Order for ' + parts[1] + ': ' + parts[2] + ', ' + parts[3] + ', ' + (state.scope || 'whole career') + '. Print file to save: ' + (pr ? pr.art : 'poster') + ' · ' + parts[3] + '. Check the loaded results are ' + parts[1] + '’s first.';
+  return 'Order for ' + parts[1] + ': ' + product().label + (isPanel(state.product) ? ', ' + DESIGN_NAMES[curView()] + ' design' : '') + ', ' + state.skin + ', ' + (state.scope || 'whole career') + '. Check the loaded results are ' + parts[1] + '’s, then save the print file.';
 }
 
 function goStart(way) {
@@ -1962,7 +2079,9 @@ function init() {
     if (go && go.dataset.go === 'gift') { goStart('gift'); return; }
     if ((go && go.dataset.go === 'shop') || t.id === 'go-shop') { goShop(); return; }
     const pick = t.closest('[data-pick]');
-    if (pick) { state.product = pick.dataset.pick; renderFunnel(); drawCanvases(); goShop(); return; }
+    if (pick) { setProduct(pick.dataset.pick); renderFunnel(); drawCanvases(); goShop(); return; }
+    const th = t.closest('[data-thumb]');
+    if (th) { state.view = +th.dataset.thumb; renderFunnel(); drawCanvases(); return; }
     const way = t.closest('.way');
     if (way) { state.way = way.dataset.way; renderFunnel(); return; }
     const seg = t.closest('.seg');
@@ -1971,7 +2090,7 @@ function init() {
       document.querySelectorAll('[data-skin]').forEach(b => { const on = b === seg; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
       renderFunnel(); drawCanvases(); return;
     }
-    if (seg && seg.dataset.product) { state.product = seg.dataset.product; renderFunnel(); drawCanvases(); return; }
+    if (seg && seg.dataset.product) { setProduct(seg.dataset.product); renderFunnel(); drawCanvases(); return; }
     if (seg && seg.hasAttribute('data-scope')) { state.scope = seg.dataset.scope ? +seg.dataset.scope : null; state.allVenues = false; render(); return; }
     if (t.id === 'venue-toggle') { state.allVenues = !state.allVenues; $('#venues').innerHTML = renderVenues(current); return; }
     if (t.id === 'open-start') {
@@ -2002,7 +2121,7 @@ function init() {
     }
     if (t.dataset && t.dataset.print) {
       $('#admin-note').textContent = 'Making the file…';
-      printFile(t.dataset.print).then(msg => { $('#admin-note').textContent = msg; }, err => { $('#admin-note').textContent = saveMessage(err); });
+      printCurrent().then(msg => { $('#admin-note').textContent = msg; }, err => { $('#admin-note').textContent = saveMessage(err); });
       return;
     }
     if (t.id === 'admin-apply') { $('#admin-note').textContent = applyRef($('#admin-ref').value); return; }
