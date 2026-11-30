@@ -139,6 +139,10 @@ details p { margin: 8px 0 2px; color: var(--ink-2); }
 
 .foot { border-top: 1px solid var(--line); padding-top: 18px; padding-bottom: 40px; color: var(--ink-2); font-size: 14px; }
 body.locked { overflow: hidden; }
+/* bigger tap targets for the small text links on phones */
+@media (max-width: 640px) {
+  .foot a, .contact-card a { display: inline-block; padding: 10px 0; }
+}
 
 </style>
 </head>
@@ -197,6 +201,7 @@ body.locked { overflow: hidden; }
       <details><summary>Do I need their parkrun ID?</summary><p>No. If two runners at their parkrun share the same name, we’ll email you to check before making anything. If you do know the ID (the number under their barcode, starting with A), add it in your basket and we’ll use that.</p></details>
       <details><summary>Can I see the design before it’s printed?</summary><p>Yes. Within a day of ordering we email you the finished design. Reply within 12 hours if anything needs changing; otherwise it goes to print.</p></details>
       <details><summary>When will it arrive?</summary><p>Usually within a week of you seeing the design. Delivery is free to UK addresses. For Christmas, order by Sunday 13 December.</p></details>
+      <details><summary>Missed the Christmas deadline, or don’t know their parkrun?</summary><p>Buy a <a href="#p/voucher-30">gift voucher</a> (£30 or £50). We email it to you, usually by the next morning, to print or forward, and they choose their own gift.</p></details>
       <details><summary>What if they keep running after I order?</summary><p>The design uses their results up to the day we make it. The date range is printed on it.</p></details>
       <details><summary>Is this made by parkrun?</summary><p>No. Run Milestone Gifts is an unofficial fan project, not affiliated with or endorsed by parkrun.</p></details>
     </section>
@@ -217,7 +222,7 @@ body.locked { overflow: hidden; }
         <div class="gallery">
           <canvas id="main-pic" role="img"></canvas>
           <div class="thumbs" id="thumbs" role="group" aria-label="Pictures"></div>
-          <p class="sub">Example design from a made-up runner. Yours is built from the real results.</p>
+          <p class="sub" id="pic-note">Example design from a made-up runner. Yours is built from the real results.</p>
         </div>
         <div class="buybox">
           <p class="chip" id="p-chip" hidden>Coming soon</p>
@@ -242,11 +247,17 @@ body.locked { overflow: hidden; }
           <button class="btn cta wide" id="add" type="button">Add to basket</button>
           <p class="sub" id="add-note" role="status"></p>
           <ul class="assure" id="p-details"></ul>
-          <ul class="assure">
+          <ul class="assure" id="assure-gift">
             <li>You add the runner’s name and home parkrun in your basket.</li>
             <li>We email you the design to check before it’s printed.</li>
             <li>Free UK delivery, usually within a week. Order by 13 December for Christmas.</li>
             <li>Made just for them, so it can’t be returned unless something’s wrong with it. <a href="terms.html#returns">Returns and terms</a></li>
+          </ul>
+          <ul class="assure" id="assure-voucher" hidden>
+            <li>You add their name in your basket; it’s printed on the voucher.</li>
+            <li>We email you the voucher, usually by the next morning, to print or forward. Nothing is posted.</li>
+            <li>They pick any gift and type the code at checkout, then add their own name and home parkrun.</li>
+            <li>Vouchers can be refunded within 14 days if unused. <a href="terms.html#vouchers">Voucher terms</a></li>
           </ul>
         </div>
       </div>
@@ -1494,6 +1505,56 @@ function teeVarsity(g, S, name, k, wd) {
   g.fillRect(500 - ew / 2 - 150, 1128, 110, 6); g.fillRect(500 + ew / 2 + 40, 1128, 110, 6);
 }
 
+/* Gift voucher, A5 landscape: 2480 x 1748 px at 300 dpi, drawn in a 1240 x 874 frame.
+   opts.code (the Stripe promotion code) and opts.expires go on it; the shop preview shows a sample code. */
+const VOUCHER = { w: 2480, h: 1748 };
+function drawVoucherArt(canvas, amount, name, skinName, scale, opts) {
+  opts = opts || {};
+  const dk = skinName === 'dark', c = SKINS[dk ? 'dark' : 'light'];
+  const g = artStart(canvas, VOUCHER.w, VOUCHER.h, scale, dk ? '#0E1713' : '#FFFFFF');
+  g.save(); g.scale(2, 2); g.textBaseline = 'alphabetic';
+  const W = 1240, H = 874, pad = 70, ink = dk ? '#EEF2EA' : '#12211B', ink2 = dk ? '#A7B4AB' : '#4B5B53';
+  // border
+  g.strokeStyle = dk ? '#2B3A33' : '#CBD2C8'; g.lineWidth = 4; g.strokeRect(24, 24, W - 48, H - 48);
+  // brand
+  g.fillStyle = c.hi; g.strokeStyle = ink; g.lineWidth = 3;
+  g.beginPath(); if (g.roundRect) g.roundRect(pad, pad, 64, 48, 10); else g.rect(pad, pad, 64, 48); g.fill(); g.stroke();
+  g.strokeStyle = c.onHi; g.lineWidth = 3.2;
+  [14, 21, 26, 35, 40, 49].forEach(x => { g.beginPath(); g.moveTo(pad + x, pad + 12); g.lineTo(pad + x, pad + 36); g.stroke(); });
+  g.fillStyle = ink; g.font = dispFont(40, 700); g.textAlign = 'left';
+  teeSpaced(g, 'RUN MILESTONE GIFTS', pad + 84, pad + 40, 2);
+  // amount block on the right
+  const bx = 760, by = pad, bw = W - pad - bx, bh = 420;
+  g.fillStyle = c.hi; g.fillRect(bx, by, bw, bh);
+  g.fillStyle = c.onHi; g.textAlign = 'center';
+  const amt = '£' + amount;
+  teeFit(g, amt, px => dispFont(px, 800), 300, bw - 60, 120);
+  g.fillText(amt, bx + bw / 2, by + 300);
+  g.font = dispFont(44, 700); teeSpaced(g, 'GIFT VOUCHER', bx + bw / 2, by + 375, 6);
+  // left column
+  g.textAlign = 'left'; g.fillStyle = ink;
+  g.font = bodyFont(30, 600); g.fillStyle = ink2; teeSpaced(g, 'A GIFT FOR', pad, 250, 4);
+  g.fillStyle = ink; const nm = (name || 'Someone special').toUpperCase();
+  teeFit(g, nm, px => dispFont(px, 800), 110, 640, 50);
+  g.fillText(clipText(g, nm, 640), pad, 350);
+  g.font = bodyFont(27, 500); g.fillStyle = ink2;
+  const lines = ['A personalised gift made from your own parkrun', 'results: a poster, mug, t-shirt and more.'];
+  lines.forEach((l, i) => g.fillText(l, pad, 420 + i * 38));
+  // how to use + code
+  g.fillStyle = dk ? '#2B3A33' : '#CBD2C8'; g.fillRect(pad, 560, W - 2 * pad, 3);
+  g.fillStyle = ink; g.font = bodyFont(28, 600);
+  g.fillText('Pick a gift at runmilestonegifts.co.uk and enter this code at checkout:', pad, 618);
+  const code = opts.code || 'RMG-XXXX-XXXX';
+  g.font = dispFont(84, 700); if ('letterSpacing' in g) g.letterSpacing = '8px';
+  const cw = g.measureText(code).width + 60;
+  g.strokeStyle = ink; g.lineWidth = 4; g.setLineDash([14, 10]); g.strokeRect(pad, 650, cw, 110); g.setLineDash([]);
+  g.fillText(code, pad + 30, 735); if ('letterSpacing' in g) g.letterSpacing = '0px';
+  g.font = bodyFont(22, 500); g.fillStyle = ink2;
+  g.fillText('Valid until ' + (opts.expires || '31 December 2027') + '. Use in one order; any amount left over is not refunded. No cash value.', pad, 795);
+  g.fillText('Run Milestone Gifts is unofficial and not affiliated with parkrun.', pad, 828);
+  g.restore();
+}
+
 /* Product pictures for the shop's t-shirts and tote bags: front, back and a close-up of the print.
    Uses drawClearArt from mug.js for the printed design. All drawing is on a 1000 x 1000 tile. */
 
@@ -1667,11 +1728,19 @@ const PRODUCTS = [
   { id: 'coaster', name: 'Coaster', price: 1299, live: true, tile: 'coaster', pick: true, views: DESIGNS,
     blurb: 'A square coaster in the same designs as the t-shirts: key stats with the weekly barcode, the tour map, or the varsity number.' },
   { id: 'card', name: 'Greetings card', price: 599, live: true, tile: 'card', pick: true, views: DESIGNS,
-    blurb: 'A 7 × 5 inch card in the same designs as the t-shirts: key stats, the tour (with their venues listed) or the varsity number. Blank inside, with an envelope. Good for milestones: 50, 100, 250.' }
+    blurb: 'A 7 × 5 inch card in the same designs as the t-shirts: key stats, the tour (with their venues listed) or the varsity number. Blank inside, with an envelope. Good for milestones: 50, 100, 250.' },
+  { id: 'voucher-30', name: 'Gift voucher, £30', card: 'Gift voucher', fromPrice: true, price: 3000, live: true, kind: 'voucher', amount: 30, links: 'VOUCHERS', views: [['voucher', 'The voucher']],
+    blurb: 'Not sure of their parkrun details, or too late for Christmas delivery? A voucher they spend on any gift here, made from their own results. We email it to you to print or forward, usually by the next morning.',
+    details: ['Emailed as a printable A5 voucher with a one-use code', 'Valid for 12 months', 'Spent on anything in the shop in one order'] },
+  { id: 'voucher-50', name: 'Gift voucher, £50', price: 5000, live: true, kind: 'voucher', amount: 50, links: 'VOUCHERS', inList: false, views: [['voucher', 'The voucher']],
+    blurb: 'Not sure of their parkrun details, or too late for Christmas delivery? A voucher they spend on any gift here, made from their own results. We email it to you to print or forward, usually by the next morning.',
+    details: ['Emailed as a printable A5 voucher with a one-use code', 'Valid for 12 months', 'Covers a framed poster or the poster + mug set'] }
 ];
 const byId = id => PRODUCTS.find(p => p.id === id);
 // The framed poster is one card in the list with an A4 / A3 choice on its page; A4 is the default.
 const FRAME_SIZES = [['framed-a4', 'A4'], ['framed', 'A3']];
+const VOUCHERS = [['voucher-30', '£30'], ['voucher-50', '£50']];
+const switchesFor = p => (p.frameSizes ? FRAME_SIZES : p.links === 'VOUCHERS' ? VOUCHERS : null);
 
 const state = { geo: null, S: null, name: null, pid: null, skin: 'light', view: 0, design: 'stats', size: '', basket: [], code: '' };
 const BASKET_KEY = 'rmg-basket', CODE_KEY = 'rmg-discount-code';
@@ -1704,6 +1773,16 @@ function drawProduct(canvas, p, skin, view) {
   const dark = skin === 'dark';
   if (p.kind === 'tee') return drawTeeMock(canvas, view, dark, teeArt(p.design, skin), tileBack(skin));
   if (p.kind === 'tote') return drawToteMock(canvas, view, dark, teeArt(p.design, skin), tileBack(skin));
+  if (p.kind === 'voucher') {
+    canvas.width = 1000; canvas.height = 1000; const g = canvas.getContext('2d');
+    g.fillStyle = tileBack('light'); g.beginPath(); if (g.roundRect) g.roundRect(0, 0, 1000, 1000, 28); else g.rect(0, 0, 1000, 1000); g.fill();
+    const a = document.createElement('canvas'); drawVoucherArt(a, p.amount, state.voucherName || 'Sam Taylor', 'light', 0.4, {});
+    g.save(); g.translate(520, 560); g.rotate(0.06); g.shadowColor = 'rgba(0,0,0,0.25)'; g.shadowBlur = 30; g.shadowOffsetY = 12;
+    g.fillStyle = '#C9AE86'; g.fillRect(-400, -250, 800, 520); g.restore();
+    g.save(); g.translate(480, 470); g.rotate(-0.05); g.shadowColor = 'rgba(0,0,0,0.25)'; g.shadowBlur = 30; g.shadowOffsetY = 12;
+    g.drawImage(a, -420, -296, 840, 592); g.restore();
+    return;
+  }
   if (p.id === 'both' && view === 'set') return drawSetMock(canvas, example(), state.name, skin, opts(), tileBack(skin));
   drawTile(canvas, p.tile, example(), state.name, skin, opts({ view, back: tileBack(skin) }));
 }
@@ -1742,10 +1821,15 @@ function openProduct(id, keepScroll) {
   $('#p-details').innerHTML = (p.details || []).map(d => `<li>${esc(d)}</li>`).join('');
   $('#opt-design').hidden = !p.pick;
   if (p.pick) $('#design-segs').innerHTML = DESIGNS.map(d => `<button type="button" class="seg" data-design="${d[0]}">${d[1]}</button>`).join('');
-  $('#opt-size').hidden = !p.sizes && !p.frameSizes;
+  const sw = switchesFor(p);
+  $('#opt-size').hidden = !p.sizes && !sw;
+  $('#opt-size .label').textContent = p.kind === 'voucher' ? 'Amount' : 'Size';
+  $('#opt-colour').hidden = p.kind === 'voucher';
+  $('#assure-gift').hidden = p.kind === 'voucher'; $('#assure-voucher').hidden = p.kind !== 'voucher';
+  $('#pic-note').textContent = p.kind === 'voucher' ? 'Example voucher. Yours has their name and a real code.' : 'Example design from a made-up runner. Yours is built from the real results.';
   if (p.sizes) $('#size-segs').innerHTML = p.sizes.map(s => `<button type="button" class="seg" data-size="${s}">${s}</button>`).join('');
-  else if (p.frameSizes) $('#size-segs').innerHTML = FRAME_SIZES.map(([fid, label]) =>
-    `<button type="button" class="seg${fid === p.id ? ' on' : ''}" aria-pressed="${fid === p.id}" data-frame="${fid}">${label} · ${money(byId(fid).price)}</button>`).join('');
+  else if (sw) $('#size-segs').innerHTML = sw.map(([fid, label]) =>
+    `<button type="button" class="seg${fid === p.id ? ' on' : ''}" aria-pressed="${fid === p.id}" data-frame="${fid}">${p.kind === 'voucher' ? label : label + ' · ' + money(byId(fid).price)}</button>`).join('');
   const add = $('#add');
   add.disabled = !p.live;
   add.textContent = p.live ? 'Add to basket · ' + money(p.price) : 'Coming soon';
@@ -1791,7 +1875,9 @@ function loadBasket() {
 }
 function saveBasket() { try { localStorage.setItem(BASKET_KEY, JSON.stringify(state.basket)); } catch (e) { /* works without saving */ } }
 function itemLabel(it) {
-  const p = byId(it.pid), bits = [it.skin === 'dark' ? 'Dark' : 'Light'];
+  const p = byId(it.pid);
+  if (p.kind === 'voucher') return 'Emailed to you to print or forward';
+  const bits = [it.skin === 'dark' ? 'Dark' : 'Light'];
   if (p.pick) bits.push(DESIGNS.find(d => d[0] === it.design)[1] + ' design');
   if (it.size) bits.push('Size ' + it.size);
   return bits.join(' · ');
@@ -1800,7 +1886,7 @@ function addToBasket() {
   const p = byId(state.pid);
   if (!p || !p.live) return;
   if (p.sizes && !state.size) { $('#add-note').textContent = 'Choose a size first.'; return; }
-  state.basket.push({ key: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), pid: p.id, skin: state.skin, design: p.pick ? state.design : (p.design || ''), size: state.size || '', name: '', rid: '', home: '' });
+  state.basket.push({ key: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), pid: p.id, skin: p.kind === 'voucher' ? 'light' : state.skin, design: p.pick ? state.design : (p.design || ''), size: state.size || '', name: '', rid: '', home: '' });
   saveBasket(); updateCount();
   const b = $('#open-basket'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
   openBasket(state.basket.length - 1);
@@ -1820,27 +1906,33 @@ function renderBasket() {
       <div class="item-top"><canvas width="10" height="10" aria-hidden="true"></canvas>
         <div class="what"><strong>${esc(p.name)}</strong><span class="sub">${esc(itemLabel(it))}</span><br><span>${money(p.price)}</span></div>
         <button class="rm" type="button" data-rm="${i}" aria-label="Remove ${esc(p.name)}">Remove</button></div>
-      <div class="who">
+      ${p.kind === 'voucher' ? `<div class="who">
         <span class="who-title">Who’s it for?</span>
-        ${prev && prev.name && !(it.name) ? `<button type="button" class="linkish" data-same="${i}">Same runner as above (${esc(prev.name)})</button>` : ''}
+        <label><span>Their name, printed on the voucher</span><input type="text" data-f="name" data-i="${i}" value="${esc(it.name)}" autocomplete="off" placeholder="Sam Taylor" maxlength="40"></label>
+        <span class="sub">We email you the voucher to print or forward, usually by the next morning. Discount codes can’t be used on vouchers.</span>
+        <span class="err" data-err="${i}" role="alert"></span>
+      </div></div>` : `<div class="who">
+        <span class="who-title">Who’s it for?</span>
+        ${prev && prev.name && !(it.name) && byId(prev.pid).kind !== 'voucher' ? `<button type="button" class="linkish" data-same="${i}">Same runner as above (${esc(prev.name)})</button>` : ''}
         <label><span>Their full name, as on parkrun</span><input type="text" data-f="name" data-i="${i}" value="${esc(it.name)}" autocomplete="off" placeholder="Sam Taylor" maxlength="40"><span class="sub">We use it to find them, and it’s printed on the design.</span></label>
         <label><span>Their home parkrun</span><input type="text" data-f="home" data-i="${i}" value="${esc(it.home)}" autocomplete="off" list="events" placeholder="Start typing, e.g. Bushy Park" maxlength="60"></label>
         <label><span>Their parkrun ID <span class="opt-tag">optional</span></span><input type="text" data-f="rid" data-i="${i}" value="${esc(it.rid)}" autocomplete="off" autocapitalize="characters" placeholder="A1234567" maxlength="12"></label>
         <span class="sub">No need for the ID: we find them in their parkrun’s results by name. If you do know it (it’s under their barcode), add it and we’ll use that.</span>
         <span class="err" data-err="${i}" role="alert"></span>
-      </div></div>`;
+      </div></div>`}`;
   }).join('');
   document.querySelectorAll('.item').forEach(el => {
     const it = state.basket[+el.dataset.item], cv = el.querySelector('canvas'), p = byId(it.pid);
     drawProduct(cv, p, it.skin, p.pick ? it.design : p.views[0][0]);
   });
   const pct = SHOP.codes[state.code];
+  const nv = state.basket.filter(it => byId(it.pid).kind === 'voucher').length, hasVoucher = nv > 0, onlyVouchers = nv === state.basket.length;
   foot.innerHTML = `
     <div class="totals"><span>${state.basket.length} ${state.basket.length === 1 ? 'gift' : 'gifts'}</span><span class="big">${money(total())}</span></div>
-    <p class="sub">Free UK delivery.${state.code ? ` Code ${esc(state.code)} ${pct ? `takes ${pct}% off` : 'is added'} at checkout.` : ' Got a discount code? Add it at checkout.'}</p>
+    <p class="sub">${onlyVouchers ? 'Vouchers are emailed, usually by the next morning.' : 'Free UK delivery.'}${hasVoucher ? ' Discount codes can’t be used on a basket with a voucher in it.' : state.code ? ` Code ${esc(state.code)} ${pct ? `takes ${pct}% off` : 'is added'} at checkout.` : ' Got a discount code? Add it at checkout.'}</p>
     <p class="error" id="checkout-error" role="alert"></p>
     <button class="btn cta wide" id="checkout" type="button">Checkout · ${money(total())}</button>
-    <p class="foot-note">Secure payment by Stripe. We email you each design to check before it’s printed.</p>`;
+    <p class="foot-note">Secure payment by Stripe. ${onlyVouchers ? 'We email you the voucher to print or forward.' : 'We email you each design to check before it’s printed.'}</p>`;
 }
 function openBasket(focusIndex) {
   renderBasket();
@@ -1852,6 +1944,7 @@ function closeBasket() { $('#basket').hidden = true; $('#scrim').hidden = true; 
 
 function refFor(it) {
   const p = byId(it.pid);
+  if (p.kind === 'voucher') return ['id', 'gift', p.id, 'light', 'all', slug(it.name)].join('_').slice(0, 200);
   const runner = cleanId(it.rid) || slug(it.home);
   let prod = p.id;
   if (p.pick) prod += '-' + it.design;
@@ -1863,7 +1956,8 @@ function validate() {
   state.basket.forEach((it, i) => {
     const errs = [];
     if (!it.name.trim()) errs.push('Add their name.');
-    if (!slug(it.home) && !cleanId(it.rid)) errs.push('Add their home parkrun.');
+    const vch = byId(it.pid).kind === 'voucher';
+    if (!vch && !slug(it.home) && !cleanId(it.rid)) errs.push('Add their home parkrun.');
     if (it.rid.trim() && !cleanId(it.rid)) errs.push('That parkrun ID doesn’t look right: it’s an A and up to 9 numbers. Or leave it blank.');
     const e = document.querySelector(`[data-err="${i}"]`);
     if (e) e.textContent = errs.join(' ');

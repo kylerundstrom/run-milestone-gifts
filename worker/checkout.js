@@ -12,7 +12,9 @@ const PRICES = {                       // product id on the site -> Stripe price
   'tee-stats': 'price_1UhZfyFGaO8lBEMrtMSPU8Dh', 'tee-map': 'price_1UhZfyFGaO8lBEMrtMSPU8Dh', 'tee-number': 'price_1UhZfyFGaO8lBEMrtMSPU8Dh',
   'tote-stats': 'price_1UhZgpFGaO8lBEMrs5n8TT9X', 'tote-map': 'price_1UhZgpFGaO8lBEMrs5n8TT9X', 'tote-number': 'price_1UhZgpFGaO8lBEMrs5n8TT9X',
   coaster: 'price_1UhZhfFGaO8lBEMrHbUHpxM0',
-  card: 'price_1UhZiSFGaO8lBEMrQQ5OW8M3'
+  card: 'price_1UhZiSFGaO8lBEMrQQ5OW8M3',
+  'voucher-30': 'price_1Uhd0CFGaO8lBEMrmCDOdsYA',
+  'voucher-50': 'price_1Uhd0xFGaO8lBEMrXYOalGOs'
 };
 const SITE = 'https://runmilestonegifts.co.uk';
 const ORIGINS = [SITE, 'https://www.runmilestonegifts.co.uk', 'https://kylerundstrom.github.io'];
@@ -51,7 +53,8 @@ export default {
     f.set('success_url', SITE + '/thanks.html?session={CHECKOUT_SESSION_ID}');
     f.set('cancel_url', SITE + '/#basket');
     f.set('billing_address_collection', 'required');
-    f.set('shipping_address_collection[allowed_countries][0]', 'GB');
+    const vouchers = items.filter(it => /^voucher-/.test(String((it || {}).product))).length;
+    if (vouchers < items.length) f.set('shipping_address_collection[allowed_countries][0]', 'GB');
     f.set('locale', 'en-GB');
     f.set('custom_text[submit][message]', 'We email you each design to check before it’s printed.');
     for (let i = 0; i < items.length; i++) {
@@ -69,13 +72,13 @@ export default {
 
     const code = String(body.code || '').toUpperCase();
     let discounted = false;
-    if (/^[A-Z0-9_-]{3,30}$/.test(code)) {
+    if (!vouchers && /^[A-Z0-9_-]{3,30}$/.test(code)) {
       try {
         const pc = await stripe(env, 'GET', 'promotion_codes?active=true&limit=1&code=' + encodeURIComponent(code));
         if (pc.data && pc.data[0]) { f.set('discounts[0][promotion_code]', pc.data[0].id); discounted = true; }
       } catch (e) { /* fall back to letting them type it */ }
     }
-    if (!discounted) f.set('allow_promotion_codes', 'true');
+    if (!discounted && !vouchers) f.set('allow_promotion_codes', 'true');
 
     try {
       const s = await stripe(env, 'POST', 'checkout/sessions', f);

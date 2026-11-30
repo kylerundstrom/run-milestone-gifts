@@ -1751,6 +1751,56 @@ function teeVarsity(g, S, name, k, wd) {
   g.fillRect(500 - ew / 2 - 150, 1128, 110, 6); g.fillRect(500 + ew / 2 + 40, 1128, 110, 6);
 }
 
+/* Gift voucher, A5 landscape: 2480 x 1748 px at 300 dpi, drawn in a 1240 x 874 frame.
+   opts.code (the Stripe promotion code) and opts.expires go on it; the shop preview shows a sample code. */
+const VOUCHER = { w: 2480, h: 1748 };
+function drawVoucherArt(canvas, amount, name, skinName, scale, opts) {
+  opts = opts || {};
+  const dk = skinName === 'dark', c = SKINS[dk ? 'dark' : 'light'];
+  const g = artStart(canvas, VOUCHER.w, VOUCHER.h, scale, dk ? '#0E1713' : '#FFFFFF');
+  g.save(); g.scale(2, 2); g.textBaseline = 'alphabetic';
+  const W = 1240, H = 874, pad = 70, ink = dk ? '#EEF2EA' : '#12211B', ink2 = dk ? '#A7B4AB' : '#4B5B53';
+  // border
+  g.strokeStyle = dk ? '#2B3A33' : '#CBD2C8'; g.lineWidth = 4; g.strokeRect(24, 24, W - 48, H - 48);
+  // brand
+  g.fillStyle = c.hi; g.strokeStyle = ink; g.lineWidth = 3;
+  g.beginPath(); if (g.roundRect) g.roundRect(pad, pad, 64, 48, 10); else g.rect(pad, pad, 64, 48); g.fill(); g.stroke();
+  g.strokeStyle = c.onHi; g.lineWidth = 3.2;
+  [14, 21, 26, 35, 40, 49].forEach(x => { g.beginPath(); g.moveTo(pad + x, pad + 12); g.lineTo(pad + x, pad + 36); g.stroke(); });
+  g.fillStyle = ink; g.font = dispFont(40, 700); g.textAlign = 'left';
+  teeSpaced(g, 'RUN MILESTONE GIFTS', pad + 84, pad + 40, 2);
+  // amount block on the right
+  const bx = 760, by = pad, bw = W - pad - bx, bh = 420;
+  g.fillStyle = c.hi; g.fillRect(bx, by, bw, bh);
+  g.fillStyle = c.onHi; g.textAlign = 'center';
+  const amt = '£' + amount;
+  teeFit(g, amt, px => dispFont(px, 800), 300, bw - 60, 120);
+  g.fillText(amt, bx + bw / 2, by + 300);
+  g.font = dispFont(44, 700); teeSpaced(g, 'GIFT VOUCHER', bx + bw / 2, by + 375, 6);
+  // left column
+  g.textAlign = 'left'; g.fillStyle = ink;
+  g.font = bodyFont(30, 600); g.fillStyle = ink2; teeSpaced(g, 'A GIFT FOR', pad, 250, 4);
+  g.fillStyle = ink; const nm = (name || 'Someone special').toUpperCase();
+  teeFit(g, nm, px => dispFont(px, 800), 110, 640, 50);
+  g.fillText(clipText(g, nm, 640), pad, 350);
+  g.font = bodyFont(27, 500); g.fillStyle = ink2;
+  const lines = ['A personalised gift made from your own parkrun', 'results: a poster, mug, t-shirt and more.'];
+  lines.forEach((l, i) => g.fillText(l, pad, 420 + i * 38));
+  // how to use + code
+  g.fillStyle = dk ? '#2B3A33' : '#CBD2C8'; g.fillRect(pad, 560, W - 2 * pad, 3);
+  g.fillStyle = ink; g.font = bodyFont(28, 600);
+  g.fillText('Pick a gift at runmilestonegifts.co.uk and enter this code at checkout:', pad, 618);
+  const code = opts.code || 'RMG-XXXX-XXXX';
+  g.font = dispFont(84, 700); if ('letterSpacing' in g) g.letterSpacing = '8px';
+  const cw = g.measureText(code).width + 60;
+  g.strokeStyle = ink; g.lineWidth = 4; g.setLineDash([14, 10]); g.strokeRect(pad, 650, cw, 110); g.setLineDash([]);
+  g.fillText(code, pad + 30, 735); if ('letterSpacing' in g) g.letterSpacing = '0px';
+  g.font = bodyFont(22, 500); g.fillStyle = ink2;
+  g.fillText('Valid until ' + (opts.expires || '31 December 2027') + '. Use in one order; any amount left over is not refunded. No cash value.', pad, 795);
+  g.fillText('Run Milestone Gifts is unofficial and not affiliated with parkrun.', pad, 828);
+  g.restore();
+}
+
 /* Rendering and interaction. Uses core.js (parsing, stats), poster.js (poster and map) and mug.js (mug, share card). */
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

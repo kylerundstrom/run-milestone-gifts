@@ -11,6 +11,9 @@ Writes to --out:
   <same>-preview.jpg                            a smaller copy to email the buyer for approval
   summary.json                                  what was made, plus checks to look at before emailing
 Exit code 0 = made; 1 = could not read the results or the reference; 2 = setup problem.
+
+Gift vouchers (reference like id_gift_voucher-30_light_all_Sam-Taylor) need no results:
+  python3 -I tools/make_print.py --site <folder> --ref <reference> --code <Stripe promotion code> --expires "31 December 2027" --out <folder>
 """
 import argparse, base64, json, os, shutil, subprocess, sys, tempfile, threading, http.server, functools, io
 
@@ -33,6 +36,21 @@ def serve(folder):
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv
 
+
+VOUCHER_JS = r"""
+async ([ref, code, expires]) => {
+  const parts = String(ref).trim().split('_');
+  const amount = +(parts[2] || '').split('-')[1];
+  if (!amount) return { error: 'Not a voucher reference: ' + ref };
+  const name = parts.slice(5).join(' ').replace(/-/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase());
+  const cv = document.createElement('canvas'); drawVoucherArt(cv, amount, name, 'light', 1, { code, expires });
+  const k = 1400 / cv.width, pv = document.createElement('canvas'); pv.width = 1400; pv.height = Math.round(cv.height * k);
+  const g = pv.getContext('2d'); g.drawImage(cv, 0, 0, pv.width, pv.height);
+  const base = ['voucher', amount, (name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'gift')].join('-');
+  return { ref, product: 'Gift voucher £' + amount, name_on_voucher: name, code, expires,
+           files: [{ print: base + '.png', preview: base + '-preview.jpg', w: cv.width, h: cv.height, png: cv.toDataURL('image/png'), jpg: pv.toDataURL('image/jpeg', 0.9) }] };
+}
+"""
 
 JS = r"""
 async ([text, ref]) => {
@@ -81,7 +99,9 @@ async ([text, ref]) => {
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--site', required=True)
-    ap.add_argument('--results', required=True)
+    ap.add_argument('--results')
+    ap.add_argument('--code', default='')
+    ap.add_argument('--expires', default='')
     ap.add_argument('--ref', required=True)
     ap.add_argument('--out', required=True)
     a = ap.parse_args()
@@ -90,7 +110,10 @@ def main():
         from playwright.sync_api import sync_playwright
     except Exception as e:
         print('Setup problem:', e); sys.exit(2)
-    text = open(a.results, encoding='utf-8').read()
+    voucher = a.ref.split('_')[2].startswith('voucher-') if a.ref.count('_') >= 4 else False
+    if not voucher and not a.results:
+        print('--results is needed for everything except gift vouchers'); sys.exit(1)
+    text = '' if voucher else open(a.results, encoding='utf-8').read()
     os.makedirs(a.out, exist_ok=True)
     tmp = tempfile.mkdtemp()
     for f in ('stats.html', 'geo.json'):
@@ -110,16 +133,16 @@ def main():
         page.route('**/cloudflareinsights.com/**', lambda r: r.abort())
         page.goto(f'http://127.0.0.1:{port}/stats.html#admin')
         page.evaluate("Promise.all([document.fonts.load('800 100px \"Barlow Condensed\"'), document.fonts.load('700 100px \"Barlow Condensed\"'), document.fonts.load('600 100px \"Barlow Condensed\"'), document.fonts.load('500 40px Barlow'), document.fonts.load('600 40px Barlow'), document.fonts.load('400 40px Barlow')])")
-        res = page.evaluate(JS, [text, a.ref])
+        res = page.evaluate(VOUCHER_JS, [a.ref, a.code or 'RMG-XXXX-XXXX', a.expires or '']) if voucher else page.evaluate(JS, [text, a.ref])
         b.close()
     srv.shutdown()
     if res.get('error'):
         print(res['error']); sys.exit(1)
     checks = []
-    if res['id_on_results'] and res['id_in_ref'].upper().lstrip('A') != str(res['id_on_results']).upper().lstrip('A'):
+    if not voucher and res['id_on_results'] and res['id_in_ref'].upper().lstrip('A') != str(res['id_on_results']).upper().lstrip('A'):
         checks.append(f"The order says parkrun ID {res['id_in_ref']} but these results are for {res['id_on_results']}.")
-    a_words = set(str(res['name_on_print']).lower().split()); b_words = set(str(res['name_on_results']).lower().split())
-    if res['name_on_results'] and not (a_words & b_words):
+    a_words = set(str(res.get('name_on_print')).lower().split()); b_words = set(str(res.get('name_on_results')).lower().split())
+    if not voucher and res['name_on_results'] and not (a_words & b_words):
         checks.append(f"The buyer typed \"{res['name_on_print']}\" but the results page says \"{res['name_on_results']}\".")
     if errs:
         checks.append('Page errors while drawing: ' + '; '.join(errs))
