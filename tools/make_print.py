@@ -15,7 +15,7 @@ Exit code 0 = made; 1 = could not read the results or the reference; 2 = setup p
 import argparse, base64, json, os, shutil, subprocess, sys, tempfile, threading, http.server, functools, io
 
 FONT_HOME = os.path.expanduser('~/.rmg-fonts')
-FONTS = [('Barlow', 'barlow', [400, 500, 600]), ('Barlow Condensed', 'barlow-condensed', [600, 700])]
+FONTS = [('Barlow', 'barlow', [400, 500, 600]), ('Barlow Condensed', 'barlow-condensed', [600, 700, 800])]
 
 
 def ensure_fonts():
@@ -56,7 +56,7 @@ async ([text, ref]) => {
     const base = [slug(name).toLowerCase() || 'runner', what, skin, current.year || 'career'].join('-');
     const k = Math.min(1, 1400 / Math.max(cv.width, cv.height));
     const pv = document.createElement('canvas'); pv.width = Math.round(cv.width * k); pv.height = Math.round(cv.height * k);
-    const g = pv.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, pv.width, pv.height); g.drawImage(cv, 0, 0, pv.width, pv.height);
+    const g = pv.getContext('2d'); g.fillStyle = skin === 'dark' && (pr.art === 'tee' || pr.art === 'clear') ? '#1B1C1F' : '#ffffff'; g.fillRect(0, 0, pv.width, pv.height); g.drawImage(cv, 0, 0, pv.width, pv.height);
     files.push({ print: base + '-print.png', preview: base + '-preview.jpg', w: cv.width, h: cv.height,
                  png: cv.toDataURL('image/png'), jpg: pv.toDataURL('image/jpeg', 0.86) });
   };
@@ -64,6 +64,7 @@ async ([text, ref]) => {
   if (pr.art.indexOf('mug') >= 0) make('mug', cv => drawMug(cv, current, name, skin, 1, o));
   if (pr.art === 'card') make('card-' + curView(), cv => drawCardArt(cv, curView(), current, name, skin, 1, o));
   if (pr.art === 'coaster') make('coaster-' + curView(), cv => drawCoasterArt(cv, curView(), current, name, skin, 1, o));
+  if (pr.art === 'tee') make(pr.id + '-' + curView(), cv => drawTeeArt(cv, curView(), current, name, skin, 1, o));
   if (pr.art === 'clear') make(pr.id + '-' + curView(), cv => drawClearArt(cv, curView(), current, name, skin, 1, o));
   const runs = current.count != null ? current.count : state.data.runs.length;
   const dates = state.data.runs.map(r => r.t).filter(Boolean).sort((x, y) => x - y).map(t => new Date(t).toISOString().slice(0, 10));
@@ -108,7 +109,7 @@ def main():
         page.route('**/fonts.googleapis.com/**', lambda r: r.fulfill(status=200, content_type='text/css', body=css))
         page.route('**/cloudflareinsights.com/**', lambda r: r.abort())
         page.goto(f'http://127.0.0.1:{port}/stats.html#admin')
-        page.evaluate("Promise.all([document.fonts.load('700 100px \"Barlow Condensed\"'), document.fonts.load('600 100px \"Barlow Condensed\"'), document.fonts.load('500 40px Barlow'), document.fonts.load('600 40px Barlow'), document.fonts.load('400 40px Barlow')])")
+        page.evaluate("Promise.all([document.fonts.load('800 100px \"Barlow Condensed\"'), document.fonts.load('700 100px \"Barlow Condensed\"'), document.fonts.load('600 100px \"Barlow Condensed\"'), document.fonts.load('500 40px Barlow'), document.fonts.load('600 40px Barlow'), document.fonts.load('400 40px Barlow')])")
         res = page.evaluate(JS, [text, a.ref])
         b.close()
     srv.shutdown()

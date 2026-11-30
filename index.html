@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://runmilestonegifts.co.uk/">
 <meta property="og:image" content="https://runmilestonegifts.co.uk/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "name": "Run Milestone Gifts", "url": "https://runmilestonegifts.co.uk/", "email": "kyle.rundstrom@gmail.com"}, {"@type": "WebSite", "name": "Run Milestone Gifts", "url": "https://runmilestonegifts.co.uk/"}, {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": 1, "item": {"@type": "Product", "name": "Personalised parkrun a3 poster", "description": "Made from the runner's own parkrun results. Free UK delivery.", "brand": {"@type": "Brand", "name": "Run Milestone Gifts"}, "offers": {"@type": "Offer", "price": "29.99", "priceCurrency": "GBP", "availability": "https://schema.org/InStock", "url": "https://runmilestonegifts.co.uk/"}}}, {"@type": "ListItem", "position": 2, "item": {"@type": "Product", "name": "Personalised parkrun framed a4 poster", "description": "Made from the runner's own parkrun results. Free UK delivery.", "brand": {"@type": "Brand", "name": "Run Milestone Gifts"}, "offers": {"@type": "Offer", "price": "49.99", "priceCurrency": "GBP", "availability": "https://schema.org/InStock", "url": "https://runmilestonegifts.co.uk/"}}}, {"@type": "ListItem", "position": 3, "item": {"@type": "Product", "name": "Personalised parkrun framed a3 poster", "description": "Made from the runner's own parkrun results. Free UK delivery.", "brand": {"@type": "Brand", "name": "Run Milestone Gifts"}, "offers": {"@type": "Offer", "price": "59.99", "priceCurrency": "GBP", "availability": "https://schema.org/InStock", "url": "https://runmilestonegifts.co.uk/"}}}, {"@type": "ListItem", "position": 4, "item": {"@type": "Product", "name": "Personalised parkrun mug", "description": "Made from the runner's own parkrun results. Free UK delivery.", "brand": {"@type": "Brand", "name": "Run Milestone Gifts"}, "offers": {"@type": "Offer", "price": "16.99", "priceCurrency": "GBP", "availability": "https://schema.org/InStock", "url": "https://runmilestonegifts.co.uk/"}}}, {"@type": "ListItem", "position": 5, "item": {"@type": "Product", "name": "Personalised parkrun poster + mug set", "description": "Made from the runner's own parkrun results. Free UK delivery.", "brand": {"@type": "Brand", "name": "Run Milestone Gifts"}, "offers": {"@type": "Offer", "price": "41.99", "priceCurrency": "GBP", "availability": "https://schema.org/InStock", "url": "https://runmilestonegifts.co.uk/"}}}, {"@type": "ListItem", "position": 6, "item": {"@type": "Product", "name": "Personalised parkrun t-shirt", "description": "Made from the runner's own parkrun results. Free UK delivery.", "brand": {"@type": "Brand", "name": "Run Milestone Gifts"}, "offers": {"@type": "Offer", "price": "24.99", "priceCurrency": "GBP", "availability": "https://schema.org/InStock", "url": "https://runmilestonegifts.co.uk/"}}}, {"@type": "ListItem", "position": 7, "item": {"@type": "Product", "name": "Personalised parkrun tote bag", "description": "Made from the runner's own parkrun results. Free UK delivery.", "brand": {"@type": "Brand", "name": "Run Milestone Gifts"}, "offers": {"@type": "Offer", "price": "19.99", "priceCurrency": "GBP", "availability": "https://schema.org/InStock", "url": "https://runmilestonegifts.co.uk/"}}}, {"@type": "ListItem", "position": 8, "item": {"@type": "Product", "name": "Personalised parkrun coaster", "description": "Made from the runner's own parkrun results. Free UK delivery.", "brand": {"@type": "Brand", "name": "Run Milestone Gifts"}, "offers": {"@type": "Offer", "price": "12.99", "priceCurrency": "GBP", "availability": "https://schema.org/InStock", "url": "https://runmilestonegifts.co.uk/"}}}, {"@type": "ListItem", "position": 9, "item": {"@type": "Product", "name": "Personalised parkrun greetings card", "description": "Made from the runner's own parkrun results. Free UK delivery.", "brand": {"@type": "Brand", "name": "Run Milestone Gifts"}, "offers": {"@type": "Offer", "price": "5.99", "priceCurrency": "GBP", "availability": "https://schema.org/InStock", "url": "https://runmilestonegifts.co.uk/"}}}]}]}</script>
 <style>
 [hidden] { display: none !important; }
@@ -1307,6 +1307,196 @@ function drawShare(canvas, S, name, skinName, opts) {
   g.font = bodyFont(24, 500); g.fillStyle = c.ink2; g.textAlign = 'right';
   g.fillText(opts.site || 'Free parkrun stats. Unofficial.', W - M, H - M);
 }
+/* T-shirt print art: three front designs on a clear background, 3000 x 3600 px (about 12 x 14.4 in at 250 dpi).
+   Drawn in a 1000 x 1200 frame and scaled up. Needs Barlow Condensed 600, 700 and 800.
+   design: 'stats' (the numbers, stacked, over a barcode of every week) | 'map' (a band-tour shirt) | 'number' (varsity). */
+const TEE = { w: 3000, h: 3600 };
+function teeInk(skinName) {
+  return skinName === 'dark'
+    ? { a: '#D9F02B', b: '#F2F4EE', c: '#8F9C94', land: '#2C3530', dark: true }      // on a black shirt
+    : { a: '#E8562A', b: '#13211B', c: '#6E7C74', land: '#E3E7E0', dark: false };    // on a white shirt
+}
+const teeFont = (px, w) => dispFont(px, w || 800);
+function teeSpaced(g, text, x, y, px) {
+  if ('letterSpacing' in g) g.letterSpacing = px + 'px';
+  g.fillText(text, x, y);
+  if ('letterSpacing' in g) g.letterSpacing = '0px';
+}
+function teeFit(g, text, make, size, maxW, min, spacing) {
+  if ('letterSpacing' in g) g.letterSpacing = (spacing || 0) + 'px';
+  const s = fitFont(g, text, make, size, maxW, min);
+  if ('letterSpacing' in g) g.letterSpacing = '0px';
+  return s;
+}
+const teeYears = S => { const a = new Date(S.first.t).getUTCFullYear(), b = new Date(S.last.t).getUTCFullYear(); return a === b ? String(a) : a + ' – ' + b; };
+
+function drawTeeArt(canvas, design, S, name, skinName, scale, opts) {
+  opts = opts || {};
+  const g = artStart(canvas, TEE.w, TEE.h, scale, null), k = teeInk(skinName), wd = opts.word || ['FINISH', 'FINISHES'];
+  g.save(); g.scale(3, 3);
+  if (design === 'map') teeTour(g, S, name, k, wd, opts.geo);
+  else if (design === 'number') teeVarsity(g, S, name, k, wd);
+  else teeNumbers(g, S, name, k, wd);
+  g.restore();
+}
+
+/* The numbers: four big numbers stacked full width, then a barcode with one bar for every week they ran. */
+function teeNumbers(g, S, name, k, wd) {
+  g.textBaseline = 'alphabetic';
+  g.fillStyle = k.b; g.font = bodyFont(34, 600); g.textAlign = 'left';
+  teeSpaced(g, clipText(g, name.toUpperCase(), 640), 0, 40, 6);
+  g.textAlign = 'right'; teeSpaced(g, teeYears(S), 1000, 40, 6);
+  g.fillRect(0, 62, 1000, 9);
+  const rows = pickStats(S, 4, wd, false), top = 84, rowH = 212;
+  rows.forEach(([val, label], i) => {
+    const y = top + i * rowH, base = y + rowH - 24;
+    g.textAlign = 'left'; g.fillStyle = i === 0 ? k.a : k.b;
+    teeFit(g, val, px => teeFont(px), 236, 600, 120);
+    g.fillText(val, -6, base);
+    // label, right-aligned, up to two lines
+    const words = label.split(' '), lines = [];
+    if (words.length > 1) { const cut = Math.ceil(words.length / 2); lines.push(words.slice(0, cut).join(' '), words.slice(cut).join(' ')); } else lines.push(label);
+    g.textAlign = 'right'; g.fillStyle = i === 0 ? k.a : k.c;
+    let px = 84; g.font = teeFont(px, 700);
+    while (px > 44 && Math.max(...lines.map(l => g.measureText(l).width)) > 330) { px -= 4; g.font = teeFont(px, 700); }
+    lines.forEach((l, j) => g.fillText(l, 1000, base - (lines.length - 1 - j) * px * 0.92));
+    if (i < rows.length - 1) { g.fillStyle = k.c; g.fillRect(0, y + rowH - 4, 1000, 3); }
+  });
+  // barcode: one bar per week from the first finish to the last; PB weeks in colour
+  const t0 = S.runs[0].t, wk = 7 * 864e5, weeks = Math.floor((S.runs[S.runs.length - 1].t - t0) / wk) + 1;
+  const per = Math.max(1, Math.ceil(weeks * 3.4 / 1000)), slots = Math.ceil(weeks / per), bw = Math.min(1000 / slots, 14);
+  const ran = new Array(slots).fill(0);
+  for (const r of S.runs) { const s = Math.floor(Math.floor((r.t - t0) / wk) / per); ran[s] = Math.max(ran[s], r.careerBest ? 2 : 1); }
+  const by = top + 4 * rowH + 22, bh = 150;
+  ran.forEach((v, i) => { if (!v) return; g.fillStyle = v === 2 ? k.a : k.b; g.fillRect(i * bw, by, Math.max(bw * 0.62, 2.4), bh); });
+  g.fillStyle = k.c; g.font = bodyFont(25, 600); g.textAlign = 'left';
+  teeSpaced(g, (per === 1 ? 'A BAR FOR EVERY WEEK THEY RAN' : 'A BAR FOR EVERY ' + per + ' WEEKS'), 0, by + bh + 42, 5);
+  g.textAlign = 'right'; teeSpaced(g, 'PBs IN COLOUR', 1000, by + bh + 42, 5);
+}
+
+/* The tour shirt: the name like a band's, a map of everywhere they've run, and the venues listed like tour dates. */
+function teeTour(g, S, name, k, wd, geo) {
+  g.textBaseline = 'alphabetic'; g.textAlign = 'center';
+  const nm = name.toUpperCase();
+  g.fillStyle = k.b; teeFit(g, nm, px => teeFont(px), 200, 1000, 44, 4);
+  teeSpaced(g, nm, 500, 170, 4);
+  g.fillStyle = k.a; g.font = teeFont(62, 700);
+  const M = typeof mapWorthIt === 'function' ? mapWorthIt(S, geo) : null;
+  const where = S.countries.length > 1 ? 'WORLD TOUR' : (M && M.home.geo.country ? M.home.geo.country.toUpperCase() + ' TOUR' : 'THE 5K TOUR');
+  const head = where + '  ·  ' + teeYears(S);
+  teeFit(g, head, px => teeFont(px, 700), 62, 1000, 36, 8);
+  teeSpaced(g, head, 500, 250, 8);
+  // map, or a dot for every finish when there aren't enough places for a map
+  const mapTop = 285, mapH = 400;
+  if (M) {
+    // drawn on its own layer, then the edges faded so the land doesn't end in a hard box on the shirt
+    const cc = { land: k.land, ink: k.b, hi: k.a, s2: k.a }, L = document.createElement('canvas');
+    L.width = 2280; L.height = mapH * 3;
+    const h = L.getContext('2d'); h.scale(3, 3);
+    const P = drawCountryMap(h, cc, geo, M, 0, 0, 760, mapH, 0.9, k.a);
+    const mask = document.createElement('canvas'); mask.width = L.width; mask.height = L.height;
+    const mg = mask.getContext('2d'); mg.filter = 'blur(60px)'; mg.fillStyle = '#000'; mg.fillRect(150, 150, L.width - 300, L.height - 300);
+    h.setTransform(1, 0, 0, 1, 0, 0); h.globalCompositeOperation = 'destination-in'; h.drawImage(mask, 0, 0);
+    g.drawImage(L, 120, mapTop, 760, mapH);
+    // the dots again, unfaded, each with a thin gap cut round it so overlapping dots stay apart
+    const dot = (v, r, fill, ring) => {
+      const x = 120 + P.X(v.geo.lon), y = mapTop + P.Y(v.geo.lat);
+      g.save(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(x, y, r + (ring ? 9 : 3.5), 0, Math.PI * 2); g.fill(); g.restore();
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = fill; g.fill();
+      if (ring) { g.strokeStyle = k.a; g.lineWidth = 7; g.stroke(); }
+    };
+    for (const v of M.main.slice().reverse()) if (v !== M.home) dot(v, (13 + Math.min(12, Math.sqrt(v.visits - 1) * 3)) * 0.9, k.a, false);
+    dot(M.home, 18, k.b, true);
+  } else {
+    const n = S.runs.length, side = Math.min(600, Math.sqrt(n) * 70), hh = Math.min(mapH - 40, side * 0.62);
+    drawDotGrid(g, { hi: k.a, s2: k.a, s1: k.c }, S, 500 - side / 2, mapTop + 20 + (mapH - 40 - hh) / 2, side, hh, k.dark);
+  }
+  // the venues, as tour dates
+  const vs = S.venues, word = S.count === 1 ? wd[0] : wd[1];
+  g.fillStyle = k.b; g.font = teeFont(46, 700);
+  const sub = S.count + ' ' + word + '  ·  ' + vs.length + (vs.length === 1 ? ' VENUE' : ' VENUES') + (S.countries.length > 1 ? '  ·  ' + S.countries.length + ' COUNTRIES' : '');
+  teeFit(g, sub, px => teeFont(px, 700), 46, 1000, 28, 5);
+  teeSpaced(g, sub, 500, mapTop + mapH + 62, 5);
+  g.fillStyle = k.c; g.fillRect(0, mapTop + mapH + 88, 1000, 3);
+  const ly = mapTop + mapH + 140, lh = 36, rowsMax = Math.floor((1188 - ly) / lh) + 1;
+  if (vs.length < 9) {
+    // not many places: list the latest finishes like tour dates instead, newest first
+    const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    const runs = S.runs.slice(-2 * rowsMax).reverse(), cols2 = runs.length > rowsMax ? 2 : 1, cw = cols2 === 1 ? 560 : 480;
+    runs.forEach((r, i) => {
+      const d = new Date(r.t), col = Math.floor(i / rowsMax), row = i % rowsMax;
+      const x = cols2 === 1 ? 220 : col * 520, y = ly + row * lh;
+      g.textAlign = 'left'; g.fillStyle = i === 0 ? k.a : k.c; g.font = teeFont(30, 600);
+      g.fillText(String(d.getUTCDate()).padStart(2, '0') + ' ' + MON[d.getUTCMonth()] + ' ' + String(d.getUTCFullYear()).slice(2), x, y);
+      g.fillStyle = i === 0 ? k.a : k.b; g.font = teeFont(30, 700);
+      g.fillText(clipText(g, r.event.toUpperCase(), cw - 250), x + 145, y);
+      g.textAlign = 'right'; g.fillStyle = i === 0 ? k.a : k.c; g.font = teeFont(30, 600);
+      g.fillText(fmtTime(r.secs), x + cw, y);
+    });
+    return;
+  }
+  const cols = vs.length > 2 * rowsMax ? 3 : vs.length > 8 ? 2 : 1, cap = cols * rowsMax;
+  const list = vs.length > cap ? vs.slice(0, cap - 1) : vs.slice();
+  const colW = 1000 / cols;
+  list.forEach((v, i) => {
+    const col = Math.floor(i / rowsMax), row = i % rowsMax, x = col * colW + (cols === 1 ? 250 : 0), w = cols === 1 ? 500 : colW - 30;
+    g.textAlign = 'left'; g.fillStyle = i === 0 ? k.a : k.b; g.font = teeFont(30, 700);
+    g.fillText(clipText(g, v.event.toUpperCase(), w - 70), x, ly + row * lh);
+    g.textAlign = 'right'; g.fillStyle = i === 0 ? k.a : k.c; g.font = teeFont(30, 600);
+    g.fillText('×' + v.visits, x + w, ly + row * lh);
+  });
+  if (vs.length > cap) {
+    const i = cap - 1, col = Math.floor(i / rowsMax), row = i % rowsMax;
+    g.textAlign = 'left'; g.fillStyle = k.c; g.font = teeFont(30, 700);
+    g.fillText('+ ' + (vs.length - cap + 1) + ' MORE', col * colW, ly + row * lh);
+  }
+}
+
+/* Varsity: the name arched over a big outlined number, with the word, home venue and first year below. */
+function teeVarsity(g, S, name, k, wd) {
+  g.textBaseline = 'alphabetic';
+  // name on an arc
+  const nm = name.toUpperCase(), R = 620, cx = 500, cy = 860, sp = 10;
+  let px = 108; g.font = teeFont(px);
+  const arcW = t => [...t].reduce((a, ch) => a + g.measureText(ch).width + sp, -sp);
+  while (px > 50 && arcW(nm) / R > 1.0) { px -= 4; g.font = teeFont(px); }
+  let ang = -Math.PI / 2 - arcW(nm) / R / 2;
+  g.fillStyle = k.b; g.textAlign = 'center';
+  for (const ch of nm) {
+    const cw = g.measureText(ch).width, a = ang + cw / 2 / R;
+    g.save(); g.translate(cx + R * Math.cos(a), cy + R * Math.sin(a)); g.rotate(a + Math.PI / 2); g.fillText(ch, 0, 0); g.restore();
+    ang += (cw + sp) / R;
+  }
+  // the number: fill, a gap the shirt shows through, then an outline (drawn on its own layer so the gap only cuts the number)
+  const num = String(S.count), L = document.createElement('canvas');
+  L.width = 3000; L.height = 2100; // 1000 x 700 at 3x
+  const h = L.getContext('2d'); h.scale(3, 3); h.textBaseline = 'alphabetic'; h.textAlign = 'center'; h.lineJoin = 'round';
+  const size = teeFit(h, num, p => teeFont(p), 540, 860, 200);
+  h.font = teeFont(size);
+  const base = 650;
+  h.lineWidth = 46; h.strokeStyle = k.b; h.strokeText(num, 500, base);
+  h.globalCompositeOperation = 'destination-out'; h.lineWidth = 24; h.strokeStyle = '#000'; h.strokeText(num, 500, base);
+  h.globalCompositeOperation = 'source-over'; h.fillStyle = k.a; h.fillText(num, 500, base);
+  g.drawImage(L, 0, 120, 1000, 700);
+  // word, home venue, first year
+  const word = S.count === 1 ? wd[0] : wd[1];
+  g.textAlign = 'center'; g.fillStyle = k.b;
+  teeFit(g, word, p => teeFont(p), 150, 860, 70, 14);
+  teeSpaced(g, word, 500, 960, 14);
+  const home = S.home ? S.home.event.toUpperCase() : '';
+  if (home) {
+    g.fillStyle = k.c; g.font = teeFont(52, 700);
+    teeFit(g, home, p => teeFont(p, 700), 52, 760, 30, 8);
+    teeSpaced(g, home, 500, 1050, 8);
+  }
+  const est = 'EST. ' + new Date(S.first.t).getUTCFullYear();
+  g.fillStyle = k.a; g.font = teeFont(58, 800);
+  if ('letterSpacing' in g) g.letterSpacing = '10px';
+  const ew = g.measureText(est).width;
+  g.fillText(est, 500, 1150);
+  if ('letterSpacing' in g) g.letterSpacing = '0px';
+  g.fillRect(500 - ew / 2 - 150, 1128, 110, 6); g.fillRect(500 + ew / 2 + 40, 1128, 110, 6);
+}
 
 /* Product pictures for the shop's t-shirts and tote bags: front, back and a close-up of the print.
    Uses drawClearArt from mug.js for the printed design. All drawing is on a 1000 x 1000 tile. */
@@ -1357,8 +1547,8 @@ function drawTeeMock(canvas, view, dark, art, bg) {
   fabricNoise(g, 40, 150, 920, 800, dark, view === 'back' ? 11 : 7);
   // print (front and close-up only)
   if (art && view !== 'back') {
-    const aw = 300, ax = 500 - aw / 2, ay = 282;
-    g.globalAlpha = 0.97; g.drawImage(art, ax, ay, aw, aw); g.globalAlpha = 1;
+    const aw = art.height > art.width ? 290 : 300, ah = aw * art.height / art.width, ax = 500 - aw / 2, ay = art.height > art.width ? 272 : 282;
+    g.globalAlpha = 0.97; g.drawImage(art, ax, ay, aw, ah); g.globalAlpha = 1;
   }
   // soft folds and shading
   const sh = g.createLinearGradient(240, 0, 760, 0);
@@ -1467,11 +1657,11 @@ const PRODUCTS = [
     blurb: 'The A3 poster and the mug together, £4.99 less than buying them separately. Both use the same runner and colour. They’re made in different places, so they arrive separately.',
     details: ['Saves £4.99', 'Same runner and colour on both'] },
   { id: 'tee-stats', name: 'Key stats t-shirt', price: 2499, live: true, skin: 'dark', kind: 'tee', design: 'stats', sizes: TEE_SIZES, views: [['front', 'Front'], ['back', 'Back'], ['close', 'Close-up']],
-    blurb: 'A cotton t-shirt with their key numbers on the chest: finishes, venues, countries and kilometres. Plain back. Black with the dark design, white with the light.' },
-  { id: 'tee-map', name: 'Map t-shirt', price: 2499, live: true, skin: 'dark', kind: 'tee', design: 'map', sizes: TEE_SIZES, views: [['front', 'Front'], ['back', 'Back'], ['close', 'Close-up']],
-    blurb: 'A cotton t-shirt with a map of everywhere they’ve run on the chest. Plain back. Black with the dark design, white with the light.' },
-  { id: 'tee-number', name: 'Race number t-shirt', price: 2499, live: true, skin: 'dark', kind: 'tee', design: 'number', sizes: TEE_SIZES, views: [['front', 'Front'], ['back', 'Back'], ['close', 'Close-up']],
-    blurb: 'A cotton t-shirt with their finish count printed as a race number on the chest. Plain back. Black with the dark design, white with the light.' },
+    blurb: 'Their four biggest numbers stacked big across the chest, over a barcode with a bar for every week they ran (PBs picked out in colour). Plain back. Black with lime, or white with orange.' },
+  { id: 'tee-map', name: 'Tour t-shirt', price: 2499, live: true, skin: 'dark', kind: 'tee', design: 'map', sizes: TEE_SIZES, views: [['front', 'Front'], ['back', 'Back'], ['close', 'Close-up']],
+    blurb: 'Like a band’s tour shirt: their name up top, a map of everywhere they’ve run, and the venues listed like tour dates with how many times at each. Plain back. Black with lime, or white with orange.' },
+  { id: 'tee-number', name: 'Varsity t-shirt', price: 2499, live: true, skin: 'dark', kind: 'tee', design: 'number', sizes: TEE_SIZES, views: [['front', 'Front'], ['back', 'Back'], ['close', 'Close-up']],
+    blurb: 'Their finish count in big outlined varsity numbers, their name arched over the top, and their home parkrun and the year they started underneath. Plain back. Black with lime, or white with orange.' },
   { id: 'tote-stats', name: 'Key stats tote bag', price: 1999, live: true, skin: 'dark', kind: 'tote', design: 'stats', views: [['front', 'Front'], ['back', 'Back']],
     blurb: 'A canvas tote bag with their key numbers on the front. Plain back. Black with the dark design, natural with the light.' },
   { id: 'tote-map', name: 'Map tote bag', price: 1999, live: true, skin: 'dark', kind: 'tote', design: 'map', views: [['front', 'Front'], ['back', 'Back']],
@@ -1502,6 +1692,11 @@ function example() {
   return state.S;
 }
 const artCache = {};
+function teeArt(design, skin) {
+  const k = 'tee' + design + skin;
+  if (!artCache[k]) { const a = document.createElement('canvas'); drawTeeArt(a, design, example(), state.name, skin, 0.24, opts()); artCache[k] = a; }
+  return artCache[k];
+}
 function clearArt(design, skin) {
   const k = design + skin;
   if (!artCache[k]) { const a = document.createElement('canvas'); drawClearArt(a, design, example(), state.name, skin, 0.22, opts()); artCache[k] = a; }
@@ -1511,7 +1706,7 @@ const opts = extra => Object.assign({ geo: state.geo, word: SHOP.word, footer: '
 const tileBack = skin => (skin === 'dark' ? '#2E3A33' : '#E3E8E0');
 function drawProduct(canvas, p, skin, view) {
   const dark = skin === 'dark';
-  if (p.kind === 'tee') return drawTeeMock(canvas, view, dark, clearArt(p.design, skin), tileBack(skin));
+  if (p.kind === 'tee') return drawTeeMock(canvas, view, dark, teeArt(p.design, skin), tileBack(skin));
   if (p.kind === 'tote') return drawToteMock(canvas, view, dark, clearArt(p.design, skin), tileBack(skin));
   if (p.id === 'both' && view === 'set') return drawSetMock(canvas, example(), state.name, skin, opts(), tileBack(skin));
   drawTile(canvas, p.tile, example(), state.name, skin, opts({ view, back: tileBack(skin) }));
@@ -1728,7 +1923,7 @@ function init() {
     const names = [...new Set((raw.e || []).map(e => e[0]))].sort((a, b) => a.localeCompare(b));
     $('#events').innerHTML = names.map(n => `<option value="${esc(n)}">`).join('');
   }).catch(() => {}).then(() => {
-    const f = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 100px "Barlow Condensed"'), document.fonts.load('500 40px "Barlow"'), document.fonts.load('600 40px "Barlow"')]) : Promise.resolve();
+    const f = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('800 100px "Barlow Condensed"'), document.fonts.load('600 100px "Barlow Condensed"'), document.fonts.load('700 100px "Barlow Condensed"'), document.fonts.load('500 40px "Barlow"'), document.fonts.load('600 40px "Barlow"')]) : Promise.resolve();
     f.then(go, go);
   });
   window.addEventListener('hashchange', route);
