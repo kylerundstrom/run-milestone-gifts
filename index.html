@@ -448,6 +448,7 @@ body.shop-first #range-sec, body.shop-first #shop { order: -2; }
         <ul class="assure">
           <li id="assure-delivery"></li>
           <li id="assure-deadline"></li>
+          <li id="assure-code"></li>
           <li>Printed to order from the results you see here. Unofficial: not made or endorsed by parkrun.</li>
         </ul>
         <div class="order" id="order" hidden>
@@ -1570,6 +1571,10 @@ const SHOP = {
   contact: 'kyle.rundstrom@gmail.com',         // support email shown in the footer
   // Stripe payment links, one per product. Leave empty and the buy button shows "ordering opens this week".
   links: { poster: 'https://buy.stripe.com/7sY8wPfqt9XmeE66yW0co00', framed: '', mug: 'https://buy.stripe.com/aFa4gz4LP0mManQ4qO0co01', both: 'https://buy.stripe.com/eVqeVd1zDd9ybrUg9w0co02', tee: '', tote: '', coaster: '', card: '' },
+  // Discount codes. They live in Stripe (Product catalogue > Coupons); customers type them at checkout, or a link such as
+  // runmilestonegifts.co.uk/?code=RUN10 fills one in for them. Codes listed here also show the saving on the site.
+  // Friends-and-family codes are left out on purpose, so they don't appear in the page source; they still work from a link.
+  codes: { RUN10: 10 },
   delivery: 'Free UK delivery. Made to order in the UK and usually with you within a week.',
   deadline: 'Order by Sunday 13 December for Christmas.',
   giftPromise: 'We email you the finished design; reply within 12 hours if anything looks wrong.',
@@ -1588,7 +1593,10 @@ const SHOP = {
 /* parkrun's own sites, for the "open my results page" link. */
 const SITES = [['United Kingdom', 'www.parkrun.org.uk'], ['Ireland', 'www.parkrun.ie'], ['Australia', 'www.parkrun.com.au'], ['New Zealand', 'www.parkrun.co.nz'], ['South Africa', 'www.parkrun.co.za'], ['USA', 'www.parkrun.us'], ['Canada', 'www.parkrun.ca'], ['Germany', 'www.parkrun.com.de'], ['Netherlands', 'www.parkrun.co.nl'], ['Poland', 'www.parkrun.pl']];
 
-const state = { data: null, isExample: true, scope: null, allVenues: false, skin: 'light', product: 'poster', view: 0, geo: null, way: 'gift', showStart: false, gift: null, id: '', orderOpen: false, admin: false, shareMade: false };
+const state = { data: null, isExample: true, scope: null, allVenues: false, skin: 'light', product: 'poster', view: 0, geo: null, way: 'gift', showStart: false, gift: null, id: '', orderOpen: false, admin: false, shareMade: false, code: '' };
+const CODE_KEY = 'rmg-discount-code';
+const cleanCode = v => { const c = String(v || '').trim().toUpperCase(); return /^[A-Z0-9_-]{3,30}$/.test(c) ? c : ''; };
+const money = n => '£' + (Math.round(n * 100) % 100 ? n.toFixed(2) : String(Math.round(n)));
 let exampleCache = null;
 
 function loadExample() {
@@ -1846,7 +1854,15 @@ function orderText() {
     'Colour: ' + state.skin,
     'Covers: ' + (state.gift || !state.scope ? 'whole career' : state.scope + ' only'),
     'Reference: ' + orderRef()
-  ].join('\n');
+  ].concat(state.code ? ['Discount code: ' + state.code] : []).join('\n');
+}
+function codeNote(p, link) {
+  const pct = SHOP.codes[state.code];
+  if (!canOrder()) return state.code ? `Code ${state.code} saved${pct ? ': ' + pct + '% off' : ''}. It’s added at checkout.` : '';
+  const price = parseFloat(String(p.price).replace(/[^\d.]/g, ''));
+  if (state.code && pct) return `Code ${state.code} is added at checkout: ${pct}% off, so ${money(price * (1 - pct / 100))} instead of ${p.price}.`;
+  if (state.code) return `Your code ${state.code} is added at checkout.`;
+  return link ? 'Got a discount code? Add it at checkout.' : '';
 }
 const lower = s => (/^[A-Z]\d/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
 function canOrder() { return !state.isExample || !!state.gift; }
@@ -1890,9 +1906,10 @@ function renderFunnel() {
   const label = 'Order ' + (gift ? first + '’s ' : 'my ') + lower(p.label) + ' · ' + p.price;
   let cta;
   if (!canOrder()) cta = `<div class="actions"><button class="btn cta" type="button" data-go="gift">Order with a parkrun ID</button><button class="btn quiet" type="button" data-go="start">See my stats first</button></div>`;
-  else if (link) cta = `<a class="btn cta" id="buy" target="_blank" rel="noopener" href="${esc(link + (link.indexOf('?') < 0 ? '?' : '&') + 'client_reference_id=' + encodeURIComponent(orderRef()))}">${esc(label)}</a>`;
+  else if (link) cta = `<a class="btn cta" id="buy" target="_blank" rel="noopener" href="${esc(link + (link.indexOf('?') < 0 ? '?' : '&') + 'client_reference_id=' + encodeURIComponent(orderRef()) + (state.code ? '&prefilled_promo_code=' + encodeURIComponent(state.code) : ''))}">${esc(label)}</a>`;
   else cta = `<button class="btn cta" id="order-btn" type="button">${esc(label)}</button>`;
   $('#cta-slot').innerHTML = cta;
+  $('#assure-code').textContent = codeNote(p, link);
   const open = state.orderOpen && canOrder() && !link;
   $('#order').hidden = !open;
   if (open) {
@@ -2056,6 +2073,12 @@ function init() {
   document.querySelectorAll('#brand-name, .brand-text').forEach(n => { n.textContent = SHOP.brand; });
   $('#psite').innerHTML = SITES.map(s => `<option value="${s[1]}">${esc(s[0])}</option>`).join('');
   state.admin = location.hash === '#admin';
+  try {
+    const q = new URLSearchParams(location.search);
+    const fromLink = cleanCode(q.get('code') || q.get('promo') || q.get('discount'));
+    if (fromLink) localStorage.setItem(CODE_KEY, fromLink);
+    state.code = fromLink || cleanCode(localStorage.getItem(CODE_KEY));
+  } catch (e) { /* works without a code */ }
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { saved = null; }
   if (!(saved && saved.text && loadOwn(saved.text, '', saved.id))) loadExample();
