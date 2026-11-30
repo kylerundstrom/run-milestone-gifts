@@ -14,7 +14,8 @@ const PRICES = {                       // product id on the site -> Stripe price
   coaster: 'price_1UhZhfFGaO8lBEMrHbUHpxM0',
   card: 'price_1UhZiSFGaO8lBEMrQQ5OW8M3',
   'voucher-30': 'price_1Uhd0CFGaO8lBEMrmCDOdsYA',
-  'voucher-50': 'price_1Uhd0xFGaO8lBEMrXYOalGOs'
+  'voucher-50': 'price_1Uhd0xFGaO8lBEMrXYOalGOs',
+  challenge: 'price_1Uhd9RFGaO8lBEMrl8rmedpM'
 };
 const SITE = 'https://runmilestonegifts.co.uk';
 const ORIGINS = [SITE, 'https://www.runmilestonegifts.co.uk', 'https://kylerundstrom.github.io'];

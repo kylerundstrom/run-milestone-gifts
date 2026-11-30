@@ -82,6 +82,7 @@ async ([text, ref]) => {
   if (pr.art.indexOf('mug') >= 0) make('mug', cv => drawMug(cv, current, name, skin, 1, o));
   if (pr.art === 'card') make('card-' + curView(), cv => drawCardArt(cv, curView(), current, name, skin, 1, o));
   if (pr.art === 'coaster') make('coaster-' + curView(), cv => drawCoasterArt(cv, curView(), current, name, skin, 1, o));
+  if (pr.art === 'challenge') make('challenge', cv => drawChallengePoster(cv, current, name, skin, 3508 / POSTER.w, o));
   if (pr.art === 'tee') make(pr.id + '-' + curView(), cv => drawTeeArt(cv, curView(), current, name, skin, 1, o));
   if (pr.art === 'clear') make(pr.id + '-' + curView(), cv => drawClearArt(cv, curView(), current, name, skin, 1, o));
   const runs = current.count != null ? current.count : state.data.runs.length;

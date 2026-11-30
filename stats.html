@@ -1406,6 +1406,7 @@ function drawMugMock(canvas, wrap, skinName) {
 const VIEWS = {
   poster: [['full', 'Whole poster'], ['top', 'Close-up'], ['map', 'Where they ran']],
   framed: [['framed', 'Framed'], ['full', 'The print'], ['top', 'Close-up']],
+  challenge: [['full', 'Whole poster']],
   mug: [['stats', 'Stats side'], ['map', 'Middle'], ['number', 'Number side'], ['wrap', 'Whole design']],
   both: [['full', 'Poster'], ['stats', 'Mug: stats'], ['map', 'Mug: middle'], ['number', 'Mug: number']],
   panel: [['stats', 'Key stats'], ['map', 'Map'], ['number', 'The number']]
@@ -1434,6 +1435,7 @@ function drawTile(canvas, pid, S, name, skinName, opts) {
   };
   const wrapOf = () => { const wr = off(); drawMug(wr, S, name, skinName, 0.6, opts); return wr; };
 
+  if (pid === 'challenge') { const p = off(); drawChallengePoster(p, S, name, skinName, 0.3, opts); const h = 900, w = h * p.width / p.height; shadow(true); g.drawImage(p, (W - w) / 2, 50, w, h); shadow(false); return; }
   if ((pid === 'poster' || pid === 'both' || pid === 'framed') && view === 'full') { const h = 900, w = h * POSTER.w / POSTER.h; posterAt((W - w) / 2, 50, h, 0.3); }
   else if (view === 'top') crop(0.04, 0.045, 0.92, 0.40);
   else if (view === 'map' && (pid === 'poster' || pid === 'framed')) crop(0.04, 0.60, 0.92, 0.345);
@@ -1800,6 +1802,104 @@ function drawVoucherArt(canvas, amount, name, skinName, scale, opts) {
   g.fillText('Run Milestone Gifts is unofficial and not affiliated with parkrun.', pad, 828);
   g.restore();
 }
+/* The challenge poster: the community challenges from core.js's challenges(), on the same A3 canvas as the career poster
+   (POSTER.w x POSTER.h). The alphabet as 26 tiles, stopwatch bingo as a clock face, and the other challenges as a ticked list. */
+function drawChallengePoster(canvas, S, name, skinName, scale, opts) {
+  opts = opts || {};
+  const c = SKINS[skinName] || SKINS.light, dk = skinName === 'dark', W = POSTER.w, H = POSTER.h, M = 230, IW = W - 2 * M;
+  canvas.width = Math.round(W * scale); canvas.height = Math.round(H * scale);
+  const g = canvas.getContext('2d');
+  g.setTransform(scale, 0, 0, scale, 0, 0);
+  g.fillStyle = c.ground; g.fillRect(0, 0, W, H); g.textBaseline = 'alphabetic';
+  const C = challenges(S.runs), list = C.list, alpha = list[0], watch = list[1];
+  const ya = new Date(S.first.t).getUTCFullYear(), yb = new Date(S.last.t).getUTCFullYear();
+  const sp = (t, x, y, px) => { if ('letterSpacing' in g) g.letterSpacing = px + 'px'; g.fillText(t, x, y); if ('letterSpacing' in g) g.letterSpacing = '0px'; };
+
+  // header line
+  g.fillStyle = c.ink; g.font = bodyFont(50, 600); g.textAlign = 'left';
+  sp(clipText(g, name.toUpperCase(), IW - 700), M, M + 40, 8);
+  g.textAlign = 'right'; sp(ya === yb ? String(ya) : ya + ' – ' + yb, W - M, M + 40, 8);
+  g.fillRect(M, M + 80, IW, 10);
+
+  // headline block
+  const head = alpha.done ? 'ALPHABETEER' : alpha.have + ' OF 26 LETTERS';
+  g.font = dispFont(330, 800); const hw = Math.min(IW, g.measureText(head).width + 100);
+  g.fillStyle = c.hi; g.fillRect(M, M + 150, hw, 380);
+  g.fillStyle = c.onHi; g.textAlign = 'left'; fitFont(g, head, px => dispFont(px, 800), 330, IW - 100, 160);
+  g.fillText(head, M + 50, M + 450);
+  g.fillStyle = c.ink2; g.font = bodyFont(46, 500);
+  g.fillText(S.venues.length + ' different venues, ' + S.count + ' finishes. A parkrun for every letter of the alphabet' + (alpha.done ? '.' : ': ' + alpha.note.replace('Missing ', 'still to find ') + '.'), M, M + 620);
+
+  // the alphabet, 6 x 5 tiles; the last row's spare cells hold the key
+  const top = 960, gap = 30, cols = 6, cw = (IW - (cols - 1) * gap) / cols, ch = 330;
+  C.letters.forEach((L, i) => {
+    const x = M + (i % cols) * (cw + gap), y = top + Math.floor(i / cols) * (ch + gap);
+    if (L.event) { g.fillStyle = c.hi; g.fillRect(x, y, cw, ch); }
+    else { g.strokeStyle = c.line; g.lineWidth = 6; g.setLineDash([18, 14]); g.strokeRect(x + 3, y + 3, cw - 6, ch - 6); g.setLineDash([]); }
+    g.fillStyle = L.event ? c.onHi : c.line; g.textAlign = 'left'; g.font = dispFont(230, 800);
+    g.fillText(L.letter, x + 30, y + 215);
+    if (L.event) {
+      g.font = dispFont(44, 700); g.fillStyle = c.onHi;
+      const ev = L.event.toUpperCase(), words = ev.split(' ');
+      // venue name, up to two lines, along the bottom of the tile
+      let l1 = ev, l2 = '';
+      g.font = dispFont(44, 700);
+      if (g.measureText(ev).width > cw - 50 && words.length > 1) {
+        let k = words.length - 1;
+        while (k > 1 && g.measureText(words.slice(0, k).join(' ')).width > cw - 50) k--;
+        l1 = words.slice(0, k).join(' '); l2 = words.slice(k).join(' ');
+      }
+      if (l2) { g.fillText(clipText(g, l1, cw - 50), x + 30, y + ch - 76); g.fillText(clipText(g, l2, cw - 50), x + 30, y + ch - 30); }
+      else g.fillText(clipText(g, l1, cw - 50), x + 30, y + ch - 30);
+    }
+  });
+  // key in the spare cells of the last row
+  const kx = M + 2 * (cw + gap), ky = top + 4 * (ch + gap), kw = IW - 2 * (cw + gap);
+  g.fillStyle = c.panel; g.fillRect(kx, ky, kw, ch);
+  g.fillStyle = c.ink; g.font = dispFont(70, 700); g.textAlign = 'left';
+  g.fillText('THE FIRST VENUE FOR EACH LETTER', kx + 40, ky + 100);
+  g.fillStyle = c.ink2; g.font = bodyFont(40, 500);
+  g.fillText(alpha.done ? 'Every letter done (X is excused: there are hardly any).' : 'Dashed letters are still to find. X is excused.', kx + 40, ky + 170);
+  g.fillText(S.venues.length + ' venues in ' + S.countries.length + (S.countries.length === 1 ? ' country' : ' countries') + ' so far.', kx + 40, ky + 230);
+
+  // stopwatch bingo: a clock face with a dot for each second they've finished on
+  const by = top + 5 * (ch + gap) + 120, R = 420, cx = M + R + 20, cy = by + R + 60;
+  g.fillStyle = c.ink2; g.font = bodyFont(44, 600); g.textAlign = 'left'; sp('STOPWATCH BINGO', M, by, 5);
+  for (let s = 0; s < 60; s++) {
+    const a = -Math.PI / 2 + s / 60 * Math.PI * 2, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R, got = C.seconds[s].got;
+    g.beginPath(); g.arc(x, y, s % 5 === 0 ? 30 : 22, 0, Math.PI * 2);
+    if (got) { g.fillStyle = c.s2; g.fill(); } else { g.strokeStyle = c.line; g.lineWidth = 5; g.stroke(); }
+    if (s % 15 === 0) { g.fillStyle = c.ink2; g.font = bodyFont(34, 600); g.textAlign = 'center'; g.fillText(':' + String(s).padStart(2, '0'), cx + Math.cos(a) * (R - 90), cy + Math.sin(a) * (R - 90) + 12); }
+  }
+  g.fillStyle = c.ink; g.textAlign = 'center'; g.font = dispFont(230, 800);
+  g.fillText(String(watch.have), cx, cy + 40);
+  g.fillStyle = c.ink2; g.font = bodyFont(40, 600); sp('OF 60 SECONDS', cx, cy + 110, 4);
+
+  // the other challenges, ticked
+  const lx = M + 2 * R + 180, lw = W - M - lx, rows = list.slice(2), rh = 112, ly = by + 30;
+  rows.forEach((ch2, i) => {
+    const y = ly + i * rh, mid = y + rh / 2;
+    g.beginPath(); g.arc(lx + 36, mid, 34, 0, Math.PI * 2);
+    if (ch2.done) {
+      g.fillStyle = c.hi; g.fill();
+      g.strokeStyle = c.onHi; g.lineWidth = 9; g.lineCap = 'round'; g.lineJoin = 'round';
+      g.beginPath(); g.moveTo(lx + 20, mid + 2); g.lineTo(lx + 32, mid + 15); g.lineTo(lx + 54, mid - 13); g.stroke(); g.lineCap = 'butt';
+    } else { g.strokeStyle = c.line; g.lineWidth = 6; g.stroke(); }
+    g.textAlign = 'left'; g.fillStyle = ch2.done ? c.ink : c.ink2; g.font = dispFont(62, 700);
+    g.fillText(ch2.name.toUpperCase(), lx + 100, mid + 4);
+    g.font = bodyFont(32, 500); g.fillStyle = c.ink2;
+    g.fillText(clipText(g, ch2.note || ch2.desc, lw - 400), lx + 100, mid + 44);
+    g.textAlign = 'right'; g.font = dispFont(58, 700); g.fillStyle = ch2.done ? c.ink : c.ink2;
+    g.fillText(ch2.need > 1 ? ch2.have + '/' + ch2.need : (ch2.done ? 'DONE' : '–'), W - M, mid + 20);
+    g.fillStyle = c.line; g.fillRect(lx + 100, y + rh - 4, lw - 100, 3);
+  });
+
+  // footer
+  g.fillStyle = c.ink2; g.font = bodyFont(34, 500); g.textAlign = 'left';
+  const last = new Date(S.last.t);
+  g.fillText('Results to ' + last.getUTCDate() + ' ' + MONTHS_FULL[last.getUTCMonth()] + ' ' + last.getUTCFullYear() + '. Community challenges, not official parkrun ones.', M, H - 150);
+  g.textAlign = 'right'; g.fillText(opts.footer || 'Made with Run Milestone Gifts', W - M, H - 150);
+}
 
 /* Rendering and interaction. Uses core.js (parsing, stats), poster.js (poster and map) and mug.js (mug, share card). */
 const $ = s => document.querySelector(s);
@@ -1827,6 +1927,7 @@ const SHOP = {
   products: [
     { id: 'poster', lead: 'full', art: 'poster', label: 'A3 poster', price: '£29', title: 'Put it on the wall', blurb: 'The whole career on one A3 matte art print (297 × 420 mm, fits any A3 frame): the number, every week run, every finish time and a map of everywhere they’ve been.' },
     { id: 'framed', lead: 'framed', art: 'poster', label: 'Framed poster', price: '£59', title: 'Framed and ready to hang', blurb: 'The A3 poster in a wooden frame with a white mount, delivered ready to hang. Black frame with the dark design, natural wood with the light one.' },   // check
+    { id: 'challenge', lead: 'full', art: 'challenge', label: 'Challenge poster', price: '£29.99', title: 'For the parkrun tourist', blurb: 'An A3 poster of the community challenges: a tile for every letter of the alphabet, stopwatch bingo as a clock face, and the Tourist, Cowell Club, Pirates and more.' },
     { id: 'mug', lead: 'stats', art: 'mug', label: 'Mug', price: '£17', title: 'Or drink from it', blurb: 'An 11oz ceramic mug printed all the way round with three graphics: four headline numbers on one side, the map of everywhere they’ve run in the middle, and the number on a race bib on the other.' },
     { id: 'both', lead: 'full', art: 'poster+mug', label: 'Poster + mug', price: '£42', title: 'The full set', blurb: 'The A3 poster and the mug together, £4 less than buying them separately. They are made in different places, so they arrive separately.' },
     { id: 'tee', lead: 'stats', art: 'tee', label: 'T-shirt', price: '£24', title: 'Wear the number', blurb: 'A cotton t-shirt in a choice of three designs: their key stats, the map of everywhere they’ve run, or the number on a race bib. Black with the dark design, white with the light. Choose the size at checkout.' },   // check
@@ -2268,6 +2369,7 @@ async function printCurrent() {
   if (p.art.indexOf('mug') >= 0) await save('mug', cv => drawMug(cv, current, name, skin, 1, o));
   if (p.art === 'card') await save('card-' + curView(), cv => drawCardArt(cv, curView(), current, name, skin, 1, o));
   if (p.art === 'coaster') await save('coaster-' + curView(), cv => drawCoasterArt(cv, curView(), current, name, skin, 1, o));
+  if (p.art === 'challenge') await save('challenge', cv => drawChallengePoster(cv, current, name, skin, 3508 / POSTER.w, o));
   if (p.art === 'tee') await save(p.id + '-' + curView(), cv => drawTeeArt(cv, curView(), current, name, skin, 1, o));
   if (p.art === 'clear') await save(p.id + '-' + curView(), cv => drawClearArt(cv, curView(), current, name, skin, 1, o));
   return 'Saved ' + done.join(' and ') + '.';
