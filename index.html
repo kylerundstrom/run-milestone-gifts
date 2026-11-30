@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Run Milestone Gifts | Personalised parkrun gifts: posters, mugs and t-shirts</title>
-<meta name="description" content="Personalised gifts for parkrunners, made from their own results: an A3 poster of their whole parkrun career, a mug, or both. Choose a gift, add their name and parkrun ID, and we email you the design to check before it's printed. Free UK delivery. Unofficial.">
+<meta name="description" content="Personalised gifts for parkrunners, made from their own results: an A3 poster of their whole parkrun career, a framed print, a mug, t-shirts and more. Add their name and home parkrun and we email you the design to check before it's printed. Free UK delivery. Unofficial.">
 <link rel="canonical" href="https://runmilestonegifts.co.uk/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Run Milestone Gifts">
@@ -48,7 +48,14 @@ p { margin: 0 0 10px; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 10px; }
 
 .top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--ground) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-.bar { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.bar { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-bottom: 8px; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs a { flex: none; text-decoration: none; color: var(--ink); font-weight: 600; font-size: 15px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); }
+.tabs a:hover { border-color: var(--ink); }
+section[id] { scroll-margin-top: 120px; }
+.contact-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+.opt-tag { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; margin-left: 4px; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font: 700 22px/1 var(--display); text-transform: uppercase; letter-spacing: .02em; }
 .basket-btn .count { background: var(--ink); color: var(--ground); border-radius: 999px; min-width: 24px; height: 24px; padding: 0 7px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
 .basket-btn.bump { animation: bump .35s; }
@@ -144,6 +151,9 @@ body.locked { overflow: hidden; }
     </a>
     <button class="btn basket-btn" id="open-basket" type="button" aria-haspopup="dialog">Basket <span class="count" id="basket-count">0</span></button>
   </div>
+  <nav class="wrap tabs" aria-label="Sections">
+    <a href="#gifts">Gifts</a><a href="#how">How it works</a><a href="#faq">FAQ</a><a href="stats.html">Free stats</a><a href="#contact">Contact</a>
+  </nav>
 </header>
 
 <main id="main">
@@ -152,7 +162,7 @@ body.locked { overflow: hidden; }
       <div class="hero-text">
         <p class="chip">Made to order in the UK · free UK delivery</p>
         <h1>Personalised parkrun gifts, made from their real results</h1>
-        <p class="lede">An A3 poster of their whole parkrun career, a mug, or both. Pick a gift, tell us whose results to use, and we email you the finished design to check before it’s printed.</p>
+        <p class="lede">Their whole parkrun career on a poster, a framed print, a mug or a t-shirt. Pick a gift, tell us their name and home parkrun, and we email you the finished design to check before it’s printed.</p>
         <div class="actions">
           <a class="btn cta" href="#gifts">Shop the gifts</a>
           <a class="btn quiet" href="#how">How it works</a>
@@ -168,8 +178,8 @@ body.locked { overflow: hidden; }
     <section class="wrap" id="how">
       <h2>How it works</h2>
       <ol class="steps">
-        <li><span class="n">1</span><div><strong>Choose a gift</strong><p>Poster, mug or both, in light or dark. Add as many as you like to your basket.</p></div></li>
-        <li><span class="n">2</span><div><strong>Tell us who it’s for</strong><p>In your basket, add the runner’s name and parkrun ID for each gift. You can give each gift a different runner.</p></div></li>
+        <li><span class="n">1</span><div><strong>Choose a gift</strong><p>Poster, framed poster, mug, t-shirt and more, in light or dark. Add as many as you like.</p></div></li>
+        <li><span class="n">2</span><div><strong>Tell us who it’s for</strong><p>In your basket, add the runner’s name and their home parkrun. No parkrun ID needed. Each gift can be for a different runner.</p></div></li>
         <li><span class="n">3</span><div><strong>Pay securely</strong><p>Card, Apple Pay or Google Pay through Stripe. Free delivery to any UK address.</p></div></li>
         <li><span class="n">4</span><div><strong>Check the design</strong><p>Within a day we email you their design. Reply within 12 hours if anything’s wrong; otherwise it’s printed and arrives in about a week.</p></div></li>
       </ol>
@@ -178,18 +188,25 @@ body.locked { overflow: hidden; }
     <section class="wrap" id="gifts">
       <div class="sec-head"><h2>The gifts</h2><p class="sub">Order by Sunday 13 December for Christmas.</p></div>
       <div class="grid" id="grid-live"></div>
-      <div class="sec-head soon-head"><h2>Coming soon</h2><p class="sub">Not on sale yet. Pictures show the example runner.</p></div>
-      <div class="grid soon" id="grid-soon"></div>
+      <p class="sub">Pictures show a made-up runner. Yours is built from the real results.</p>
     </section>
 
     <section class="wrap" id="faq">
       <h2>Questions</h2>
-      <details><summary>What do you need from me?</summary><p>Just the runner’s name and their parkrun ID. We look up their public results on parkrun’s website and build the design from them.</p></details>
-      <details><summary>Where do I find their parkrun ID?</summary><p>It’s the number under their barcode, starting with A (like A1234567), and it’s in every results email parkrun sends them. If you can’t get it without spoiling the surprise, tell us their name and home parkrun in your basket and we’ll find them.</p></details>
+      <details><summary>What do you need from me?</summary><p>Just the runner’s name and their home parkrun. We find them in that parkrun’s public results and build the design from their whole record.</p></details>
+      <details><summary>Do I need their parkrun ID?</summary><p>No. If two runners at their parkrun share the same name, we’ll email you to check before making anything. If you do know the ID (the number under their barcode, starting with A), add it in your basket and we’ll use that.</p></details>
       <details><summary>Can I see the design before it’s printed?</summary><p>Yes. Within a day of ordering we email you the finished design. Reply within 12 hours if anything needs changing; otherwise it goes to print.</p></details>
       <details><summary>When will it arrive?</summary><p>Usually within a week of you seeing the design. Delivery is free to UK addresses. For Christmas, order by Sunday 13 December.</p></details>
       <details><summary>What if they keep running after I order?</summary><p>The design uses their results up to the day we make it. The date range is printed on it.</p></details>
       <details><summary>Is this made by parkrun?</summary><p>No. Run Milestone Gifts is an unofficial fan project, not affiliated with or endorsed by parkrun.</p></details>
+    </section>
+
+    <section class="wrap" id="contact">
+      <h2>Contact</h2>
+      <div class="contact-card">
+        <p>Question about an order, a gift idea, or something not looking right? Email <a href="mailto:kyle.rundstrom@gmail.com">kyle.rundstrom@gmail.com</a>. We usually reply within a day.</p>
+        <p id="ig-line" hidden>Instagram: <a id="ig" href="#" target="_blank" rel="noopener"></a></p>
+      </div>
     </section>
   </div>
 
@@ -226,7 +243,7 @@ body.locked { overflow: hidden; }
           <p class="sub" id="add-note" role="status"></p>
           <ul class="assure" id="p-details"></ul>
           <ul class="assure">
-            <li>You add the runner’s name and parkrun ID in your basket.</li>
+            <li>You add the runner’s name and home parkrun in your basket.</li>
             <li>We email you the design to check before it’s printed.</li>
             <li>Free UK delivery, usually within a week. Order by 13 December for Christmas.</li>
             <li>Made just for them, so it can’t be returned unless something’s wrong with it. <a href="terms.html#returns">Returns and terms</a></li>
@@ -237,6 +254,7 @@ body.locked { overflow: hidden; }
   </div>
 </main>
 
+<datalist id="events"></datalist>
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="basket" role="dialog" aria-modal="true" aria-labelledby="basket-title" hidden>
   <div class="drawer-head">
@@ -1426,7 +1444,9 @@ const SHOP = {
   // Until then, a basket with one item pays through that product's Stripe payment link.
   links: { poster: 'https://buy.stripe.com/7sY8wPfqt9XmeE66yW0co00', mug: 'https://buy.stripe.com/aFa4gz4LP0mManQ4qO0co01', both: 'https://buy.stripe.com/eVqeVd1zDd9ybrUg9w0co02' },
   // Discount codes that show their saving on the site. Friends-and-family codes are left out on purpose.
-  codes: { RUN10: 10 }
+  codes: { RUN10: 10 },
+  // Instagram handle without the @, e.g. 'runmilestonegifts'. Empty hides the link.
+  instagram: ''
 };
 const DESIGNS = [['stats', 'Key stats'], ['map', 'Map'], ['number', 'Race number']];
 const TEE_SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
@@ -1434,29 +1454,30 @@ const PRODUCTS = [
   { id: 'poster', name: 'A3 poster', price: 2900, live: true, tile: 'poster', views: [['full', 'Whole poster'], ['top', 'Close-up'], ['map', 'Where they ran']],
     blurb: 'Their whole parkrun career on one A3 art print: total finishes, every week they ran, every finish time and a map of everywhere they’ve been.',
     details: ['A3 (297 × 420 mm), fits any standard A3 frame', 'Matte art paper', 'Light or dark design'] },
-  { id: 'mug', name: 'Mug', price: 1700, live: true, tile: 'mug', views: [['stats', 'Stats side'], ['map', 'Middle'], ['number', 'Number side'], ['wrap', 'Whole design']],
+  { id: 'framed', name: 'Framed A3 poster', price: 5900, live: true, tile: 'framed', views: [['framed', 'Framed'], ['full', 'The print'], ['top', 'Close-up']],
+    blurb: 'The A3 poster in a wooden frame with a white mount, delivered ready to hang. Black frame with the dark design, natural wood with the light one.',
+    details: ['A3 print in a wooden frame with a white mount', 'Ready to hang', 'Black frame (dark design) or natural wood (light design)'] },
+  { id: 'mug', name: 'Mug', price: 1700, live: true, skin: 'dark', tile: 'mug', views: [['stats', 'Stats side'], ['map', 'Middle'], ['number', 'Number side'], ['wrap', 'Whole design']],
     blurb: 'An 11oz ceramic mug printed all the way round: their key numbers on one side, a map of everywhere they’ve run in the middle, and their finish count on a race number on the other.',
     details: ['11oz ceramic mug', 'Printed all the way round'] },
   { id: 'both', name: 'Poster + mug set', price: 4200, live: true, tile: 'both', views: [['set', 'Poster and mug'], ['full', 'Poster'], ['stats', 'Mug: stats side'], ['map', 'Mug: middle'], ['number', 'Mug: number side']],
     blurb: 'The A3 poster and the mug together, £4 less than buying them separately. Both use the same runner and colour. They’re made in different places, so they arrive separately.',
     details: ['Saves £4', 'Same runner and colour on both'] },
-  { id: 'framed', name: 'Framed A3 poster', price: 5900, live: false, tile: 'framed', views: [['framed', 'Framed'], ['full', 'The print'], ['top', 'Close-up']],
-    blurb: 'The A3 poster in a wooden frame with a white mount, ready to hang. Black frame with the dark design, natural wood with the light one.' },
-  { id: 'tee-stats', name: 'Key stats t-shirt', price: 2400, live: false, kind: 'tee', design: 'stats', sizes: TEE_SIZES, views: [['front', 'Front'], ['back', 'Back'], ['close', 'Close-up']],
+  { id: 'tee-stats', name: 'Key stats t-shirt', price: 2400, live: true, skin: 'dark', kind: 'tee', design: 'stats', sizes: TEE_SIZES, views: [['front', 'Front'], ['back', 'Back'], ['close', 'Close-up']],
     blurb: 'A cotton t-shirt with their key numbers on the chest: finishes, venues, countries and kilometres. Plain back. Black with the dark design, white with the light.' },
-  { id: 'tee-map', name: 'Map t-shirt', price: 2400, live: false, kind: 'tee', design: 'map', sizes: TEE_SIZES, views: [['front', 'Front'], ['back', 'Back'], ['close', 'Close-up']],
+  { id: 'tee-map', name: 'Map t-shirt', price: 2400, live: true, skin: 'dark', kind: 'tee', design: 'map', sizes: TEE_SIZES, views: [['front', 'Front'], ['back', 'Back'], ['close', 'Close-up']],
     blurb: 'A cotton t-shirt with a map of everywhere they’ve run on the chest. Plain back. Black with the dark design, white with the light.' },
-  { id: 'tee-number', name: 'Race number t-shirt', price: 2400, live: false, kind: 'tee', design: 'number', sizes: TEE_SIZES, views: [['front', 'Front'], ['back', 'Back'], ['close', 'Close-up']],
+  { id: 'tee-number', name: 'Race number t-shirt', price: 2400, live: true, skin: 'dark', kind: 'tee', design: 'number', sizes: TEE_SIZES, views: [['front', 'Front'], ['back', 'Back'], ['close', 'Close-up']],
     blurb: 'A cotton t-shirt with their finish count printed as a race number on the chest. Plain back. Black with the dark design, white with the light.' },
-  { id: 'tote-stats', name: 'Key stats tote bag', price: 1700, live: false, kind: 'tote', design: 'stats', views: [['front', 'Front'], ['back', 'Back']],
+  { id: 'tote-stats', name: 'Key stats tote bag', price: 1700, live: true, skin: 'dark', kind: 'tote', design: 'stats', views: [['front', 'Front'], ['back', 'Back']],
     blurb: 'A canvas tote bag with their key numbers on the front. Plain back. Black with the dark design, natural with the light.' },
-  { id: 'tote-map', name: 'Map tote bag', price: 1700, live: false, kind: 'tote', design: 'map', views: [['front', 'Front'], ['back', 'Back']],
+  { id: 'tote-map', name: 'Map tote bag', price: 1700, live: true, skin: 'dark', kind: 'tote', design: 'map', views: [['front', 'Front'], ['back', 'Back']],
     blurb: 'A canvas tote bag with a map of everywhere they’ve run on the front. Plain back. Black with the dark design, natural with the light.' },
-  { id: 'tote-number', name: 'Race number tote bag', price: 1700, live: false, kind: 'tote', design: 'number', views: [['front', 'Front'], ['back', 'Back']],
+  { id: 'tote-number', name: 'Race number tote bag', price: 1700, live: true, skin: 'dark', kind: 'tote', design: 'number', views: [['front', 'Front'], ['back', 'Back']],
     blurb: 'A canvas tote bag with their finish count as a race number on the front. Plain back. Black with the dark design, natural with the light.' },
-  { id: 'coaster', name: 'Coaster', price: 1100, live: false, tile: 'coaster', pick: true, views: DESIGNS,
+  { id: 'coaster', name: 'Coaster', price: 1100, live: true, tile: 'coaster', pick: true, views: DESIGNS,
     blurb: 'A square coaster in your choice of design: key stats, map or race number.' },
-  { id: 'card', name: 'Greetings card', price: 595, live: false, tile: 'card', pick: true, views: DESIGNS,
+  { id: 'card', name: 'Greetings card', price: 595, live: true, tile: 'card', pick: true, views: DESIGNS,
     blurb: 'A 7 × 5 inch card with their key stats, map or race number on the front. Blank inside, with an envelope. Good for milestones: 50, 100, 250.' }
 ];
 const byId = id => PRODUCTS.find(p => p.id === id);
@@ -1502,11 +1523,10 @@ function cardHtml(p) {
     <span class="info"><span class="name">${esc(p.name)}</span><span class="price">${money(p.price)}</span><span class="go">${p.live ? 'Choose' : 'Coming soon'} →</span></span></a>`;
 }
 function renderList() {
-  $('#grid-live').innerHTML = PRODUCTS.filter(p => p.live).map(cardHtml).join('');
-  $('#grid-soon').innerHTML = PRODUCTS.filter(p => !p.live).map(cardHtml).join('');
+  $('#grid-live').innerHTML = PRODUCTS.map(cardHtml).join('');
   document.querySelectorAll('[data-card]').forEach(a => {
     const p = byId(a.dataset.card), cv = a.querySelector('canvas');
-    later(cv, () => drawProduct(cv, p, p.kind ? 'dark' : 'light', p.views[0][0]));
+    later(cv, () => drawProduct(cv, p, p.skin || 'light', p.views[0][0]));
   });
   const hero = $('#hero-tile');
   later(hero, () => drawTile(hero, 'poster', example(), state.name, 'light', opts({ view: 'full', back: tileBack('light') })));
@@ -1516,7 +1536,7 @@ function renderList() {
 function openProduct(id) {
   const p = byId(id);
   if (!p) { showList(); return; }
-  if (state.pid !== id) { state.pid = id; state.view = 0; state.size = ''; state.design = p.design || 'stats'; }
+  if (state.pid !== id) { state.pid = id; state.view = 0; state.size = ''; state.design = p.design || 'stats'; state.skin = p.skin || 'light'; }
   $('#list-view').hidden = true; $('#product-view').hidden = false;
   document.title = p.name + ' | Run Milestone Gifts';
   $('#p-name').textContent = p.name;
@@ -1582,7 +1602,7 @@ function addToBasket() {
   const p = byId(state.pid);
   if (!p || !p.live) return;
   if (p.sizes && !state.size) { $('#add-note').textContent = 'Choose a size first.'; return; }
-  state.basket.push({ key: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), pid: p.id, skin: state.skin, design: p.pick ? state.design : (p.design || ''), size: state.size || '', name: '', rid: '', home: '', useHome: false });
+  state.basket.push({ key: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), pid: p.id, skin: state.skin, design: p.pick ? state.design : (p.design || ''), size: state.size || '', name: '', rid: '', home: '' });
   saveBasket(); updateCount();
   const b = $('#open-basket'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
   openBasket(state.basket.length - 1);
@@ -1605,14 +1625,10 @@ function renderBasket() {
       <div class="who">
         <span class="who-title">Who’s it for?</span>
         ${prev && prev.name && !(it.name) ? `<button type="button" class="linkish" data-same="${i}">Same runner as above (${esc(prev.name)})</button>` : ''}
-        <label>Name on the design<input type="text" data-f="name" data-i="${i}" value="${esc(it.name)}" autocomplete="off" placeholder="Sam Taylor" maxlength="40"></label>
-        ${it.useHome
-          ? `<label>Their home parkrun<input type="text" data-f="home" data-i="${i}" value="${esc(it.home)}" autocomplete="off" placeholder="Bushy Park" maxlength="40"></label>
-             <span class="sub">We’ll find them by name. If we can’t be sure it’s them, we email you before making anything.</span>
-             <button type="button" class="linkish" data-usehome="${i}">I have their parkrun ID</button>`
-          : `<label>Their parkrun ID<input type="text" data-f="rid" data-i="${i}" value="${esc(it.rid)}" autocomplete="off" autocapitalize="characters" placeholder="A1234567" maxlength="12"></label>
-             <span class="sub">The number under their barcode, also in their results emails.</span>
-             <button type="button" class="linkish" data-usehome="${i}">Don’t know it? Use their home parkrun</button>`}
+        <label><span>Their full name, as on parkrun</span><input type="text" data-f="name" data-i="${i}" value="${esc(it.name)}" autocomplete="off" placeholder="Sam Taylor" maxlength="40"><span class="sub">We use it to find them, and it’s printed on the design.</span></label>
+        <label><span>Their home parkrun</span><input type="text" data-f="home" data-i="${i}" value="${esc(it.home)}" autocomplete="off" list="events" placeholder="Start typing, e.g. Bushy Park" maxlength="60"></label>
+        <label><span>Their parkrun ID <span class="opt-tag">optional</span></span><input type="text" data-f="rid" data-i="${i}" value="${esc(it.rid)}" autocomplete="off" autocapitalize="characters" placeholder="A1234567" maxlength="12"></label>
+        <span class="sub">No need for the ID: we find them in their parkrun’s results by name. If you do know it (it’s under their barcode), add it and we’ll use that.</span>
         <span class="err" data-err="${i}" role="alert"></span>
       </div></div>`;
   }).join('');
@@ -1638,7 +1654,7 @@ function closeBasket() { $('#basket').hidden = true; $('#scrim').hidden = true; 
 
 function refFor(it) {
   const p = byId(it.pid);
-  const runner = it.useHome ? slug(it.home) : cleanId(it.rid);
+  const runner = cleanId(it.rid) || slug(it.home);
   let prod = p.id;
   if (p.pick) prod += '-' + it.design;
   if (it.size) prod += '-' + it.size;
@@ -1648,12 +1664,13 @@ function validate() {
   let first = null;
   state.basket.forEach((it, i) => {
     const errs = [];
-    if (!it.name.trim()) errs.push('Add the name to print on it.');
-    if (it.useHome ? !slug(it.home) : !cleanId(it.rid)) errs.push(it.useHome ? 'Add their home parkrun.' : 'Add their parkrun ID, like A1234567.');
+    if (!it.name.trim()) errs.push('Add their name.');
+    if (!slug(it.home) && !cleanId(it.rid)) errs.push('Add their home parkrun.');
+    if (it.rid.trim() && !cleanId(it.rid)) errs.push('That parkrun ID doesn’t look right: it’s an A and up to 9 numbers. Or leave it blank.');
     const e = document.querySelector(`[data-err="${i}"]`);
     if (e) e.textContent = errs.join(' ');
     document.querySelectorAll(`[data-i="${i}"]`).forEach(inp => {
-      const bad = (inp.dataset.f === 'name' && !it.name.trim()) || (inp.dataset.f === 'rid' && !cleanId(it.rid)) || (inp.dataset.f === 'home' && !slug(it.home));
+      const bad = (inp.dataset.f === 'name' && !it.name.trim()) || (inp.dataset.f === 'rid' && it.rid.trim() && !cleanId(it.rid)) || (inp.dataset.f === 'home' && !slug(it.home) && !cleanId(it.rid));
       inp.setAttribute('aria-invalid', bad ? 'true' : 'false');
       if (bad && !first) first = inp;
     });
@@ -1668,7 +1685,7 @@ async function checkout() {
   const items = state.basket.map(it => ({ product: it.pid, size: it.size || null, ref: refFor(it) }));
   const link = items.length === 1 && SHOP.links[items[0].product];
   const viaLink = () => { location.href = link + '?client_reference_id=' + encodeURIComponent(items[0].ref) + (state.code ? '&prefilled_promo_code=' + encodeURIComponent(state.code) : ''); };
-  const notYet = 'Paying for several gifts at once opens in the next day or two. For now, please check out one gift at a time.';
+  const notYet = items.length > 1 ? 'Paying for several gifts at once opens in the next day or two. For now, please check out one gift at a time.' : 'Online payment for this gift opens in the next day or two. The poster, mug and set can be ordered now.';
   if (!SHOP.checkoutUrl) { if (link) viaLink(); else err.textContent = notYet; return; }
   btn.disabled = true; btn.textContent = 'Opening secure checkout…';
   try {
@@ -1697,8 +1714,13 @@ function init() {
     n.textContent = `Code ${state.code} saved${pct ? ': ' + pct + '% off' : ''}. It’s added at checkout.`; n.hidden = false;
   }
   loadBasket(); updateCount();
+  if (SHOP.instagram) { const a = $('#ig'); a.href = 'https://www.instagram.com/' + SHOP.instagram + '/'; a.textContent = '@' + SHOP.instagram; $('#ig-line').hidden = false; }
   const go = () => { renderList(); route(); };
-  fetch('geo.json').then(r => (r.ok ? r.json() : Promise.reject(new Error('no geo')))).then(raw => { state.geo = buildGeo(raw); }).catch(() => {}).then(() => {
+  fetch('geo.json').then(r => (r.ok ? r.json() : Promise.reject(new Error('no geo')))).then(raw => {
+    state.geo = buildGeo(raw);
+    const names = [...new Set((raw.e || []).map(e => e[0]))].sort((a, b) => a.localeCompare(b));
+    $('#events').innerHTML = names.map(n => `<option value="${esc(n)}">`).join('');
+  }).catch(() => {}).then(() => {
     const f = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 100px "Barlow Condensed"'), document.fonts.load('500 40px "Barlow"'), document.fonts.load('600 40px "Barlow"')]) : Promise.resolve();
     f.then(go, go);
   });
@@ -1716,9 +1738,8 @@ function init() {
     else if (t.dataset.rm != null) { state.basket.splice(+t.dataset.rm, 1); saveBasket(); updateCount(); renderBasket(); }
     else if (t.dataset.same != null) {
       const i = +t.dataset.same, a = state.basket[i - 1], it = state.basket[i];
-      Object.assign(it, { name: a.name, rid: a.rid, home: a.home, useHome: a.useHome }); saveBasket(); renderBasket();
+      Object.assign(it, { name: a.name, rid: a.rid, home: a.home }); saveBasket(); renderBasket();
     }
-    else if (t.dataset.usehome != null) { const it = state.basket[+t.dataset.usehome]; it.useHome = !it.useHome; saveBasket(); renderBasket(); }
     else if (t.id === 'checkout') checkout();
   });
   $('#scrim').addEventListener('click', closeBasket);
