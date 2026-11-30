@@ -1,0 +1,137 @@
+"""Make the print file(s) and email previews for one Run Milestone Gifts order.
+
+Usage:
+  python3 -I tools/make_print.py --site <folder with index.html and geo.json> --results <results.txt> --ref <order reference> --out <folder>
+
+results.txt is the text of the runner's parkrun results page ("All results"), as copied or read from the page.
+The order reference is Stripe's client_reference_id, e.g. id_A1234567_mug_dark_all_Sam-Taylor.
+
+Writes to --out:
+  <name>-<product>-<colour>-<year>-print.png   the file to upload to Prodigi (two for the poster + mug set)
+  <same>-preview.jpg                            a smaller copy to email the buyer for approval
+  summary.json                                  what was made, plus checks to look at before emailing
+Exit code 0 = made; 1 = could not read the results or the reference; 2 = setup problem.
+"""
+import argparse, base64, json, os, shutil, subprocess, sys, tempfile, threading, http.server, functools, io
+
+FONT_HOME = os.path.expanduser('~/.rmg-fonts')
+FONTS = [('Barlow', 'barlow', [400, 500, 600]), ('Barlow Condensed', 'barlow-condensed', [600, 700])]
+
+
+def ensure_fonts():
+    probe = os.path.join(FONT_HOME, 'node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2')
+    if not os.path.exists(probe):
+        os.makedirs(FONT_HOME, exist_ok=True)
+        subprocess.run(['npm', 'install', '--silent', '--prefix', FONT_HOME, '@fontsource/barlow', '@fontsource/barlow-condensed'], check=True)
+
+
+def serve(folder):
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a): pass
+    handler = functools.partial(Quiet, directory=folder)
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv
+
+
+JS = r"""
+async ([text, ref]) => {
+  for (let i = 0; i < 100 && !state.geo; i++) await new Promise(r => setTimeout(r, 100));
+  const parts = String(ref).trim().split('_');
+  if (parts.length < 5) return { error: 'That does not look like an order reference: ' + ref };
+  const refName = parts.slice(5).join('_').replace(/-/g, ' ').trim();
+  const refId = parts[1];
+  const p = parseResults(text);
+  if (!p.runs.length) return { error: 'No results found in the results text.' };
+  loadOwn(text, '', p.id || null);
+  const parsedName = state.data.name;
+  if (refName) state.data.name = refName.replace(/\b\w/g, c => c.toUpperCase());
+  render();
+  const note = applyRef(ref);
+  const pr = product(), skin = state.skin, name = state.data.name;
+  const o = { geo: state.geo, word: SHOP.word, footer: 'Made with ' + SHOP.brand };
+  const files = [];
+  const make = (what, draw) => {
+    const cv = document.createElement('canvas'); draw(cv);
+    const base = [slug(name).toLowerCase() || 'runner', what, skin, current.year || 'career'].join('-');
+    const k = Math.min(1, 1400 / Math.max(cv.width, cv.height));
+    const pv = document.createElement('canvas'); pv.width = Math.round(cv.width * k); pv.height = Math.round(cv.height * k);
+    const g = pv.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, pv.width, pv.height); g.drawImage(cv, 0, 0, pv.width, pv.height);
+    files.push({ print: base + '-print.png', preview: base + '-preview.jpg', w: cv.width, h: cv.height,
+                 png: cv.toDataURL('image/png'), jpg: pv.toDataURL('image/jpeg', 0.86) });
+  };
+  if (pr.art.indexOf('poster') >= 0) make('poster', cv => drawPoster(cv, current, name, skin, 3508 / POSTER.w, o));
+  if (pr.art.indexOf('mug') >= 0) make('mug', cv => drawMug(cv, current, name, skin, 1, o));
+  if (pr.art === 'card') make('card-' + curView(), cv => drawCardArt(cv, curView(), current, name, skin, 1, o));
+  if (pr.art === 'coaster') make('coaster-' + curView(), cv => drawCoasterArt(cv, curView(), current, name, skin, 1, o));
+  if (pr.art === 'clear') make(pr.id + '-' + curView(), cv => drawClearArt(cv, curView(), current, name, skin, 1, o));
+  const runs = current.count != null ? current.count : state.data.runs.length;
+  const dates = state.data.runs.map(r => r.t).filter(Boolean).sort((x, y) => x - y).map(t => new Date(t).toISOString().slice(0, 10));
+  return {
+    ref, note, product: pr.label, design: isPanel(pr.id) ? DESIGN_NAMES[curView()] : null, colour: skin,
+    covers: current.year || 'whole career', name_on_print: name, name_on_results: parsedName,
+    id_in_ref: refId, id_on_results: p.id || null, finishes: runs, first: dates[0] || null, last: dates[dates.length - 1] || null,
+    files
+  };
+}
+"""
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--site', required=True)
+    ap.add_argument('--results', required=True)
+    ap.add_argument('--ref', required=True)
+    ap.add_argument('--out', required=True)
+    a = ap.parse_args()
+    try:
+        ensure_fonts()
+        from playwright.sync_api import sync_playwright
+    except Exception as e:
+        print('Setup problem:', e); sys.exit(2)
+    text = open(a.results, encoding='utf-8').read()
+    os.makedirs(a.out, exist_ok=True)
+    tmp = tempfile.mkdtemp()
+    for f in ('index.html', 'geo.json'):
+        shutil.copy(os.path.join(a.site, f), tmp)
+    os.symlink(os.path.join(FONT_HOME, 'node_modules'), os.path.join(tmp, 'node_modules'))
+    srv = serve(tmp)
+    port = srv.server_address[1]
+    css = ''.join(f"@font-face{{font-family:'{fam}';font-weight:{w};font-style:normal;src:url(http://127.0.0.1:{port}/node_modules/@fontsource/{pkg}/files/{pkg}-latin-{w}-normal.woff2) format('woff2');}}"
+                  for fam, pkg, ws in FONTS for w in ws)
+    chrome = shutil.which('google-chrome') or shutil.which('chromium')
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=chrome, args=['--no-sandbox']) if chrome else p.chromium.launch()
+        page = b.new_page(viewport={'width': 1280, 'height': 900})
+        errs = []
+        page.on('pageerror', lambda e: errs.append(str(e)))
+        page.route('**/fonts.googleapis.com/**', lambda r: r.fulfill(status=200, content_type='text/css', body=css))
+        page.route('**/cloudflareinsights.com/**', lambda r: r.abort())
+        page.goto(f'http://127.0.0.1:{port}/index.html#admin')
+        page.evaluate("Promise.all([document.fonts.load('700 100px \"Barlow Condensed\"'), document.fonts.load('600 100px \"Barlow Condensed\"'), document.fonts.load('500 40px Barlow'), document.fonts.load('600 40px Barlow'), document.fonts.load('400 40px Barlow')])")
+        res = page.evaluate(JS, [text, a.ref])
+        b.close()
+    srv.shutdown()
+    if res.get('error'):
+        print(res['error']); sys.exit(1)
+    checks = []
+    if res['id_on_results'] and res['id_in_ref'].upper().lstrip('A') != str(res['id_on_results']).upper().lstrip('A'):
+        checks.append(f"The order says parkrun ID {res['id_in_ref']} but these results are for {res['id_on_results']}.")
+    a_words = set(str(res['name_on_print']).lower().split()); b_words = set(str(res['name_on_results']).lower().split())
+    if res['name_on_results'] and not (a_words & b_words):
+        checks.append(f"The buyer typed \"{res['name_on_print']}\" but the results page says \"{res['name_on_results']}\".")
+    if errs:
+        checks.append('Page errors while drawing: ' + '; '.join(errs))
+    out_files = []
+    for f in res.pop('files'):
+        open(os.path.join(a.out, f['print']), 'wb').write(base64.b64decode(f['png'].split(',')[1]))
+        open(os.path.join(a.out, f['preview']), 'wb').write(base64.b64decode(f['jpg'].split(',')[1]))
+        out_files.append({'print': f['print'], 'preview': f['preview'], 'pixels': f"{f['w']} x {f['h']}"})
+    res['files'] = out_files
+    res['checks'] = checks
+    json.dump(res, open(os.path.join(a.out, 'summary.json'), 'w'), indent=2, ensure_ascii=False)
+    print(json.dumps(res, indent=2, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main()
