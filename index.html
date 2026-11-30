@@ -1080,24 +1080,19 @@ function drawDesign(g, design, x, y, w, S, name, skinName, opts, back, land) {
   else if (design === 'map') drawMapDesign(g, x, y, w, S, name, c, dk, wd, opts.geo, land);
   else drawStatsDesign(g, x, y, w, S, name, c, dk, wd);
 }
-/* Print art. Card front, 7 x 5 in portrait: 1500 x 2100 px at 300 dpi. */
+/* Print art. Card front, 7 x 5 in portrait: 1500 x 2100 px at 300 dpi. The t-shirt designs (tees.js) on a plain ground. */
+const PRINT_GROUND = { dark: '#1B1C1F', light: '#FFFFFF' };
 function drawCardArt(canvas, design, S, name, skinName, scale, opts) {
-  opts = opts || {};
-  const dk = skinName === 'dark', c = SKINS[dk ? 'dark' : 'light'], g = artStart(canvas, 1500, 2100, scale, c.ground);
-  drawDesign(g, design, 180, 200, 1140, S, name, skinName, opts, c.ground, dk ? null : '#FFFFFF');
-  const wd = opts.word || ['PARKRUN', 'PARKRUNS'];
-  g.strokeStyle = c.ink; g.lineWidth = 6; g.beginPath(); g.moveTo(180, 1530); g.lineTo(1320, 1530); g.stroke();
-  g.fillStyle = c.ink; g.textAlign = 'left';
-  fitFont(g, name.toUpperCase(), px => dispFont(px), 150, 1140, 70);
-  g.fillText(clipText(g, name.toUpperCase(), 1140), 180, 1700);
-  g.fillStyle = c.ink2; g.font = bodyFont(44, 600);
-  spaced(g, S.count + ' ' + (S.count === 1 ? wd[0] : wd[1]) + '  ·  ' + yearSpan(S), 180, 1790, 5);
+  const g = artStart(canvas, 1500, 2100, scale, PRINT_GROUND[skinName === 'dark' ? 'dark' : 'light']);
+  const a = document.createElement('canvas'); drawTeeArt(a, design, S, name, skinName, 0.42, opts || {});
+  g.drawImage(a, 120, 294, 1260, 1512);
 }
-/* Coaster, square: 1200 x 1200 px. */
+/* Coaster, square: 1200 x 1200 px. The tour design drops its venue list here, as it would be too small to read. */
 function drawCoasterArt(canvas, design, S, name, skinName, scale, opts) {
-  opts = opts || {};
-  const dk = skinName === 'dark', c = SKINS[dk ? 'dark' : 'light'], g = artStart(canvas, 1200, 1200, scale, c.ground);
-  drawDesign(g, design, 110, 110, 980, S, name, skinName, opts, c.ground, dk ? null : '#FFFFFF');
+  const g = artStart(canvas, 1200, 1200, scale, PRINT_GROUND[skinName === 'dark' ? 'dark' : 'light']);
+  const a = document.createElement('canvas'); drawTeeArt(a, design, S, name, skinName, 0.32, Object.assign({}, opts || {}, { compact: true }));
+  const h = 1000, w = h * 5 / 6;
+  g.drawImage(a, (1200 - w) / 2, 100, w, h);
 }
 /* A design alone on a clear background, for tote bags and t-shirts: 3000 x 3000 px. */
 function drawClearArt(canvas, design, S, name, skinName, scale, opts) {
@@ -1334,7 +1329,7 @@ function drawTeeArt(canvas, design, S, name, skinName, scale, opts) {
   opts = opts || {};
   const g = artStart(canvas, TEE.w, TEE.h, scale, null), k = teeInk(skinName), wd = opts.word || ['FINISH', 'FINISHES'];
   g.save(); g.scale(3, 3);
-  if (design === 'map') teeTour(g, S, name, k, wd, opts.geo);
+  if (design === 'map') teeTour(g, S, name, k, wd, opts.geo, opts.compact);
   else if (design === 'number') teeVarsity(g, S, name, k, wd);
   else teeNumbers(g, S, name, k, wd);
   g.restore();
@@ -1375,7 +1370,7 @@ function teeNumbers(g, S, name, k, wd) {
 }
 
 /* The tour shirt: the name like a band's, a map of everywhere they've run, and the venues listed like tour dates. */
-function teeTour(g, S, name, k, wd, geo) {
+function teeTour(g, S, name, k, wd, geo, compact) {
   g.textBaseline = 'alphabetic'; g.textAlign = 'center';
   const nm = name.toUpperCase();
   g.fillStyle = k.b; teeFit(g, nm, px => teeFont(px), 200, 1000, 44, 4);
@@ -1387,7 +1382,7 @@ function teeTour(g, S, name, k, wd, geo) {
   teeFit(g, head, px => teeFont(px, 700), 62, 1000, 36, 8);
   teeSpaced(g, head, 500, 250, 8);
   // map, or a dot for every finish when there aren't enough places for a map
-  const mapTop = 285, mapH = 400;
+  const mapTop = compact ? 300 : 285, mapH = compact ? 700 : 400;
   if (M) {
     // drawn on its own layer, then the edges faded so the land doesn't end in a hard box on the shirt
     const cc = { land: k.land, ink: k.b, hi: k.a, s2: k.a }, L = document.createElement('canvas');
@@ -1417,6 +1412,7 @@ function teeTour(g, S, name, k, wd, geo) {
   const sub = S.count + ' ' + word + '  ·  ' + vs.length + (vs.length === 1 ? ' VENUE' : ' VENUES') + (S.countries.length > 1 ? '  ·  ' + S.countries.length + ' COUNTRIES' : '');
   teeFit(g, sub, px => teeFont(px, 700), 46, 1000, 28, 5);
   teeSpaced(g, sub, 500, mapTop + mapH + 62, 5);
+  if (compact) return;
   g.fillStyle = k.c; g.fillRect(0, mapTop + mapH + 88, 1000, 3);
   const ly = mapTop + mapH + 140, lh = 36, rowsMax = Math.floor((1188 - ly) / lh) + 1;
   if (vs.length < 9) {
@@ -1638,7 +1634,7 @@ const SHOP = {
   // Instagram handle without the @, e.g. 'runmilestonegifts'. Empty hides the link.
   instagram: ''
 };
-const DESIGNS = [['stats', 'Key stats'], ['map', 'Map'], ['number', 'Race number']];
+const DESIGNS = [['stats', 'Key stats'], ['map', 'Tour'], ['number', 'Varsity']];
 const TEE_SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
 const PRODUCTS = [
   { id: 'poster', name: 'A3 poster', price: 2999, live: true, tile: 'poster', views: [['full', 'Whole poster'], ['top', 'Close-up'], ['map', 'Where they ran']],
@@ -1669,9 +1665,9 @@ const PRODUCTS = [
   { id: 'tote-number', name: 'Varsity tote bag', price: 1999, live: true, skin: 'dark', kind: 'tote', design: 'number', views: [['front', 'Front'], ['back', 'Back']],
     blurb: 'Their finish count in big outlined varsity numbers, name arched over the top. Plain back. Black with lime, or natural canvas with orange.' },
   { id: 'coaster', name: 'Coaster', price: 1299, live: true, tile: 'coaster', pick: true, views: DESIGNS,
-    blurb: 'A square coaster in your choice of design: key stats, map or race number.' },
+    blurb: 'A square coaster in the same designs as the t-shirts: key stats with the weekly barcode, the tour map, or the varsity number.' },
   { id: 'card', name: 'Greetings card', price: 599, live: true, tile: 'card', pick: true, views: DESIGNS,
-    blurb: 'A 7 × 5 inch card with their key stats, map or race number on the front. Blank inside, with an envelope. Good for milestones: 50, 100, 250.' }
+    blurb: 'A 7 × 5 inch card in the same designs as the t-shirts: key stats, the tour (with their venues listed) or the varsity number. Blank inside, with an envelope. Good for milestones: 50, 100, 250.' }
 ];
 const byId = id => PRODUCTS.find(p => p.id === id);
 // The framed poster is one card in the list with an A4 / A3 choice on its page; A4 is the default.
