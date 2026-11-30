@@ -4,14 +4,14 @@
    Prices are fixed here, never taken from the browser. */
 
 const PRICES = {                       // product id on the site -> Stripe price
-  poster: 'price_1UhICyFGaO8lBEMrkPvKkRIu',   // Personalised A3 poster, £29
-  mug: 'price_1UhIFNFGaO8lBEMrEszGa9Do',      // Personalised 11oz mug, £17
-  both: 'price_1UhIH4FGaO8lBEMrNrPRn22b',     // Personalised A3 poster and mug set, £42
-  framed: 'price_1UhZRaFGaO8lBEMrFYvr77n1',   // Personalised framed A3 poster, £65
-  'tee-stats': 'price_1UhZSeFGaO8lBEMr87WQo8gA', 'tee-map': 'price_1UhZSeFGaO8lBEMr87WQo8gA', 'tee-number': 'price_1UhZSeFGaO8lBEMr87WQo8gA',   // t-shirt, £26
-  'tote-stats': 'price_1UhZTWFGaO8lBEMrHPHS5Fdx', 'tote-map': 'price_1UhZTWFGaO8lBEMrHPHS5Fdx', 'tote-number': 'price_1UhZTWFGaO8lBEMrHPHS5Fdx', // tote bag, £24
-  coaster: 'price_1UhZUIFGaO8lBEMrge9yOngB',  // Personalised coaster, £13
-  card: 'price_1UhZ0gFGaO8lBEMrti5Yi90t'      // Personalised greetings card, £5.95
+  poster: 'price_1UhZcjFGaO8lBEMrZfFeekFW',
+  mug: 'price_1UhZdUFGaO8lBEMrssJrXSXA',
+  both: 'price_1UhZeEFGaO8lBEMriEJIsAIy',
+  framed: 'price_1UhZeyFGaO8lBEMr2xPFOXge',
+  'tee-stats': 'price_1UhZfyFGaO8lBEMrtMSPU8Dh', 'tee-map': 'price_1UhZfyFGaO8lBEMrtMSPU8Dh', 'tee-number': 'price_1UhZfyFGaO8lBEMrtMSPU8Dh',
+  'tote-stats': 'price_1UhZgpFGaO8lBEMrs5n8TT9X', 'tote-map': 'price_1UhZgpFGaO8lBEMrs5n8TT9X', 'tote-number': 'price_1UhZgpFGaO8lBEMrs5n8TT9X',
+  coaster: 'price_1UhZhfFGaO8lBEMrHbUHpxM0',
+  card: 'price_1UhZiSFGaO8lBEMrQQ5OW8M3'
 };
 const SITE = 'https://runmilestonegifts.co.uk';
 const ORIGINS = [SITE, 'https://www.runmilestonegifts.co.uk', 'https://kylerundstrom.github.io'];
