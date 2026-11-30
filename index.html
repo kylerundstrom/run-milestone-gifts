@@ -1589,7 +1589,7 @@ function drawToteMock(canvas, view, dark, art, bg) {
   g.fillStyle = bag; g.fill(); g.restore();
   g.save(); g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + bw, by); g.lineTo(bx + bw + 6, by + bh); g.lineTo(bx - 6, by + bh); g.closePath(); g.clip();
   fabricNoise(g, bx - 10, by, bw + 20, bh, dark, view === 'back' ? 5 : 3);
-  if (art && view === 'front') { const aw = 400; g.globalAlpha = 0.96; g.drawImage(art, 500 - aw / 2, by + 95, aw, aw); g.globalAlpha = 1; }
+  if (art && view === 'front') { const ah = 440, aw = ah * art.width / art.height; g.globalAlpha = 0.96; g.drawImage(art, 500 - aw / 2, by + 80, aw, ah); g.globalAlpha = 1; }
   const sh = g.createLinearGradient(bx, 0, bx + bw, 0);
   sh.addColorStop(0, 'rgba(0,0,0,0.12)'); sh.addColorStop(0.3, 'rgba(255,255,255,0.06)'); sh.addColorStop(0.7, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.14)');
   g.fillStyle = sh; g.fillRect(bx - 10, by, bw + 20, bh);
@@ -1663,11 +1663,11 @@ const PRODUCTS = [
   { id: 'tee-number', name: 'Varsity t-shirt', price: 2499, live: true, skin: 'dark', kind: 'tee', design: 'number', sizes: TEE_SIZES, views: [['front', 'Front'], ['back', 'Back'], ['close', 'Close-up']],
     blurb: 'Their finish count in big outlined varsity numbers, their name arched over the top, and their home parkrun and the year they started underneath. Plain back. Black with lime, or white with orange.' },
   { id: 'tote-stats', name: 'Key stats tote bag', price: 1999, live: true, skin: 'dark', kind: 'tote', design: 'stats', views: [['front', 'Front'], ['back', 'Back']],
-    blurb: 'A canvas tote bag with their key numbers on the front. Plain back. Black with the dark design, natural with the light.' },
-  { id: 'tote-map', name: 'Map tote bag', price: 1999, live: true, skin: 'dark', kind: 'tote', design: 'map', views: [['front', 'Front'], ['back', 'Back']],
-    blurb: 'A canvas tote bag with a map of everywhere they’ve run on the front. Plain back. Black with the dark design, natural with the light.' },
-  { id: 'tote-number', name: 'Race number tote bag', price: 1999, live: true, skin: 'dark', kind: 'tote', design: 'number', views: [['front', 'Front'], ['back', 'Back']],
-    blurb: 'A canvas tote bag with their finish count as a race number on the front. Plain back. Black with the dark design, natural with the light.' },
+    blurb: 'Their four biggest numbers stacked big on the front, over a barcode with a bar for every week they ran. Plain back. Black with lime, or natural canvas with orange.' },
+  { id: 'tote-map', name: 'Tour tote bag', price: 1999, live: true, skin: 'dark', kind: 'tote', design: 'map', views: [['front', 'Front'], ['back', 'Back']],
+    blurb: 'The tour design: their name, a map of everywhere they’ve run and their venues listed like tour dates. Plain back. Black with lime, or natural canvas with orange.' },
+  { id: 'tote-number', name: 'Varsity tote bag', price: 1999, live: true, skin: 'dark', kind: 'tote', design: 'number', views: [['front', 'Front'], ['back', 'Back']],
+    blurb: 'Their finish count in big outlined varsity numbers, name arched over the top. Plain back. Black with lime, or natural canvas with orange.' },
   { id: 'coaster', name: 'Coaster', price: 1299, live: true, tile: 'coaster', pick: true, views: DESIGNS,
     blurb: 'A square coaster in your choice of design: key stats, map or race number.' },
   { id: 'card', name: 'Greetings card', price: 599, live: true, tile: 'card', pick: true, views: DESIGNS,
@@ -1707,7 +1707,7 @@ const tileBack = skin => (skin === 'dark' ? '#2E3A33' : '#E3E8E0');
 function drawProduct(canvas, p, skin, view) {
   const dark = skin === 'dark';
   if (p.kind === 'tee') return drawTeeMock(canvas, view, dark, teeArt(p.design, skin), tileBack(skin));
-  if (p.kind === 'tote') return drawToteMock(canvas, view, dark, clearArt(p.design, skin), tileBack(skin));
+  if (p.kind === 'tote') return drawToteMock(canvas, view, dark, teeArt(p.design, skin), tileBack(skin));
   if (p.id === 'both' && view === 'set') return drawSetMock(canvas, example(), state.name, skin, opts(), tileBack(skin));
   drawTile(canvas, p.tile, example(), state.name, skin, opts({ view, back: tileBack(skin) }));
 }
