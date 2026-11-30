@@ -8,6 +8,7 @@ const PRICES = {                       // product id on the site -> Stripe price
   mug: 'price_1UhZdUFGaO8lBEMrssJrXSXA',
   both: 'price_1UhZeEFGaO8lBEMriEJIsAIy',
   framed: 'price_1UhZeyFGaO8lBEMr2xPFOXge',
+  'framed-a4': 'price_1Uha69FGaO8lBEMrc93VO2LU',
   'tee-stats': 'price_1UhZfyFGaO8lBEMrtMSPU8Dh', 'tee-map': 'price_1UhZfyFGaO8lBEMrtMSPU8Dh', 'tee-number': 'price_1UhZfyFGaO8lBEMrtMSPU8Dh',
   'tote-stats': 'price_1UhZgpFGaO8lBEMrs5n8TT9X', 'tote-map': 'price_1UhZgpFGaO8lBEMrs5n8TT9X', 'tote-number': 'price_1UhZgpFGaO8lBEMrs5n8TT9X',
   coaster: 'price_1UhZhfFGaO8lBEMrHbUHpxM0',
