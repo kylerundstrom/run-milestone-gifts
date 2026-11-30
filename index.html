@@ -3,523 +3,255 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Run Milestone Gifts | Personalised gifts for runners from their 5k results</title>
-<meta name="description" content="Personalised gifts for runners, made from their own 5k results: posters, framed prints, mugs, t-shirts, tote bags, coasters and cards. Type a parkrun ID and we do the rest. Free UK delivery. Unofficial, not affiliated with parkrun.">
+<title>Run Milestone Gifts | Personalised parkrun gifts: posters, mugs and t-shirts</title>
+<meta name="description" content="Personalised gifts for parkrunners, made from their own results: an A3 poster of their whole parkrun career, a mug, or both. Choose a gift, add their name and parkrun ID, and we email you the design to check before it's printed. Free UK delivery. Unofficial.">
+<link rel="canonical" href="https://runmilestonegifts.co.uk/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Run Milestone Gifts">
+<meta property="og:title" content="Personalised parkrun gifts: their whole running career on a poster or mug">
+<meta property="og:description" content="Choose a gift, add their name and parkrun ID, and we build the design from their real results. Free UK delivery.">
+<meta property="og:url" content="https://runmilestonegifts.co.uk/">
+<meta property="og:image" content="https://runmilestonegifts.co.uk/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "name": "Run Milestone Gifts", "url": "https://runmilestonegifts.co.uk/", "email": "kyle.rundstrom@gmail.com"}, {"@type": "WebSite", "name": "Run Milestone Gifts", "url": "https://runmilestonegifts.co.uk/"}, {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": 1, "item": {"@type": "Product", "name": "Personalised parkrun a3 poster", "description": "Made from the runner's own parkrun results. Free UK delivery.", "brand": {"@type": "Brand", "name": "Run Milestone Gifts"}, "offers": {"@type": "Offer", "price": "29.00", "priceCurrency": "GBP", "availability": "https://schema.org/InStock", "url": "https://runmilestonegifts.co.uk/"}}}, {"@type": "ListItem", "position": 2, "item": {"@type": "Product", "name": "Personalised parkrun mug", "description": "Made from the runner's own parkrun results. Free UK delivery.", "brand": {"@type": "Brand", "name": "Run Milestone Gifts"}, "offers": {"@type": "Offer", "price": "17.00", "priceCurrency": "GBP", "availability": "https://schema.org/InStock", "url": "https://runmilestonegifts.co.uk/"}}}, {"@type": "ListItem", "position": 3, "item": {"@type": "Product", "name": "Personalised parkrun poster + mug set", "description": "Made from the runner's own parkrun results. Free UK delivery.", "brand": {"@type": "Brand", "name": "Run Milestone Gifts"}, "offers": {"@type": "Offer", "price": "42.00", "priceCurrency": "GBP", "availability": "https://schema.org/InStock", "url": "https://runmilestonegifts.co.uk/"}}}]}]}</script>
 <style>
-
+[hidden] { display: none !important; }
 :root {
-  /* layout: one column, 1080 wide. Totals first, then the story, the charts, the places, the challenges. */
-  --ground: #F1F4EE;
-  --panel: #FFFFFF;
-  --ink: #12211B;
-  --ink-2: #4B5B53;
-  --line: #D3D9D0;
-  --hi: #DDF235;            /* marshal hi-vis */
-  --on-hi: #12211B;
-  --link: #0A6B49;
-  --s1: #2a78d6;            /* chart: each parkrun */
-  --s2: #eb6834;            /* chart: fastest so far */
+  --ground: #F1F4EE; --panel: #FFFFFF; --ink: #12211B; --ink-2: #4B5B53; --line: #D3D9D0;
+  --hi: #DDF235; --on-hi: #12211B; --link: #0A6B49; --warn: #A3361B;
+  --tile-light: #E3E8E0; --tile-dark: #2E3A33;
   --display: 'Barlow Condensed', 'Arial Narrow', 'Helvetica Neue', sans-serif;
   --body: 'Barlow', 'Helvetica Neue', Arial, sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --ground: #0E1713; --panel: #16221C; --ink: #EEF2EA; --ink-2: #A7B4AB; --line: #2B3A33;
-    --hi: #D9F02B; --on-hi: #12211B; --link: #7FD9AE; --s1: #3987e5; --s2: #d95926;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --ground: #0E1713; --panel: #16221C; --ink: #EEF2EA; --ink-2: #A7B4AB; --line: #2B3A33;
-  --hi: #D9F02B; --on-hi: #12211B; --link: #7FD9AE; --s1: #3987e5; --s2: #d95926;
-  color-scheme: dark;
+  :root { --ground: #0E1713; --panel: #16221C; --ink: #EEF2EA; --ink-2: #A7B4AB; --line: #2B3A33; --link: #7FD9AE; --warn: #FF9C7A; color-scheme: dark; }
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.5; }
-.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px 64px; display: flex; flex-direction: column; gap: 44px; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 17px/1.5 var(--body); -webkit-text-size-adjust: 100%; }
 a { color: var(--link); }
-h1, h2, h3, .big, .mid { font-family: var(--display); font-weight: 700; line-height: 1; text-wrap: balance; margin: 0; }
-h1 { font-size: clamp(44px, 9vw, 84px); text-transform: uppercase; letter-spacing: 0.01em; }
-h2 { font-size: 32px; text-transform: uppercase; letter-spacing: 0.02em; }
-h3 { font-size: 22px; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 10px; }
-p { margin: 0; }
-.label { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
-.sub, .note { font-size: 15px; color: var(--ink-2); }
-.note { max-width: 65ch; }
-section { display: flex; flex-direction: column; gap: 16px; }
-.sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
+h1, h2 { font-family: var(--display); text-transform: uppercase; letter-spacing: .01em; line-height: 1.02; margin: 0 0 12px; }
+h1 { font-size: clamp(38px, 8vw, 60px); }
+h2 { font-size: clamp(28px, 5vw, 38px); }
+p { margin: 0 0 10px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 18px; }
+.sub { color: var(--ink-2); font-size: 15px; }
+.chip { display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; margin-bottom: 14px; }
+.btn { font: 600 16px/1 var(--body); color: var(--ink); background: var(--panel); border: 2px solid var(--ink); border-radius: 10px; padding: 12px 18px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; }
+.btn.cta { background: var(--hi); color: var(--on-hi); border-color: var(--ink); font-size: 18px; }
+.btn.quiet { border-color: var(--line); }
+.btn.wide { width: 100%; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn:focus-visible, .seg:focus-visible, .thumb:focus-visible, .card:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 10px; }
 
-/* top bar */
-.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-.brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 700; font-size: 24px; letter-spacing: 0.04em; text-transform: uppercase; }
-.brand svg { display: block; }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.btn { font: inherit; font-size: 15px; font-weight: 600; padding: 9px 16px; min-height: 44px; border-radius: 6px; border: 2px solid var(--ink); background: var(--ink); color: var(--ground); cursor: pointer; }
-.btn.quiet { background: transparent; color: var(--ink); }
-#venues .btn { align-self: flex-start; }
-.btn:hover { opacity: 0.86; }
-:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--ground) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.bar { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font: 700 22px/1 var(--display); text-transform: uppercase; letter-spacing: .02em; }
+.basket-btn .count { background: var(--ink); color: var(--ground); border-radius: 999px; min-width: 24px; height: 24px; padding: 0 7px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
+.basket-btn.bump { animation: bump .35s; }
+@keyframes bump { 50% { transform: scale(1.08); } }
 
-/* paste panel */
-.own { background: var(--panel); border: 2px solid var(--ink); border-radius: 8px; padding: 22px; }
-.own form { display: flex; flex-direction: column; gap: 14px; }
-.own ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; max-width: 70ch; }
-.own label { font-weight: 600; font-size: 15px; display: flex; flex-direction: column; gap: 6px; }
-.own input[type=text], .own textarea, #summary-box { font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--ink-2); border-radius: 6px; background: var(--ground); color: var(--ink); width: 100%; }
-.own textarea { min-height: 150px; font-size: 14px; }
-.error { color: var(--ink); font-weight: 600; }
-.error:not(:empty) { border-left: 4px solid var(--s2); padding-left: 10px; }
+.hero { display: grid; gap: 22px; padding-top: 26px; padding-bottom: 10px; }
+.hero .lede { font-size: 19px; max-width: 34em; }
+.hero-art { margin: 0; text-align: center; }
+.hero-art canvas { width: 100%; max-width: 460px; height: auto; aspect-ratio: 1; display: block; margin: 0 auto 6px; }
+@media (min-width: 860px) { .hero { grid-template-columns: 1.1fr 1fr; align-items: center; padding-top: 48px; } }
 
-/* hero */
-.hero { gap: 18px; }
-.chip { align-self: flex-start; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid var(--ink-2); border-radius: 99px; padding: 3px 12px; color: var(--ink-2); }
-#who { display: flex; flex-direction: column; gap: 14px; }
-.lede { font-size: 22px; max-width: 60ch; }
-.hi { background: var(--hi); color: var(--on-hi); font-family: var(--display); font-weight: 700; font-size: 1.5em; padding: 0 10px; text-transform: uppercase; display: inline-block; line-height: 1.15; margin-right: 4px; }
-.segs { display: flex; flex-wrap: wrap; gap: 6px; }
-.seg { font: inherit; font-size: 15px; font-weight: 600; min-height: 40px; padding: 6px 14px; border-radius: 99px; border: 1px solid var(--ink-2); background: transparent; color: var(--ink); cursor: pointer; font-variant-numeric: tabular-nums; }
-.seg.on { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+section { margin: 34px auto; }
+.sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-bottom: 14px; }
+.sec-head h2 { margin: 0; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+@media (min-width: 760px) { .steps { grid-template-columns: repeat(4, 1fr); } }
+.steps li { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; gap: 12px; }
+.steps .n { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--hi); color: var(--on-hi); font: 700 20px/34px var(--display); text-align: center; }
+.steps p { margin: 4px 0 0; color: var(--ink-2); font-size: 15px; }
 
-.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.big { font-size: clamp(40px, 6vw, 58px); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.mid { font-size: 32px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (min-width: 760px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 18px; } }
+@media (min-width: 1000px) { .grid.soon { grid-template-columns: repeat(4, 1fr); } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; text-decoration: none; color: var(--ink); display: flex; flex-direction: column; }
+.card canvas { width: 100%; height: auto; aspect-ratio: 1; display: block; }
+.card .info { padding: 10px 12px 14px; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.card .name { font-weight: 600; font-size: 16px; line-height: 1.25; }
+.card .price { font: 700 22px/1.1 var(--display); }
+.card .go { margin-top: auto; padding-top: 8px; color: var(--link); font-weight: 600; font-size: 15px; }
+.soon .card { opacity: .86; }
+@media (max-width: 759px) { #grid-live .card:last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row; } #grid-live .card:last-child:nth-child(odd) canvas { width: 50%; } }
+.who input[data-f="rid"] { text-transform: uppercase; }
+.soon-head { margin-top: 30px; }
 
-.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
-.gallery:empty { display: none; }
-.gallery figure { margin: 0; position: relative; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: var(--line); }
-.gallery img { width: 100%; height: 100%; object-fit: cover; display: block; max-width: 100%; }
-.gallery .x { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--ink); color: var(--ground); font-size: 20px; line-height: 1; cursor: pointer; }
+details { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin-bottom: 10px; }
+summary { font-weight: 600; cursor: pointer; }
+details p { margin: 8px 0 2px; color: var(--ink-2); }
 
-.stories { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 28px; }
-.story { padding: 16px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.story p { font-size: 16px; color: var(--ink-2); }
-
-/* charts */
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.chart { position: relative; min-width: 0; }
-.plot svg { display: block; max-width: 100%; touch-action: pan-y; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--ink-2); }
-.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
-.grid { stroke: var(--line); stroke-width: 1; }
-.base, .tick { stroke: var(--ink-2); stroke-width: 1; }
-.axis { fill: var(--ink-2); font-family: var(--body); font-size: 12px; font-variant-numeric: tabular-nums; }
-.count, .mark { fill: var(--ink); font-family: var(--body); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.dot { fill: var(--s1); stroke: var(--panel); stroke-width: 2; }
-.prog { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
-.halo { fill: none; stroke: var(--ink); stroke-width: 2; pointer-events: none; }
-.bar { fill: var(--s1); }
-.hit { fill: transparent; }
-.tt { position: absolute; z-index: 2; pointer-events: none; background: var(--ink); color: var(--ground); font-size: 13px; line-height: 1.4; padding: 8px 10px; border-radius: 6px; max-width: 260px; }
-.tt strong { font-size: 15px; }
-
-/* tables */
-.scroll { overflow-x: auto; }
-.scroll.tall { max-height: 440px; overflow-y: auto; }
-table { border-collapse: collapse; width: 100%; font-size: 15px; }
-th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; position: sticky; top: 0; background: var(--panel); }
-.num { text-align: right; font-variant-numeric: tabular-nums; }
-.strong { font-weight: 600; }
-details summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
-.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-
-/* clubs and challenges */
-.clubs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-.club { border: 1px dashed var(--ink-2); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.club.done { border: 1px solid var(--line); background: var(--panel); }
-.club.done .mid { background: var(--hi); color: var(--on-hi); align-self: flex-start; padding: 0 8px; }
-.chals { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.chal { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.chal p { font-size: 15px; color: var(--ink-2); }
-.chal-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.chal-name { font-family: var(--display); font-weight: 700; font-size: 22px; text-transform: uppercase; letter-spacing: 0.02em; }
-.pill { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid var(--ink-2); border-radius: 99px; padding: 2px 10px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.chal.done .pill { background: var(--hi); color: var(--on-hi); border-color: var(--hi); }
-.meter { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
-.meter span { display: block; height: 100%; background: var(--ink); }
-.grids { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; }
-.cells { display: grid; gap: 4px; }
-.cells.abc { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.cells.secs { grid-template-columns: repeat(10, minmax(0, 1fr)); }
-.cell { font-family: var(--display); font-weight: 600; font-size: 18px; text-align: center; padding: 6px 0; border: 1px dashed var(--ink-2); border-radius: 4px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.cell.got { background: var(--ink); color: var(--ground); border: 1px solid var(--ink); }
-
-.photo-add { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
-.photo-add input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.photo-add label { display: inline-flex; align-items: center; }
-.photo-add input:focus-visible + span { outline: 3px solid var(--link); outline-offset: 2px; }
-.poster-row { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 24px; align-items: start; }
-.poster { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 4px; }
-.poster-side { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
-footer { border-top: 1px solid var(--line); padding-top: 18px; font-size: 14px; color: var(--ink-2); display: flex; flex-direction: column; gap: 6px; max-width: 75ch; }
-[hidden] { display: none !important; }
-
-@media (max-width: 820px) {
-  .tiles, .stories, .chals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .clubs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .two, .grids, .poster-row { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 480px) {
-  .wrap { padding: 0 16px 48px; gap: 36px; }
-  .stories, .chals { grid-template-columns: minmax(0, 1fr); }
-  .clubs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lede { font-size: 19px; }
-  .cell { font-size: 15px; }
-}
-
-/* landing */
-.landing { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 40px; align-items: start; padding-top: 34px; }
-.landing .pitch { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-.landing h1 { font-size: clamp(40px, 7vw, 72px); }
-.landing .lede { font-size: 20px; }
-.landing figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
-.shadow { box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.45); }
-.banner { background: var(--ink); color: var(--ground); border-radius: 8px; padding: 12px 18px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; justify-content: space-between; font-weight: 500; }
-.banner .btn { background: var(--hi); color: var(--on-hi); border-color: var(--hi); }
-.name { font-family: var(--display); font-weight: 700; line-height: 1; font-size: clamp(44px, 9vw, 84px); text-transform: uppercase; letter-spacing: 0.01em; margin: 0; text-wrap: balance; }
-.legend i.sq { border-radius: 3px; }
-.legend i.ln { width: 18px; height: 3px; border-radius: 0; background: var(--ink); vertical-align: middle; }
-.dot.new { fill: var(--s2); }
-.dot.best { stroke: var(--ink); }
-.mapwrap { overflow-x: auto; }
-.mapwrap canvas { width: 100%; min-width: 720px; height: auto; display: block; border-radius: 6px; }
-
-/* poster offer */
-.offer { background: var(--panel); border: 2px solid var(--ink); border-radius: 10px; padding: 26px; display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 32px; align-items: start; }
-.offer-side { display: flex; flex-direction: column; gap: 18px; align-items: flex-start; min-width: 0; }
-.offer h2 { font-size: clamp(36px, 6vw, 56px); }
-.offer ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; color: var(--ink-2); }
-.opt { display: flex; flex-direction: column; gap: 8px; }
-.btn.cta { background: var(--hi); color: var(--on-hi); border-color: var(--ink); font-size: 18px; padding: 12px 22px; }
-.order { border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-direction: column; gap: 12px; width: 100%; }
-.order textarea { font: inherit; font-size: 14px; padding: 10px 12px; border: 1px solid var(--ink-2); border-radius: 6px; background: var(--ground); color: var(--ink); width: 100%; min-height: 120px; }
-.order ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; }
-.sticky { position: sticky; bottom: 0; z-index: 5; margin: 0 -20px -64px; padding: 12px 20px; background: var(--ink); color: var(--ground); display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; justify-content: center; font-weight: 600; }
-.sticky .btn { background: var(--hi); color: var(--on-hi); border-color: var(--hi); min-height: 40px; padding: 6px 16px; }
-@media (max-width: 820px) {
-  .landing, .offer { grid-template-columns: minmax(0, 1fr); }
-  .landing figure { max-width: 360px; }
-}
-@media (max-width: 480px) { .sticky { margin: 0 -16px -48px; } .offer { padding: 18px; } }
-
-/* two ways in */
-.ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.way { font: inherit; text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; min-height: 64px; border-radius: 8px; border: 2px solid var(--ink-2); background: transparent; color: var(--ink); cursor: pointer; }
-.way strong { font-family: var(--display); font-size: 24px; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.1; }
-.way span { font-size: 14px; color: var(--ink-2); }
-.way.on { border-color: var(--ink); background: var(--hi); color: var(--on-hi); }
-.way.on span { color: var(--on-hi); }
-.step { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; }
-.step + .step { border-top: 1px solid var(--line); padding-top: 16px; }
-.step-n { width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: var(--ground); font-family: var(--display); font-weight: 700; font-size: 24px; display: flex; align-items: center; justify-content: center; }
-.step-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; align-items: flex-start; }
-.step-body label, .step-body textarea, .step-body .row { width: 100%; }
-.own label .sub { font-weight: 400; }
-.own form { gap: 16px; }
-.row { display: flex; gap: 8px; flex-wrap: wrap; }
-.row input { flex: 1 1 170px; min-width: 0; }
-.own select, .admin input { font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--ink-2); border-radius: 6px; background: var(--ground); color: var(--ink); min-height: 44px; }
-.own input[type=text] { min-height: 44px; }
-.own textarea { min-height: 96px; }
-a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
-a.btn[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
-.hero-art { position: relative; padding-bottom: 12%; }
-.hero-mug { position: absolute; right: -6%; bottom: 0; width: 78%; height: auto; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.28)); }
-.banner.gift { background: var(--hi); color: var(--on-hi); }
-.banner.gift .btn { background: var(--on-hi); color: var(--hi); border-color: var(--on-hi); }
-.banner.gift .btn.quiet { background: transparent; color: var(--on-hi); }
-.banner .actions { align-items: center; }
-
-/* shop */
-.preview { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.mugmock { width: 100%; height: auto; display: block; }
-.assure { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; color: var(--ink-2); font-size: 15px; }
-.assure li:empty { display: none; }
-.share { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 24px; align-items: start; }
-.share-side { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
-.sharepic { width: 100%; height: auto; display: block; border-radius: 4px; }
-.admin { border: 2px dashed var(--ink-2); }
-.admin .row input { flex: 1 1 260px; }
-#shop { gap: 20px; }
-@media (max-width: 820px) {
-  .share { grid-template-columns: minmax(0, 1fr); }
-  .sharepic { max-width: 300px; }
-  .landing figure { max-width: 340px; margin: 0 auto; }
-}
-@media (max-width: 480px) {
-  .way strong { font-size: 20px; }
-  .step { grid-template-columns: 32px minmax(0, 1fr); gap: 10px; }
-  .step-n { width: 32px; height: 32px; font-size: 20px; }
-  .own { padding: 16px; }
-  .btn.cta { width: 100%; }
-}
-
-body.in-shop .sticky { display: none; }
-
-/* your own poster and mug, straight under the headline numbers */
-.teaser { background: var(--panel); border: 2px solid var(--ink); border-radius: 10px; padding: 18px 22px; display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 24px; align-items: center; flex-direction: unset; }
-.teaser-art { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 14px; align-items: center; }
-.teaser-side { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; min-width: 0; }
-.teaser h3 { font-size: 30px; margin: 0; }
-@media (max-width: 820px) { .teaser { grid-template-columns: minmax(0, 1fr); padding: 16px; } }
-
-/* the range */
-.range { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.rcard { font: inherit; text-align: left; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; min-width: 0; }
-.rcard:hover { border-color: var(--ink); }
-.rcard canvas { width: 100%; height: auto; display: block; border-radius: 6px; }
-.rcard strong { font-family: var(--display); font-size: 22px; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.1; }
-.rcard span { font-size: 15px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.tile-pv { width: 100%; height: auto; display: block; border-radius: 8px; }
-@media (max-width: 820px) { .range { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-
-/* ordering by ID: the range and the shop come before the example stats */
-body.shop-first header, body.shop-first #landing, body.shop-first .banner { order: -3; }
-body.shop-first #range-sec, body.shop-first #shop { order: -2; }
-
-/* picture strip under the main preview */
-.thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.thumb { font: inherit; padding: 4px; border-radius: 8px; border: 2px solid var(--line); background: var(--panel); color: var(--ink-2); cursor: pointer; display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 13px; font-weight: 600; text-align: center; }
-.thumb canvas { width: 100%; height: auto; display: block; border-radius: 5px; }
+.back { display: inline-block; margin: 18px 0 12px; font-weight: 600; text-decoration: none; }
+.product { display: grid; gap: 20px; margin-bottom: 40px; }
+@media (min-width: 860px) { .product { grid-template-columns: 1.15fr 1fr; gap: 36px; align-items: start; } .buybox { position: sticky; top: 84px; } }
+.gallery canvas#main-pic { width: 100%; height: auto; aspect-ratio: 1; display: block; border-radius: 14px; }
+.thumbs { display: flex; gap: 8px; overflow-x: auto; margin: 10px 0 8px; padding-bottom: 4px; }
+.thumb { flex: none; width: 76px; background: none; border: 2px solid transparent; border-radius: 10px; padding: 0; cursor: pointer; font: 500 12px/1.2 var(--body); color: var(--ink-2); text-align: center; }
+.thumb canvas { width: 100%; aspect-ratio: 1; display: block; border-radius: 8px; margin-bottom: 3px; }
 .thumb.on { border-color: var(--ink); color: var(--ink); }
+.buybox h1 { font-size: clamp(34px, 6vw, 48px); margin-bottom: 4px; }
+.price { font: 700 30px/1.1 var(--display); margin-bottom: 10px; }
+.opt { margin: 16px 0; }
+.label { display: block; font-size: 13px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 6px; }
+.segs { display: flex; flex-wrap: wrap; gap: 8px; }
+.seg { font: 600 16px/1 var(--body); padding: 11px 16px; min-height: 44px; border-radius: 999px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+.seg.on { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+.assure { padding-left: 20px; color: var(--ink-2); font-size: 15px; margin: 14px 0 0; display: flex; flex-direction: column; gap: 5px; }
+.assure:empty { display: none; }
+
+.scrim { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 40; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 100%); background: var(--ground); z-index: 41; display: flex; flex-direction: column; box-shadow: -10px 0 40px rgba(0,0,0,.25); }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.drawer-head h2 { margin: 0; font-size: 30px; }
+.drawer-body { flex: 1; overflow-y: auto; padding: 14px 18px; }
+.drawer-foot { border-top: 1px solid var(--line); padding: 14px 18px calc(14px + env(safe-area-inset-bottom)); background: var(--panel); }
+.item { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+.item-top { display: flex; gap: 12px; align-items: flex-start; }
+.item-top canvas { width: 72px; height: 72px; border-radius: 8px; flex: none; }
+.item-top .what { flex: 1; }
+.item-top .what strong { display: block; }
+.item-top .rm { background: none; border: 0; color: var(--link); font: 600 14px var(--body); cursor: pointer; padding: 4px; }
+.who { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); display: grid; gap: 8px; }
+.who-title { font-weight: 600; font-size: 15px; }
+.who label { font-size: 14px; color: var(--ink-2); display: grid; gap: 4px; }
+.who input { font: 16px var(--body); padding: 11px 12px; border: 1.5px solid var(--ink-2); border-radius: 8px; background: var(--ground); color: var(--ink); width: 100%; }
+.who input[aria-invalid="true"] { border-color: var(--warn); }
+.who .err { color: var(--warn); font-size: 14px; }
+.linkish { background: none; border: 0; padding: 0; color: var(--link); font: 600 14px var(--body); cursor: pointer; text-align: left; text-decoration: underline; }
+.totals { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 4px; }
+.totals .big { font: 700 26px/1 var(--display); }
+.empty { text-align: center; padding: 30px 10px; color: var(--ink-2); }
+.foot-note { font-size: 13px; color: var(--ink-2); margin-top: 8px; }
+.error { color: var(--warn); font-weight: 600; font-size: 15px; }
+
+.foot { border-top: 1px solid var(--line); padding-top: 18px; padding-bottom: 40px; color: var(--ink-2); font-size: 14px; }
+body.locked { overflow: hidden; }
 
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="bar">
-      <div class="brand">
-        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="5" width="32" height="24" rx="5" fill="var(--hi)" stroke="var(--ink)" stroke-width="2"/><path d="M8 11v12M11.5 11v12M14 11v12M18.5 11v12M21 11v12M25.5 11v12" stroke="var(--on-hi)" stroke-width="1.6"/></svg>
-        <span id="brand-name">Run Milestone Gifts</span>
-      </div>
-      <div class="actions">
-        <button class="btn quiet" id="go-shop" type="button">The shop</button>
-        <button class="btn" id="open-start" type="button">Order with an ID</button>
-      </div>
-    </div>
-  </header>
-
-  <section class="landing" id="landing">
-    <div class="pitch">
-      <div class="chip">Made to order in the UK · unofficial</div>
-      <h1>A whole parkrun career, on a poster, a mug and more</h1>
-      <p class="lede">Type a parkrun ID, yours or someone else’s. We build the design from their real results and email it to you before it’s printed. Prefer to look first? Paste your own results and see your stats free.</p>
-
-      <div class="ways" role="tablist" aria-label="Whose parkruns">
-        <button class="way on" type="button" role="tab" aria-selected="true" data-way="gift"><strong>Order with an ID</strong><span>Yours or a gift. Takes a minute.</span></button>
-        <button class="way" type="button" role="tab" aria-selected="false" data-way="me"><strong>See my stats first</strong><span>Free. Needs a copy and paste.</span></button>
-      </div>
-
-      <div class="own" id="way-me" hidden>
-        <form id="own-form">
-          <div class="step">
-            <span class="step-n">1</span>
-            <div class="step-body">
-              <label for="pid">Your parkrun ID <span class="sub">the number under your barcode, like A1234567</span></label>
-              <div class="row">
-                <input type="text" id="pid" inputmode="text" autocomplete="off" autocapitalize="characters" placeholder="A1234567">
-                <select id="psite" aria-label="Your parkrun country"></select>
-              </div>
-              <a class="btn" id="open-results" target="_blank" rel="noopener" aria-disabled="true">Open my results page</a>
-              <p class="sub" id="pid-help">It opens parkrun’s own page listing every run you’ve done.</p>
-            </div>
-          </div>
-          <div class="step">
-            <span class="step-n">2</span>
-            <div class="step-body">
-              <label for="paste">Copy that whole page and paste it here</label>
-              <p class="sub"><strong>Phone:</strong> press and hold any word, tap Select All, then Copy. <strong>Computer:</strong> Ctrl+A then Ctrl+C (Cmd on a Mac).</p>
-              <textarea id="paste" spellcheck="false" placeholder="Paste here and your stats appear straight away"></textarea>
-              <p class="error" id="own-error" role="alert"></p>
-              <div class="actions">
-                <button class="btn cta" type="submit">Show my stats</button>
-                <button class="btn quiet" id="cancel-start" type="button" hidden>Cancel</button>
-              </div>
-              <p class="sub">Your results stay in this browser. Nothing is uploaded.</p>
-            </div>
-          </div>
-        </form>
-      </div>
-
-      <div class="own" id="way-gift">
-        <form id="gift-form">
-          <p>Tell us whose parkruns and choose what to make. We look up the results, build the design and email it to you. If anything looks wrong, reply within 12 hours; otherwise it goes to print.</p>
-          <label for="gift-name">Name on the design
-            <input type="text" id="gift-name" autocomplete="off" placeholder="Sam Taylor">
-          </label>
-          <label for="gift-id">parkrun ID <span class="sub">the number under the barcode, like A1234567. Buying a gift and not sure? Put their home parkrun.</span>
-            <input type="text" id="gift-id" autocomplete="off" placeholder="A1234567 or Bushy Park">
-          </label>
-          <p class="error" id="gift-error" role="alert"></p>
-          <div class="actions">
-            <button class="btn cta" type="submit">Choose what to make</button>
-          </div>
-        </form>
-      </div>
-    </div>
-    <figure id="hero-fig">
-      <div class="hero-art">
-        <canvas id="hero-poster" class="poster shadow" role="img" aria-label="Example poster built from a runner's results"></canvas>
-        <canvas id="hero-mug" class="hero-mug" role="img" aria-label="Example mug built from the same results"></canvas>
-      </div>
-      <figcaption class="sub">Example designs from a made-up runner. Yours is built from the real results.</figcaption>
-    </figure>
-  </section>
-
-  <div class="banner" id="example-banner">
-    <span>Everything below is a made-up runner’s, to show what you get.</span>
-    <button class="btn" type="button" data-go="gift">Order with an ID</button>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="./" aria-label="Run Milestone Gifts, home">
+      <svg width="32" height="32" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="5" width="32" height="24" rx="5" fill="var(--hi)" stroke="var(--ink)" stroke-width="2"/><path d="M8 11v12M11.5 11v12M14 11v12M18.5 11v12M21 11v12M25.5 11v12" stroke="var(--on-hi)" stroke-width="1.6"/></svg>
+      <span>Run Milestone Gifts</span>
+    </a>
+    <button class="btn basket-btn" id="open-basket" type="button" aria-haspopup="dialog">Basket <span class="count" id="basket-count">0</span></button>
   </div>
-  <div class="banner gift" id="gift-banner" hidden>
-    <span id="gift-text"></span>
-    <span class="actions"><button class="btn" type="button" data-go="shop">Choose what to make</button><button class="btn quiet" id="gift-clear" type="button">Start again</button></span>
-  </div>
+</header>
 
-  <section id="range-sec">
-    <div class="sec-head"><h2>What you can get</h2><span class="sub" id="range-sub"></span></div>
-    <div class="range" id="range"></div>
-  </section>
-
-  <section class="hero">
-    <div id="who"></div>
-    <div class="tiles" id="tiles"></div>
-  </section>
-
-  <section class="teaser" id="teaser" hidden>
-    <div class="teaser-art">
-      <canvas id="teaser-poster" class="poster shadow" role="img" aria-label="Your poster, made from your results"></canvas>
-      <canvas id="teaser-mug" class="mugmock" role="img" aria-label="Your mug, made from your results"></canvas>
-    </div>
-    <div class="teaser-side">
-      <div class="chip">Made from your results</div>
-      <h3 id="teaser-title">Your poster and mug</h3>
-      <p class="sub" id="teaser-text"></p>
-      <button class="btn cta" type="button" data-go="shop">See them properly</button>
-    </div>
-  </section>
-
-  <section>
-    <div class="sec-head"><h2>The story so far</h2></div>
-    <ul class="stories" id="stories"></ul>
-  </section>
-
-  <section>
-    <div class="sec-head"><h2>Every parkrun</h2><span class="sub">Finish time by date. Lower is faster.</span></div>
-    <div class="card">
-      <div class="legend"><span><i style="background:var(--s2)"></i>First visit to a venue</span><span><i style="background:var(--s1)"></i>Been there before</span><span><i class="ln"></i>Fastest so far</span></div>
-      <div class="chart" id="scatter"><div class="plot"></div></div>
-    </div>
-    <div class="card">
-      <h3 id="bars-title">Year by year</h3>
-      <div class="chart" id="bars"><div class="plot"></div></div>
-    </div>
-  </section>
-
-  <section id="shop">
-    <div class="offer">
-      <div class="preview">
-        <canvas id="poster" class="poster shadow" role="img" aria-label="Preview of the poster: number of parkruns, every week of every year, every finish time and a map of venues"></canvas>
-        <canvas id="tile" class="tile-pv" role="img" aria-label="Preview of the chosen product"></canvas>
-        <div class="thumbs" id="thumbs" role="group" aria-label="More pictures"></div>
-        <p class="sub" id="preview-note"></p>
-      </div>
-      <div class="offer-side">
-        <div class="chip" id="offer-chip">The shop</div>
-        <h2 id="offer-title">Put it on the wall</h2>
-        <p class="note" id="offer-blurb"></p>
-        <div class="opt">
-          <span class="label">What</span>
-          <div class="segs" role="group" aria-label="Product" id="products"></div>
-        </div>
-        <div class="opt">
-          <span class="label">Colour</span>
-          <div class="segs" role="group" aria-label="Colour">
-            <button type="button" class="seg on" data-skin="light" aria-pressed="true">Light</button>
-            <button type="button" class="seg" data-skin="dark" aria-pressed="false">Dark</button>
-          </div>
-        </div>
-        <p class="sub" id="offer-scope"></p>
-        <div id="cta-slot"></div>
-        <ul class="assure">
-          <li id="assure-delivery"></li>
-          <li id="assure-deadline"></li>
-          <li id="assure-code"></li>
-          <li>Printed to order from the results you see here. Unofficial: not made or endorsed by parkrun.</li>
-          <li>Made just for them, so it can’t be returned once printed unless something’s wrong with it. <a href="terms.html#returns">Returns and terms</a></li>
-        </ul>
-        <div class="order" id="order" hidden>
-          <h3>Ordering opens this week</h3>
-          <p class="sub" id="order-note" role="status"></p>
-          <label class="label" for="order-code">Your order details</label>
-          <textarea id="order-code" readonly></textarea>
-          <div class="actions">
-            <button class="btn quiet" id="copy-order" type="button">Copy details</button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="card share" id="share-card" hidden>
-      <div class="share-side">
-        <h3>Share your stats</h3>
-        <p class="note">A picture of your numbers for the club WhatsApp, Strava or Instagram.</p>
+<main id="main">
+  <div id="list-view">
+    <section class="wrap hero">
+      <div class="hero-text">
+        <p class="chip">Made to order in the UK · free UK delivery</p>
+        <h1>Personalised parkrun gifts, made from their real results</h1>
+        <p class="lede">An A3 poster of their whole parkrun career, a mug, or both. Pick a gift, tell us whose results to use, and we email you the finished design to check before it’s printed.</p>
         <div class="actions">
-          <button class="btn quiet" id="share-make" type="button">Make my share image</button>
-          <button class="btn" id="share-save" type="button" hidden>Save image</button>
+          <a class="btn cta" href="#gifts">Shop the gifts</a>
+          <a class="btn quiet" href="#how">How it works</a>
         </div>
-        <p class="sub" id="share-note" role="status"></p>
+        <p class="sub" id="code-note" hidden></p>
       </div>
-      <canvas id="share" class="sharepic shadow" role="img" aria-label="Share image with your headline numbers" hidden></canvas>
-    </div>
-    <div class="card admin" id="admin" hidden>
-      <h3>Admin: print files</h3>
-      <p class="note">Load the runner’s results (paste them in at the top), set year or whole career with the buttons under the name, then save the print file. Poster files are A3 at 300 dpi and also do for the framed poster; mug files match Prodigi’s 11oz template; the bib file is for tote bags and t-shirts.</p>
-      <label class="label" for="admin-ref">Order reference from Stripe (optional)</label>
-      <div class="row"><input type="text" id="admin-ref" autocomplete="off" placeholder="me_A1234567_poster_light_all_sam-taylor"><button class="btn quiet" id="admin-apply" type="button">Apply</button></div>
-      <div class="actions" id="admin-prints"></div>
-      <p class="sub" id="admin-note" role="status"></p>
-    </div>
-  </section>
+      <figure class="hero-art">
+        <canvas id="hero-tile" role="img" aria-label="Example A3 poster made from a runner's parkrun results"></canvas>
+        <figcaption class="sub">Example design from a made-up runner.</figcaption>
+      </figure>
+    </section>
 
-  <section>
-    <div class="sec-head"><h2>Where</h2><span class="sub" id="venues-title"></span></div>
-    <div class="card mapwrap" id="mapwrap" hidden><canvas id="sitemap" role="img" aria-label="Map of venues with a zoom on the area round the most-visited one. The venue table below lists them all."></canvas></div>
-    <div class="two">
-      <div class="card"><h3>Venues</h3><div id="venues" style="display:flex;flex-direction:column;gap:12px"></div></div>
-      <div class="card"><h3>Five fastest</h3><div id="best"></div></div>
-    </div>
-  </section>
+    <section class="wrap" id="how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><span class="n">1</span><div><strong>Choose a gift</strong><p>Poster, mug or both, in light or dark. Add as many as you like to your basket.</p></div></li>
+        <li><span class="n">2</span><div><strong>Tell us who it’s for</strong><p>In your basket, add the runner’s name and parkrun ID for each gift. You can give each gift a different runner.</p></div></li>
+        <li><span class="n">3</span><div><strong>Pay securely</strong><p>Card, Apple Pay or Google Pay through Stripe. Free delivery to any UK address.</p></div></li>
+        <li><span class="n">4</span><div><strong>Check the design</strong><p>Within a day we email you their design. Reply within 12 hours if anything’s wrong; otherwise it’s printed and arrives in about a week.</p></div></li>
+      </ol>
+    </section>
 
-  <section>
-    <div class="sec-head"><h2>Milestone clubs</h2><span class="sub">Whole career</span></div>
-    <div id="milestones" style="display:flex;flex-direction:column;gap:14px"></div>
-  </section>
+    <section class="wrap" id="gifts">
+      <div class="sec-head"><h2>The gifts</h2><p class="sub">Order by Sunday 13 December for Christmas.</p></div>
+      <div class="grid" id="grid-live"></div>
+      <div class="sec-head soon-head"><h2>Coming soon</h2><p class="sub">Not on sale yet. Pictures show the example runner.</p></div>
+      <div class="grid soon" id="grid-soon"></div>
+    </section>
 
-  <section>
-    <div class="sec-head"><h2>Challenges</h2><span class="sub">Whole career. Unofficial challenges set by parkrun fans.</span></div>
-    <div id="challenges" style="display:flex;flex-direction:column;gap:24px"></div>
-  </section>
-
-  <section>
-    <div class="card" id="allruns"></div>
-  </section>
-
-  <footer>
-    <span><span class="brand-text">Run Milestone Gifts</span> is an unofficial fan project. It is not affiliated with or endorsed by parkrun.</span>
-    <span>Your results are read from text you paste in. They are kept in this browser only and are not sent anywhere. For orders placed with a parkrun ID we look up that runner’s public results to make the design, and use them for nothing else.</span>
-    <span id="contact-line" hidden></span>
-    <span><a href="terms.html">Terms, returns and privacy</a></span>
-  </footer>
-
-  <div class="sticky" id="sticky" hidden>
-    <span id="sticky-text"></span>
-    <button class="btn" type="button" data-go="shop">See the shop</button>
+    <section class="wrap" id="faq">
+      <h2>Questions</h2>
+      <details><summary>What do you need from me?</summary><p>Just the runner’s name and their parkrun ID. We look up their public results on parkrun’s website and build the design from them.</p></details>
+      <details><summary>Where do I find their parkrun ID?</summary><p>It’s the number under their barcode, starting with A (like A1234567), and it’s in every results email parkrun sends them. If you can’t get it without spoiling the surprise, tell us their name and home parkrun in your basket and we’ll find them.</p></details>
+      <details><summary>Can I see the design before it’s printed?</summary><p>Yes. Within a day of ordering we email you the finished design. Reply within 12 hours if anything needs changing; otherwise it goes to print.</p></details>
+      <details><summary>When will it arrive?</summary><p>Usually within a week of you seeing the design. Delivery is free to UK addresses. For Christmas, order by Sunday 13 December.</p></details>
+      <details><summary>What if they keep running after I order?</summary><p>The design uses their results up to the day we make it. The date range is printed on it.</p></details>
+      <details><summary>Is this made by parkrun?</summary><p>No. Run Milestone Gifts is an unofficial fan project, not affiliated with or endorsed by parkrun.</p></details>
+    </section>
   </div>
-</div>
+
+  <div id="product-view" hidden>
+    <div class="wrap">
+      <a class="back" href="#gifts" id="back-link">← All gifts</a>
+      <div class="product">
+        <div class="gallery">
+          <canvas id="main-pic" role="img"></canvas>
+          <div class="thumbs" id="thumbs" role="group" aria-label="Pictures"></div>
+          <p class="sub">Example design from a made-up runner. Yours is built from the real results.</p>
+        </div>
+        <div class="buybox">
+          <p class="chip" id="p-chip" hidden>Coming soon</p>
+          <h1 id="p-name"></h1>
+          <p class="price" id="p-price"></p>
+          <p id="p-blurb"></p>
+          <div class="opt" id="opt-colour">
+            <span class="label">Colour</span>
+            <div class="segs" role="group" aria-label="Colour">
+              <button type="button" class="seg" data-skin="light">Light</button>
+              <button type="button" class="seg" data-skin="dark">Dark</button>
+            </div>
+          </div>
+          <div class="opt" id="opt-design" hidden>
+            <span class="label">Design</span>
+            <div class="segs" role="group" aria-label="Design" id="design-segs"></div>
+          </div>
+          <div class="opt" id="opt-size" hidden>
+            <span class="label">Size</span>
+            <div class="segs" role="group" aria-label="Size" id="size-segs"></div>
+          </div>
+          <button class="btn cta wide" id="add" type="button">Add to basket</button>
+          <p class="sub" id="add-note" role="status"></p>
+          <ul class="assure" id="p-details"></ul>
+          <ul class="assure">
+            <li>You add the runner’s name and parkrun ID in your basket.</li>
+            <li>We email you the design to check before it’s printed.</li>
+            <li>Free UK delivery, usually within a week. Order by 13 December for Christmas.</li>
+            <li>Made just for them, so it can’t be returned unless something’s wrong with it. <a href="terms.html#returns">Returns and terms</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="basket" role="dialog" aria-modal="true" aria-labelledby="basket-title" hidden>
+  <div class="drawer-head">
+    <h2 id="basket-title">Your basket</h2>
+    <button class="btn quiet" id="close-basket" type="button" aria-label="Close basket">Close</button>
+  </div>
+  <div class="drawer-body" id="basket-body"></div>
+  <div class="drawer-foot" id="basket-foot"></div>
+</aside>
+
+<footer class="wrap foot">
+  <p><strong>Run Milestone Gifts</strong> is an unofficial fan project, not affiliated with or endorsed by parkrun.</p>
+  <p><a href="stats.html">Free parkrun stats page</a> · <a href="terms.html">Terms, returns and privacy</a> · <a id="mail" href="mailto:kyle.rundstrom@gmail.com">kyle.rundstrom@gmail.com</a></p>
+</footer>
+
 <script>
 const EXAMPLE = {"name": "Jo Bennett", "id": null, "text": "Event\tRun Date\tRun Number\tPos\tTime\tAge Grade\nBushy Park\t21/11/2026\t729\t99\t25:29\t57.88%\nBushy Park\t14/11/2026\t189\t168\t26:27\t55.77%\nBushy Park\t07/11/2026\t74\t354\t25:28\t57.92%\nBushy Park\t31/10/2026\t163\t89\t26:13\t56.26%\nBushy Park\t24/10/2026\t324\t219\t25:46\t57.24%\nBushy Park\t17/10/2026\t309\t217\t26:24\t55.87%\nBushy Park\t10/10/2026\t3\t257\t26:55\t54.80%\nBushy Park\t03/10/2026\t172\t180\t25:17\t58.34%\nBushy Park\t26/09/2026\t502\t62\t24:57\t59.12%\nHilly Fields\t19/09/2026\t1101\t133\t25:36\t57.62%\nHarrow\t12/09/2026\t600\t125\t25:31\t57.81%\nBushy Park\t29/08/2026\t503\t150\t26:05\t56.55%\nBushy Park\t22/08/2026\t843\t220\t25:36\t57.62%\nBushy Park\t08/08/2026\t381\t217\t25:53\t56.99%\nBushy Park\t01/08/2026\t349\t13\t26:20\t56.01%\nBushy Park\t25/07/2026\t133\t115\t26:16\t56.15%\nBushy Park\t18/07/2026\t467\t204\t31:06\t47.43%\nBushy Park\t11/07/2026\t96\t208\t24:52\t59.32%\nBushy Park\t20/06/2026\t872\t178\t26:09\t56.41%\nBushy Park\t13/06/2026\t337\t118\t26:08\t56.44%\nBushy Park\t06/06/2026\t535\t236\t25:46\t57.24%\nBushy Park\t30/05/2026\t296\t163\t26:48\t55.04%\nBushy Park\t23/05/2026\t450\t241\t26:06\t56.51%\nBushy Park\t16/05/2026\t317\t121\t26:30\t55.66%\nBushy Park\t09/05/2026\t970\t266\t25:37\t57.58%\nBushy Park\t25/04/2026\t118\t195\t25:36\t57.62%\nBushy Park\t18/04/2026\t386\t233\t26:26\t55.80%\nBushy Park\t04/04/2026\t683\t257\t27:06\t54.43%\nBushy Park\t28/03/2026\t309\t303\t26:37\t55.42%\nBushy Park\t21/03/2026\t738\t151\t24:53\t59.28%\nBushy Park\t07/03/2026\t44\t221\t26:12\t56.30%\nBushy Park\t21/02/2026\t476\t96\t26:10\t56.37%\nBushy Park\t14/02/2026\t584\t283\t29:54\t49.33%\nTooting Common\t07/02/2026\t461\t237\t25:39\t57.50%\nBushy Park\t31/01/2026\t3\t127\t26:20\t56.01%\nBushy Park\t24/01/2026\t80\t127\t25:36\t57.62%\nBushy Park\t17/01/2026\t791\t186\t26:12\t56.30%\nDulwich\t03/01/2026\t237\t215\t25:22\t58.15%\nBushy Park\t01/01/2026\t379\t202\t24:34\t60.04%\nBushy Park\t27/12/2025\t409\t162\t25:33\t57.73%\nBushy Park\t20/12/2025\t370\t163\t28:03\t52.58%\nBushy Park\t13/12/2025\t377\t311\t25:24\t58.07%\nBushy Park\t06/12/2025\t453\t213\t25:38\t57.54%\nBushy Park\t29/11/2025\t481\t173\t26:07\t56.48%\nWycombe Rye\t22/11/2025\t201\t223\t26:11\t56.33%\nBushy Park\t15/11/2025\t688\t97\t25:11\t58.57%\nBushy Park\t01/11/2025\t213\t174\t26:50\t54.97%\nBushy Park\t25/10/2025\t333\t199\t25:46\t57.24%\nBushy Park\t18/10/2025\t861\t132\t25:30\t57.84%\nBushy Park\t11/10/2025\t642\t103\t25:39\t57.50%\nBushy Park\t04/10/2025\t338\t8\t25:50\t57.10%\nBushy Park\t27/09/2025\t273\t208\t26:47\t55.07%\nBushy Park\t20/09/2025\t543\t189\t25:24\t58.07%\nBushy Park\t13/09/2025\t523\t249\t26:06\t56.51%\nCoole\t06/09/2025\t518\t115\t26:03\t56.62%\nSt Albans\t30/08/2025\t258\t126\t24:46\t59.56%\nBushy Park\t09/08/2025\t356\t125\t25:47\t57.21%\nBushy Park\t02/08/2025\t549\t251\t25:24\t58.07%\nBushy Park\t26/07/2025\t573\t272\t25:35\t57.65%\nBushy Park\t19/07/2025\t144\t212\t25:12\t58.53%\nBushy Park\t12/07/2025\t303\t298\t25:50\t57.10%\nClapham Common\t05/07/2025\t198\t234\t31:10\t47.33%\nBushy Park\t28/06/2025\t703\t180\t25:34\t57.69%\nBushy Park\t21/06/2025\t267\t387\t26:03\t56.62%\nBushy Park\t14/06/2025\t557\t206\t25:16\t58.38%\nBushy Park\t07/06/2025\t787\t188\t25:25\t58.03%\nBushy Park\t31/05/2025\t610\t217\t25:03\t58.88%\nBushy Park\t24/05/2025\t573\t88\t25:13\t58.49%\nBushy Park\t17/05/2025\t131\t244\t26:04\t56.59%\nBushy Park\t10/05/2025\t562\t10\t25:51\t57.06%\nBushy Park\t03/05/2025\t449\t284\t26:48\t55.04%\nBushy Park\t26/04/2025\t298\t211\t25:01\t58.96%\nBushy Park\t19/04/2025\t692\t79\t25:46\t57.24%\nBushy Park\t12/04/2025\t503\t69\t25:56\t56.88%\nBushy Park\t29/03/2025\t211\t149\t25:52\t57.02%\nBushy Park\t22/03/2025\t621\t210\t25:05\t58.80%\nBushy Park\t08/03/2025\t640\t185\t25:35\t57.65%\nBushy Park\t01/03/2025\t711\t207\t25:19\t58.26%\nEgham Orbit\t22/02/2025\t419\t41\t31:36\t46.68%\nBushy Park\t15/02/2025\t537\t46\t24:38\t59.88%\nBushy Park\t08/02/2025\t245\t315\t26:04\t56.59%\nBushy Park\t01/02/2025\t87\t159\t25:01\t58.96%\nBushy Park\t25/01/2025\t383\t64\t26:18\t56.08%\nBushy Park\t18/01/2025\t493\t231\t25:17\t58.34%\nBushy Park\t11/01/2025\t490\t56\t25:32\t57.77%\nBushy Park\t04/01/2025\t516\t201\t25:52\t57.02%\nBushy Park\t01/01/2025\t224\t159\t30:33\t48.28%\nBushy Park\t28/12/2024\t310\t57\t24:57\t59.12%\nBushy Park\t25/12/2024\t391\t110\t25:51\t57.06%\nBushy Park\t21/12/2024\t572\t222\t26:01\t56.69%\nBushy Park\t14/12/2024\t210\t61\t25:52\t57.02%\nBushy Park\t30/11/2024\t540\t254\t25:49\t57.13%\nBushy Park\t23/11/2024\t745\t148\t25:51\t57.06%\nBushy Park\t16/11/2024\t403\t51\t24:33\t60.08%\nBushy Park\t09/11/2024\t508\t57\t24:21\t60.57%\nBushy Park\t02/11/2024\t417\t104\t25:08\t58.69%\nBushy Park\t26/10/2024\t524\t164\t25:26\t57.99%\nBushy Park\t19/10/2024\t3\t386\t25:53\t56.99%\nBushy Park\t12/10/2024\t339\t120\t28:51\t51.13%\nBushy Park\t05/10/2024\t503\t371\t25:44\t57.32%\nBushy Park\t28/09/2024\t549\t155\t26:20\t56.01%\nBushy Park\t21/09/2024\t222\t228\t24:10\t61.03%\nBushy Park\t07/09/2024\t612\t139\t25:09\t58.65%\nBushy Park\t31/08/2024\t614\t265\t25:44\t57.32%\nBushy Park\t17/08/2024\t434\t219\t25:49\t57.13%\nBushy Park\t03/08/2024\t549\t299\t24:38\t59.88%\nBushy Park\t27/07/2024\t251\t156\t24:42\t59.72%\nBushy Park\t20/07/2024\t654\t173\t25:35\t57.65%\nBushy Park\t13/07/2024\t635\t283\t24:37\t59.92%\nBushy Park\t29/06/2024\t496\t342\t25:46\t57.24%\nBushy Park\t22/06/2024\t477\t248\t25:13\t58.49%\nLas Łagiewnicki\t15/06/2024\t147\t270\t25:43\t57.36%\nMole Valley\t25/05/2024\t321\t208\t25:35\t57.65%\nBushy Park\t18/05/2024\t272\t272\t24:35\t60.00%\nBushy Park\t04/05/2024\t334\t139\t24:40\t59.80%\nBushy Park\t27/04/2024\t743\t365\t25:46\t57.24%\nBushy Park\t20/04/2024\t548\t191\t24:55\t59.20%\nBushy Park\t13/04/2024\t668\t355\t25:20\t58.22%\nBushy Park\t06/04/2024\t295\t100\t24:06\t61.20%\nBushy Park\t30/03/2024\t396\t203\t25:19\t58.26%\nBushy Park\t23/03/2024\t639\t137\t26:08\t56.44%\nBushy Park\t16/03/2024\t71\t273\t24:57\t59.12%\nBushy Park\t09/03/2024\t159\t243\t25:00\t59.00%\nBushy Park\t02/03/2024\t803\t183\t25:52\t57.02%\nBushy Park\t10/02/2024\t504\t115\t23:51\t61.84%\nBushy Park\t27/01/2024\t857\t363\t25:14\t58.45%\nBushy Park\t20/01/2024\t313\t155\t23:38\t62.41%\nBushy Park\t13/01/2024\t198\t89\t24:21\t60.57%\nMile End\t06/01/2024\t756\t229\t24:53\t59.28%\nBushy Park\t01/01/2024\t382\t56\t25:25\t58.03%\nBushy Park\t25/12/2023\t277\t90\t25:04\t58.84%\nLullingstone\t23/12/2023\t176\t189\t25:12\t58.53%\nBushy Park\t16/12/2023\t459\t104\t24:52\t59.32%\nBushy Park\t09/12/2023\t3\t149\t24:35\t60.00%\nBushy Park\t02/12/2023\t373\t177\t25:07\t58.73%\nBushy Park\t25/11/2023\t3\t150\t25:37\t57.58%\nBushy Park\t11/11/2023\t407\t297\t24:45\t59.60%\nBushy Park\t04/11/2023\t297\t183\t25:20\t58.22%\nPalacerigg Country\t28/10/2023\t551\t210\t24:22\t60.53%\nMount Stuart\t21/10/2023\t515\t155\t24:36\t59.96%\nBushy Park\t14/10/2023\t632\t299\t27:10\t54.29%\nFoots Cray Meadows\t30/09/2023\t166\t115\t25:28\t57.92%\nBushy Park\t16/09/2023\t151\t386\t32:46\t45.02%\nBushy Park\t09/09/2023\t536\t201\t26:07\t56.48%\nHigginson, Marlow\t26/08/2023\t335\t191\t25:40\t57.47%\nBushy Park\t19/08/2023\t330\t115\t25:08\t58.69%\nBushy Park\t12/08/2023\t337\t230\t24:46\t59.56%\nBushy Park\t05/08/2023\t147\t32\t25:09\t58.65%\nBushy Park\t29/07/2023\t274\t188\t24:34\t60.04%\nBasildon\t22/07/2023\t193\t89\t26:39\t55.35%\nBushy Park\t15/07/2023\t219\t177\t24:46\t59.56%\nBushy Park\t08/07/2023\t22\t103\t25:24\t58.07%\nRotherham\t01/07/2023\t418\t265\t26:32\t55.59%\nBushy Park\t24/06/2023\t90\t141\t25:11\t58.57%\nBushy Park\t17/06/2023\t356\t118\t25:17\t58.34%\nFrank’s Farm\t10/06/2023\t412\t121\t25:36\t57.62%\nBushy Park\t03/06/2023\t692\t192\t26:09\t56.41%\nAshford\t27/05/2023\t526\t234\t25:20\t58.22%\nBushy Park\t20/05/2023\t951\t107\t25:16\t58.38%\nCockington Court\t13/05/2023\t435\t139\t26:07\t56.48%\nPoole\t06/05/2023\t258\t155\t25:50\t57.10%\nBushy Park\t29/04/2023\t569\t175\t25:10\t58.61%\nBushy Park\t22/04/2023\t677\t204\t24:49\t59.44%\nHampstead Heath\t15/04/2023\t743\t131\t25:20\t58.22%\nBushy Park\t08/04/2023\t569\t265\t32:14\t45.76%\nSouthall\t01/04/2023\t439\t219\t24:40\t59.80%\nBushy Park\t25/03/2023\t272\t178\t25:13\t58.49%\nBushy Park\t18/03/2023\t169\t91\t25:01\t58.96%\nBushy Park\t11/03/2023\t291\t243\t25:44\t57.32%\nBushy Park\t04/03/2023\t363\t97\t25:43\t57.36%\nMole Valley\t25/02/2023\t297\t190\t26:33\t55.56%\nWangaratta\t18/02/2023\t715\t252\t25:55\t56.91%\nKawana\t11/02/2023\t270\t280\t25:26\t57.99%\nLullingstone\t04/02/2023\t52\t244\t25:13\t58.49%\nBushy Park\t28/01/2023\t422\t396\t25:23\t58.11%\nBushy Park\t21/01/2023\t496\t225\t24:36\t59.96%\nTilgate\t14/01/2023\t480\t141\t25:52\t57.02%\nMaryport Prom\t07/01/2023\t312\t138\t28:53\t51.07%\nPymmes\t31/12/2022\t259\t193\t24:50\t59.40%\nBushy Park\t25/12/2022\t651\t226\t24:47\t59.52%\nBushy Park\t24/12/2022\t543\t147\t25:10\t58.61%\nHilly Fields\t17/12/2022\t214\t262\t25:26\t57.99%\nBushy Park\t10/12/2022\t454\t189\t25:28\t57.92%\nFrimley Lodge\t03/12/2022\t200\t304\t25:46\t57.24%\nHilly Fields\t26/11/2022\t273\t106\t25:53\t56.99%\nBushy Park\t19/11/2022\t449\t13\t24:56\t59.16%\nBushy Park\t12/11/2022\t312\t267\t25:26\t57.99%\nBushy Park\t05/11/2022\t490\t128\t25:07\t58.73%\nTooting Common\t29/10/2022\t465\t187\t25:41\t57.43%\nDietenbach\t22/10/2022\t672\t334\t29:39\t49.75%\nBushy Park\t15/10/2022\t446\t213\t29:52\t49.39%\nRiddlesdown\t01/10/2022\t434\t142\t25:55\t56.91%\nBushy Park\t24/09/2022\t105\t229\t25:31\t57.81%\nIngrebourne Hill\t17/09/2022\t645\t170\t24:59\t59.04%\nBushy Park\t10/09/2022\t606\t236\t25:16\t58.38%\nBushy Park\t27/08/2022\t223\t109\t25:31\t57.81%\nGrovelands\t20/08/2022\t128\t20\t25:57\t56.84%\nKingston\t13/08/2022\t93\t164\t25:55\t56.91%\nBushy Park\t06/08/2022\t286\t309\t24:35\t60.00%\nBushy Park\t30/07/2022\t528\t126\t24:37\t59.92%\nBushy Park\t23/07/2022\t429\t33\t25:43\t57.36%\nBushy Park\t16/07/2022\t3\t255\t25:24\t58.07%\nLloyd\t09/07/2022\t457\t188\t27:20\t53.96%\nSouthwark\t02/07/2022\t405\t146\t25:26\t57.99%\nBarking\t25/06/2022\t434\t341\t26:43\t55.21%\nBushy Park\t04/06/2022\t397\t271\t25:46\t57.24%\nBushy Park\t28/05/2022\t253\t258\t25:48\t57.17%\nBushy Park\t14/05/2022\t474\t277\t26:17\t56.12%\nBushy Park\t07/05/2022\t777\t148\t24:51\t59.36%\nBushy Park\t30/04/2022\t124\t212\t25:50\t57.10%\nBushy Park\t23/04/2022\t63\t200\t31:13\t47.25%\nBedfont Lakes\t16/04/2022\t628\t58\t25:09\t58.65%\nGreendale Farm Shop\t09/04/2022\t431\t263\t26:13\t56.26%\nBushy Park\t02/04/2022\t410\t227\t26:00\t56.73%\nSt Albans\t26/03/2022\t417\t244\t26:23\t55.91%\nBushy Park\t19/03/2022\t113\t291\t26:22\t55.94%\nBushy Park\t12/03/2022\t569\t168\t25:30\t57.84%\nLordship Recreation Ground\t05/03/2022\t585\t67\t26:01\t56.69%\nBushy Park\t26/02/2022\t581\t105\t30:04\t49.06%\nBushy Park\t19/02/2022\t183\t348\t26:26\t55.80%\nGunnersbury\t12/02/2022\t484\t172\t25:59\t56.77%\nDulwich\t05/02/2022\t632\t185\t25:53\t56.99%\nHigginson, Marlow\t29/01/2022\t525\t151\t27:24\t53.83%\nBushy Park\t22/01/2022\t339\t274\t25:34\t57.69%\nClapham Common\t15/01/2022\t429\t268\t25:43\t57.36%\nWycombe Rye\t08/01/2022\t231\t60\t26:58\t54.70%\nBushy Park\t01/01/2022\t172\t408\t25:08\t58.69%\nBushy Park\t25/12/2021\t458\t298\t26:58\t54.70%\nBromley\t18/12/2021\t308\t137\t26:27\t55.77%\nFoots Cray Meadows\t11/12/2021\t576\t72\t25:49\t57.13%\nBurgess\t27/11/2021\t519\t247\t27:21\t53.93%\nMorden\t20/11/2021\t439\t85\t25:48\t57.17%\nOrpington\t13/11/2021\t382\t329\t26:58\t54.70%\nBushy Park\t30/10/2021\t720\t255\t25:13\t58.49%\nNorthala Fields\t23/10/2021\t377\t259\t26:39\t55.35%\nIfield Mill Pond\t16/10/2021\t285\t231\t26:44\t55.17%\nBrockwell\t02/10/2021\t24\t280\t26:32\t55.59%\nTeignmouth Promenade\t18/09/2021\t261\t134\t27:54\t52.87%\nBushy Park\t11/09/2021\t47\t274\t26:43\t55.21%\nHanworth\t04/09/2021\t376\t310\t26:43\t55.21%\nBushy Park\t28/08/2021\t516\t92\t26:34\t55.52%\nJubilee, Bedford\t21/08/2021\t328\t342\t26:47\t55.07%\nBushy Park\t07/08/2021\t501\t57\t26:39\t55.35%\nStratford-upon-Avon\t14/03/2020\t840\t76\t31:32\t46.78%\nPymmes\t07/03/2020\t482\t162\t26:21\t55.98%\nWaterworks\t29/02/2020\t285\t239\t26:53\t54.87%\nFulham Palace\t08/02/2020\t439\t9\t26:01\t56.69%\nBushy Park\t04/01/2020\t155\t177\t26:52\t54.90%\nBushy Park\t01/01/2020\t277\t304\t26:29\t55.70%\nBushy Park\t28/12/2019\t358\t173\t26:01\t56.69%\nBushy Park\t25/12/2019\t217\t248\t25:57\t56.84%\nBushy Park\t21/12/2019\t3\t63\t26:37\t55.42%\nBeecraigs Country Park\t14/12/2019\t67\t170\t28:26\t51.88%\nBushy Park\t23/11/2019\t293\t278\t26:23\t55.91%\nBushy Park\t16/11/2019\t137\t56\t26:27\t55.77%\nHanworth\t09/11/2019\t392\t143\t26:22\t55.94%\nBushy Park\t02/11/2019\t562\t121\t25:30\t57.84%\nLloyd\t26/10/2019\t3\t223\t28:09\t52.40%\nSquerryes Winery\t19/10/2019\t1019\t163\t27:02\t54.56%\nBushy Park\t05/10/2019\t378\t205\t27:23\t53.86%\nWycombe Rye\t28/09/2019\t693\t11\t26:43\t55.21%\nBushy Park\t21/09/2019\t25\t289\t26:08\t56.44%\nElder Park\t14/09/2019\t363\t199\t27:16\t54.10%\nBushy Park\t07/09/2019\t768\t78\t26:16\t56.15%\nBushy Park\t31/08/2019\t739\t282\t27:09\t54.33%\nMile End\t24/08/2019\t73\t271\t25:50\t57.10%\nBushy Park\t17/08/2019\t870\t231\t26:06\t56.51%\nBushy Park\t03/08/2019\t559\t165\t26:15\t56.19%\nBushy Park\t27/07/2019\t107\t189\t26:40\t55.31%\nFulham Palace\t20/07/2019\t10\t227\t27:15\t54.13%\nNonsuch\t13/07/2019\t353\t287\t27:04\t54.50%\nBushy Park\t06/07/2019\t414\t160\t27:12\t54.23%\nBushy Park\t29/06/2019\t365\t233\t27:31\t53.60%\nBushy Park\t22/06/2019\t346\t8\t26:12\t56.30%\nNonsuch\t15/06/2019\t631\t212\t27:02\t54.56%\nBushy Park\t01/06/2019\t488\t98\t27:23\t53.86%\nBushy Park\t18/05/2019\t412\t206\t27:03\t54.53%\nDe Potten\t04/05/2019\t361\t156\t26:44\t55.17%\nBushy Park\t27/04/2019\t315\t194\t32:18\t45.67%\nBushy Park\t20/04/2019\t392\t149\t27:08\t54.36%\nBushy Park\t13/04/2019\t492\t208\t26:50\t54.97%\nBushy Park\t06/04/2019\t512\t217\t27:03\t54.53%\nBushy Park\t30/03/2019\t3\t261\t26:31\t55.63%\nRushmoor\t23/03/2019\t454\t285\t26:54\t54.83%\nCrane Park\t16/03/2019\t397\t173\t27:44\t53.19%\nLargs Prom\t09/03/2019\t302\t139\t27:57\t52.77%\nBushy Park\t02/03/2019\t470\t326\t34:07\t43.23%\nBushy Park\t23/02/2019\t512\t84\t27:23\t53.86%\nBushy Park\t16/02/2019\t518\t161\t28:04\t52.55%\nBushy Park\t09/02/2019\t796\t35\t27:52\t52.93%\nBushy Park\t19/01/2019\t197\t352\t28:12\t52.30%\nStockley Country\t05/01/2019\t397\t253\t26:38\t55.38%\nBushy Park\t29/12/2018\t741\t194\t27:34\t53.51%\nThames Path, Woolwich\t22/12/2018\t606\t140\t30:11\t48.87%\nBromley\t15/12/2018\t826\t188\t27:04\t54.50%\nBushy Park\t08/12/2018\t575\t265\t27:44\t53.19%\nBushy Park\t01/12/2018\t473\t177\t27:35\t53.47%\nBushy Park\t24/11/2018\t579\t286\t27:29\t53.67%\nBushy Park\t27/10/2018\t586\t242\t27:50\t52.99%\nHarrow\t20/10/2018\t164\t154\t27:56\t52.80%\nBushy Park\t13/10/2018\t399\t276\t27:14\t54.16%\nBushy Park\t06/10/2018\t224\t264\t27:57\t52.77%\nBushy Park\t29/09/2018\t307\t188\t28:14\t52.24%\nBushy Park\t22/09/2018\t378\t315\t28:14\t52.24%\nBushy Park\t08/09/2018\t426\t263\t28:37\t51.54%\nBethlem Royal Hospital\t01/09/2018\t431\t184\t27:27\t53.73%\nBushy Park\t25/08/2018\t782\t148\t29:01\t50.83%\nCon Smith\t18/08/2018\t306\t219\t27:23\t53.86%\nBushy Park\t11/08/2018\t489\t318\t28:06\t52.49%\nBushy Park\t04/08/2018\t472\t247\t28:25\t51.91%\nBushy Park\t21/07/2018\t361\t112\t28:44\t51.33%\nHanworth\t14/07/2018\t858\t333\t28:39\t51.48%\nBethlem Royal Hospital\t07/07/2018\t363\t170\t27:50\t52.99%\nBushy Park\t30/06/2018\t347\t410\t28:25\t51.91%\nBushy Park\t23/06/2018\t275\t208\t29:31\t49.97%\nBushy Park\t16/06/2018\t519\t90\t28:36\t51.57%\nBushy Park\t09/06/2018\t352\t9\t29:17\t50.37%\nBushy Park\t02/06/2018\t526\t133\t27:32\t53.57%\nBushy Park\t26/05/2018\t810\t131\t28:39\t51.48%\nBushy Park\t19/05/2018\t518\t143\t29:05\t50.72%\nBushy Park\t12/05/2018\t606\t213\t28:05\t52.52%\nSquerryes Winery\t05/05/2018\t379\t258\t28:05\t52.52%\nBushy Park\t28/04/2018\t510\t331\t28:45\t51.30%\nBushy Park\t21/04/2018\t745\t155\t27:24\t53.83%\nBushy Park\t07/04/2018\t414\t223\t28:38\t51.51%\nBushy Park\t31/03/2018\t283\t120\t29:12\t50.51%\nBushy Park\t24/03/2018\t162\t177\t28:49\t51.19%\nBushy Park\t17/03/2018\t410\t387\t31:43\t46.51%\nBushy Park\t10/03/2018\t823\t327\t29:51\t49.41%\nBushy Park\t03/03/2018\t388\t215\t28:42\t51.39%\nBushy Park\t17/02/2018\t121\t143\t29:13\t50.48%\nBushy Park\t03/02/2018\t553\t45\t28:35\t51.60%\nBushy Park\t06/01/2018\t377\t232\t29:17\t50.37%\nBushy Park\t25/12/2017\t223\t39\t28:56\t50.98%\nThames Path, Woolwich\t23/12/2017\t474\t292\t29:27\t50.08%\nEgham Orbit\t09/12/2017\t673\t321\t29:40\t49.72%\nBushy Park\t02/12/2017\t358\t278\t28:39\t51.48%\nBushy Park\t25/11/2017\t743\t8\t29:03\t50.77%\nBushy Park\t18/11/2017\t576\t294\t29:22\t50.23%\nBushy Park\t11/11/2017\t194\t387\t30:10\t48.90%\nBushy Park\t28/10/2017\t441\t233\t29:54\t49.33%\nBushy Park\t14/10/2017\t645\t206\t29:35\t49.86%\nBushy Park\t07/10/2017\t330\t200\t30:26\t48.47%\nBushy Park\t16/09/2017\t660\t212\t31:45\t46.46%\nBushy Park\t02/09/2017\t324\t186\t30:37\t48.18%\nBushy Park\t19/08/2017\t620\t181\t30:15\t48.76%\nBushy Park\t05/08/2017\t334\t326\t29:52\t49.39%\nBushy Park\t01/07/2017\t454\t184\t30:32\t48.31%\nBushy Park\t17/06/2017\t684\t155\t30:13\t48.81%\nTooting Common\t10/06/2017\t392\t335\t31:21\t47.05%\nBushy Park\t27/05/2017\t287\t315\t35:31\t41.53%\nBushy Park\t13/05/2017\t227\t285\t31:37\t46.65%\nBushy Park\t06/05/2017\t149\t237\t32:18\t45.67%\nBushy Park\t29/04/2017\t581\t235\t31:53\t46.26%\nBushy Park\t22/04/2017\t3\t127\t33:13\t44.41%\nTooting Common\t25/03/2017\t307\t92\t32:30\t45.38%\nBushy Park\t18/03/2017\t683\t205\t34:34\t42.67%"};
 'use strict';
@@ -1558,632 +1290,443 @@ function drawShare(canvas, S, name, skinName, opts) {
   g.fillText(opts.site || 'Free parkrun stats. Unofficial.', W - M, H - M);
 }
 
-/* Rendering and interaction. Uses core.js (parsing, stats), poster.js (poster and map) and mug.js (mug, share card). */
+/* Product pictures for the shop's t-shirts and tote bags: front, back and a close-up of the print.
+   Uses drawClearArt from mug.js for the printed design. All drawing is on a 1000 x 1000 tile. */
+
+function fabricNoise(g, x, y, w, h, dark, seed) {
+  let s = seed || 7;
+  const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  g.save();
+  for (let i = 0; i < 2600; i++) {
+    g.fillStyle = (rnd() < 0.5) ? (dark ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.035)') : (dark ? 'rgba(0,0,0,0.25)' : 'rgba(255,255,255,0.5)');
+    g.fillRect(x + rnd() * w, y + rnd() * h, 1.6, 1.6);
+  }
+  g.restore();
+}
+
+/* T-shirt outline, centred on 500, as a path. back = higher, shallower neck. */
+function teePath(g, back) {
+  g.beginPath();
+  g.moveTo(392, 168);
+  if (back) g.bezierCurveTo(440, 190, 560, 190, 608, 168);
+  else g.bezierCurveTo(430, 250, 570, 250, 608, 168);
+  g.bezierCurveTo(680, 186, 735, 196, 778, 214);           // right shoulder
+  g.bezierCurveTo(850, 262, 905, 330, 942, 392);           // sleeve top
+  g.lineTo(848, 470);                                      // sleeve hem
+  g.bezierCurveTo(808, 440, 778, 418, 752, 398);           // underarm
+  g.bezierCurveTo(750, 560, 756, 760, 762, 918);           // right side
+  g.bezierCurveTo(600, 932, 400, 932, 238, 918);           // hem
+  g.bezierCurveTo(244, 760, 250, 560, 248, 398);           // left side
+  g.bezierCurveTo(222, 418, 192, 440, 152, 470);
+  g.lineTo(58, 392);
+  g.bezierCurveTo(95, 330, 150, 262, 222, 214);
+  g.bezierCurveTo(265, 196, 320, 186, 392, 168);
+  g.closePath();
+}
+
+/* view: 'front' | 'back' | 'close'. art: a canvas from drawClearArt, or null. */
+function drawTeeMock(canvas, view, dark, art, bg) {
+  const W = 1000; canvas.width = W; canvas.height = W;
+  const g = canvas.getContext('2d');
+  g.fillStyle = bg; g.beginPath(); if (g.roundRect) g.roundRect(0, 0, W, W, 28); else g.rect(0, 0, W, W); g.fill();
+  const cloth = dark ? '#1B1C1F' : '#F8F8F6', seam = dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.10)';
+  g.save();
+  if (view === 'close') { g.beginPath(); if (g.roundRect) g.roundRect(0, 0, W, W, 28); else g.rect(0, 0, W, W); g.clip(); g.translate(500, 470); g.scale(2.15, 2.15); g.translate(-500, -440); }
+  // shadow + body
+  g.save(); g.shadowColor = 'rgba(0,0,0,0.28)'; g.shadowBlur = 40; g.shadowOffsetY = 18;
+  teePath(g, view === 'back'); g.fillStyle = cloth; g.fill(); g.restore();
+  g.save(); teePath(g, view === 'back'); g.clip();
+  fabricNoise(g, 40, 150, 920, 800, dark, view === 'back' ? 11 : 7);
+  // print (front and close-up only)
+  if (art && view !== 'back') {
+    const aw = 300, ax = 500 - aw / 2, ay = 282;
+    g.globalAlpha = 0.97; g.drawImage(art, ax, ay, aw, aw); g.globalAlpha = 1;
+  }
+  // soft folds and shading
+  const sh = g.createLinearGradient(240, 0, 760, 0);
+  sh.addColorStop(0, dark ? 'rgba(0,0,0,0.35)' : 'rgba(0,0,0,0.10)'); sh.addColorStop(0.22, 'rgba(0,0,0,0)');
+  sh.addColorStop(0.5, dark ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.25)'); sh.addColorStop(0.78, 'rgba(0,0,0,0)');
+  sh.addColorStop(1, dark ? 'rgba(0,0,0,0.35)' : 'rgba(0,0,0,0.10)');
+  g.fillStyle = sh; g.fillRect(40, 150, 920, 800);
+  g.restore();
+  // seams: armholes, sleeve hems, hem, collar rib
+  g.strokeStyle = seam; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(778, 214); g.bezierCurveTo(748, 270, 744, 340, 752, 398); g.stroke();
+  g.beginPath(); g.moveTo(222, 214); g.bezierCurveTo(252, 270, 256, 340, 248, 398); g.stroke();
+  g.setLineDash([7, 7]);
+  g.beginPath(); g.moveTo(925, 410); g.lineTo(864, 459); g.stroke();
+  g.beginPath(); g.moveTo(75, 410); g.lineTo(136, 459); g.stroke();
+  g.beginPath(); g.moveTo(244, 896); g.bezierCurveTo(400, 908, 600, 908, 756, 896); g.stroke();
+  g.setLineDash([]);
+  g.lineWidth = 16; g.strokeStyle = dark ? '#26272B' : '#ECECE8';
+  g.beginPath(); g.moveTo(398, 172);
+  if (view === 'back') g.bezierCurveTo(442, 196, 558, 196, 602, 172); else g.bezierCurveTo(434, 244, 566, 244, 602, 172);
+  g.stroke();
+  if (view === 'back') { g.fillStyle = dark ? '#35363A' : '#DADAD4'; g.fillRect(482, 196, 36, 18); }
+  g.restore();
+}
+
+/* Tote bag. view: 'front' | 'back'. */
+function drawToteMock(canvas, view, dark, art, bg) {
+  const W = 1000; canvas.width = W; canvas.height = W;
+  const g = canvas.getContext('2d');
+  g.fillStyle = bg; g.beginPath(); if (g.roundRect) g.roundRect(0, 0, W, W, 28); else g.rect(0, 0, W, W); g.fill();
+  const bag = dark ? '#1B1C1F' : '#ECE4CF', strap = dark ? '#141517' : '#E2D8BE', bx = 205, by = 350, bw = 590, bh = 590;
+  // back handle (behind)
+  g.strokeStyle = dark ? '#0f1012' : '#D8CDB0'; g.lineWidth = 34; g.lineCap = 'butt';
+  g.beginPath(); g.moveTo(bx + 175, by + 10); g.bezierCurveTo(bx + 185, by - 250, bx + bw - 185, by - 250, bx + bw - 175, by + 10); g.stroke();
+  // body
+  g.save(); g.shadowColor = 'rgba(0,0,0,0.26)'; g.shadowBlur = 40; g.shadowOffsetY = 18;
+  g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + bw, by); g.lineTo(bx + bw + 6, by + bh); g.lineTo(bx - 6, by + bh); g.closePath();
+  g.fillStyle = bag; g.fill(); g.restore();
+  g.save(); g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + bw, by); g.lineTo(bx + bw + 6, by + bh); g.lineTo(bx - 6, by + bh); g.closePath(); g.clip();
+  fabricNoise(g, bx - 10, by, bw + 20, bh, dark, view === 'back' ? 5 : 3);
+  if (art && view === 'front') { const aw = 400; g.globalAlpha = 0.96; g.drawImage(art, 500 - aw / 2, by + 95, aw, aw); g.globalAlpha = 1; }
+  const sh = g.createLinearGradient(bx, 0, bx + bw, 0);
+  sh.addColorStop(0, 'rgba(0,0,0,0.12)'); sh.addColorStop(0.3, 'rgba(255,255,255,0.06)'); sh.addColorStop(0.7, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.14)');
+  g.fillStyle = sh; g.fillRect(bx - 10, by, bw + 20, bh);
+  g.restore();
+  // top hem and stitching
+  g.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.14)'; g.lineWidth = 3; g.setLineDash([8, 7]);
+  g.beginPath(); g.moveTo(bx + 4, by + 34); g.lineTo(bx + bw - 4, by + 34); g.stroke(); g.setLineDash([]);
+  // front handle
+  g.strokeStyle = strap; g.lineWidth = 36;
+  g.beginPath(); g.moveTo(bx + 150, by + 60); g.bezierCurveTo(bx + 160, by - 290, bx + bw - 160, by - 290, bx + bw - 150, by + 60); g.stroke();
+  g.strokeStyle = dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.10)'; g.lineWidth = 2; g.setLineDash([6, 6]);
+  [[bx + 150, by + 8], [bx + bw - 150, by + 8]].forEach(([x, y]) => g.strokeRect(x - 18, y, 36, 50));
+  g.setLineDash([]);
+}
+
+/* Poster and mug together, for the set. */
+function drawSetMock(canvas, S, name, skin, opts, bg) {
+  const W = 1000; canvas.width = W; canvas.height = W;
+  const g = canvas.getContext('2d');
+  g.fillStyle = bg; g.beginPath(); if (g.roundRect) g.roundRect(0, 0, W, W, 28); else g.rect(0, 0, W, W); g.fill();
+  const p = document.createElement('canvas'); drawPoster(p, S, name, skin, 0.3, opts);
+  const h = 800, w = h * p.width / p.height;
+  g.save(); g.shadowColor = 'rgba(0,0,0,0.30)'; g.shadowBlur = 34; g.shadowOffsetY = 16; g.drawImage(p, 70, 70, w, h); g.restore();
+  const wr = document.createElement('canvas'); drawMug(wr, S, name, skin, 0.6, opts);
+  drawMugView(g, wr, skin, 680, 540, 175, MUG_FACE.stats[0], 'right');
+}
+
+/* Run Milestone Gifts shop: the product list, a product page, the basket and checkout.
+   Drawing comes from poster.js, mug.js and mockups.js; the example runner from EXAMPLE. */
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const STORE_KEY = 'finish-token-results';
+const slug = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+const money = p => '£' + (p % 100 ? (p / 100).toFixed(2) : String(p / 100));
 
 /* Shop settings: everything a non-developer needs to change is here. */
 const SHOP = {
   brand: 'Run Milestone Gifts',
-  // The big word on the poster, mug and share image, singular then plural. parkrun is a registered trade mark:
-  // so the products say FINISHES. Other options: ['FINISH TOKEN', 'FINISH TOKENS'], or ['PARKRUN', 'PARKRUNS'] with parkrun's approval.
   word: ['FINISH', 'FINISHES'],
-  site: 'runmilestonegifts.co.uk',            // shown on the share image once the site has its own address, e.g. 'finishtoken.co.uk'
-  contact: 'kyle.rundstrom@gmail.com',         // support email shown in the footer
-  // Stripe payment links, one per product. Leave empty and the buy button shows "ordering opens this week".
-  links: { poster: 'https://buy.stripe.com/7sY8wPfqt9XmeE66yW0co00', framed: '', mug: 'https://buy.stripe.com/aFa4gz4LP0mManQ4qO0co01', both: 'https://buy.stripe.com/eVqeVd1zDd9ybrUg9w0co02', tee: '', tote: '', coaster: '', card: '' },
-  // Discount codes. They live in Stripe (Product catalogue > Coupons); customers type them at checkout, or a link such as
-  // runmilestonegifts.co.uk/?code=RUN10 fills one in for them. Codes listed here also show the saving on the site.
-  // Friends-and-family codes are left out on purpose, so they don't appear in the page source; they still work from a link.
-  codes: { RUN10: 10 },
-  delivery: 'Free UK delivery. Made to order in the UK and usually with you within a week.',
-  deadline: 'Order by Sunday 13 December for Christmas.',
-  giftPromise: 'We email you the finished design; reply within 12 hours if anything looks wrong.',
-  // art = which print file the product uses (see the admin view). Prices marked "check" are provisional until Prodigi's cost is confirmed.
-  products: [
-    { id: 'poster', lead: 'full', art: 'poster', label: 'A3 poster', price: '£29', title: 'Put it on the wall', blurb: 'The whole career on one A3 matte art print (297 × 420 mm, fits any A3 frame): the number, every week run, every finish time and a map of everywhere they’ve been.' },
-    { id: 'framed', lead: 'framed', art: 'poster', label: 'Framed poster', price: '£59', title: 'Framed and ready to hang', blurb: 'The A3 poster in a wooden frame with a white mount, delivered ready to hang. Black frame with the dark design, natural wood with the light one.' },   // check
-    { id: 'mug', lead: 'stats', art: 'mug', label: 'Mug', price: '£17', title: 'Or drink from it', blurb: 'An 11oz ceramic mug printed all the way round with three graphics: four headline numbers on one side, the map of everywhere they’ve run in the middle, and the number on a race bib on the other.' },
-    { id: 'both', lead: 'full', art: 'poster+mug', label: 'Poster + mug', price: '£42', title: 'The full set', blurb: 'The A3 poster and the mug together, £4 less than buying them separately. They are made in different places, so they arrive separately.' },
-    { id: 'tee', lead: 'stats', art: 'clear', label: 'T-shirt', price: '£24', title: 'Wear the number', blurb: 'A cotton t-shirt in a choice of three designs: their key stats, the map of everywhere they’ve run, or the number on a race bib. Black with the dark design, white with the light. Choose the size at checkout.' },   // check
-    { id: 'tote', lead: 'map', art: 'clear', label: 'Tote bag', price: '£17', title: 'For the post-run coffee', blurb: 'A canvas tote bag in a choice of three designs: the map of everywhere they’ve run, their key stats, or the number on a race bib. Black with the dark design, natural with the light.' },   // check
-    { id: 'coaster', lead: 'map', art: 'coaster', label: 'Coaster', price: '£11', title: 'Goes with the mug', blurb: 'A square coaster in a choice of three designs: the map, their key stats, or the number on a race bib.' },   // check
-    { id: 'card', lead: 'stats', art: 'card', label: 'Card', price: '£5.95', title: 'A card that took some effort', blurb: 'A 7 × 5 inch greetings card with their key stats, map or number on the front and their name underneath. Blank inside, with an envelope. Good for milestones: 50, 100, 250.' }   // check
-  ]
+  contact: 'kyle.rundstrom@gmail.com',
+  // The checkout service (a Cloudflare Worker). When set, the basket pays for everything in one go.
+  checkoutUrl: 'https://hello-world-noisy-brook-c2cb.kyle-rundstrom.workers.dev/',
+  // Until then, a basket with one item pays through that product's Stripe payment link.
+  links: { poster: 'https://buy.stripe.com/7sY8wPfqt9XmeE66yW0co00', mug: 'https://buy.stripe.com/aFa4gz4LP0mManQ4qO0co01', both: 'https://buy.stripe.com/eVqeVd1zDd9ybrUg9w0co02' },
+  // Discount codes that show their saving on the site. Friends-and-family codes are left out on purpose.
+  codes: { RUN10: 10 }
 };
-/* parkrun's own sites, for the "open my results page" link. */
-const SITES = [['United Kingdom', 'www.parkrun.org.uk'], ['Ireland', 'www.parkrun.ie'], ['Australia', 'www.parkrun.com.au'], ['New Zealand', 'www.parkrun.co.nz'], ['South Africa', 'www.parkrun.co.za'], ['USA', 'www.parkrun.us'], ['Canada', 'www.parkrun.ca'], ['Germany', 'www.parkrun.com.de'], ['Netherlands', 'www.parkrun.co.nl'], ['Poland', 'www.parkrun.pl']];
+const DESIGNS = [['stats', 'Key stats'], ['map', 'Map'], ['number', 'Race number']];
+const TEE_SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
+const PRODUCTS = [
+  { id: 'poster', name: 'A3 poster', price: 2900, live: true, tile: 'poster', views: [['full', 'Whole poster'], ['top', 'Close-up'], ['map', 'Where they ran']],
+    blurb: 'Their whole parkrun career on one A3 art print: total finishes, every week they ran, every finish time and a map of everywhere they’ve been.',
+    details: ['A3 (297 × 420 mm), fits any standard A3 frame', 'Matte art paper', 'Light or dark design'] },
+  { id: 'mug', name: 'Mug', price: 1700, live: true, tile: 'mug', views: [['stats', 'Stats side'], ['map', 'Middle'], ['number', 'Number side'], ['wrap', 'Whole design']],
+    blurb: 'An 11oz ceramic mug printed all the way round: their key numbers on one side, a map of everywhere they’ve run in the middle, and their finish count on a race number on the other.',
+    details: ['11oz ceramic mug', 'Printed all the way round'] },
+  { id: 'both', name: 'Poster + mug set', price: 4200, live: true, tile: 'both', views: [['set', 'Poster and mug'], ['full', 'Poster'], ['stats', 'Mug: stats side'], ['map', 'Mug: middle'], ['number', 'Mug: number side']],
+    blurb: 'The A3 poster and the mug together, £4 less than buying them separately. Both use the same runner and colour. They’re made in different places, so they arrive separately.',
+    details: ['Saves £4', 'Same runner and colour on both'] },
+  { id: 'framed', name: 'Framed A3 poster', price: 5900, live: false, tile: 'framed', views: [['framed', 'Framed'], ['full', 'The print'], ['top', 'Close-up']],
+    blurb: 'The A3 poster in a wooden frame with a white mount, ready to hang. Black frame with the dark design, natural wood with the light one.' },
+  { id: 'tee-stats', name: 'Key stats t-shirt', price: 2400, live: false, kind: 'tee', design: 'stats', sizes: TEE_SIZES, views: [['front', 'Front'], ['back', 'Back'], ['close', 'Close-up']],
+    blurb: 'A cotton t-shirt with their key numbers on the chest: finishes, venues, countries and kilometres. Plain back. Black with the dark design, white with the light.' },
+  { id: 'tee-map', name: 'Map t-shirt', price: 2400, live: false, kind: 'tee', design: 'map', sizes: TEE_SIZES, views: [['front', 'Front'], ['back', 'Back'], ['close', 'Close-up']],
+    blurb: 'A cotton t-shirt with a map of everywhere they’ve run on the chest. Plain back. Black with the dark design, white with the light.' },
+  { id: 'tee-number', name: 'Race number t-shirt', price: 2400, live: false, kind: 'tee', design: 'number', sizes: TEE_SIZES, views: [['front', 'Front'], ['back', 'Back'], ['close', 'Close-up']],
+    blurb: 'A cotton t-shirt with their finish count printed as a race number on the chest. Plain back. Black with the dark design, white with the light.' },
+  { id: 'tote-stats', name: 'Key stats tote bag', price: 1700, live: false, kind: 'tote', design: 'stats', views: [['front', 'Front'], ['back', 'Back']],
+    blurb: 'A canvas tote bag with their key numbers on the front. Plain back. Black with the dark design, natural with the light.' },
+  { id: 'tote-map', name: 'Map tote bag', price: 1700, live: false, kind: 'tote', design: 'map', views: [['front', 'Front'], ['back', 'Back']],
+    blurb: 'A canvas tote bag with a map of everywhere they’ve run on the front. Plain back. Black with the dark design, natural with the light.' },
+  { id: 'tote-number', name: 'Race number tote bag', price: 1700, live: false, kind: 'tote', design: 'number', views: [['front', 'Front'], ['back', 'Back']],
+    blurb: 'A canvas tote bag with their finish count as a race number on the front. Plain back. Black with the dark design, natural with the light.' },
+  { id: 'coaster', name: 'Coaster', price: 1100, live: false, tile: 'coaster', pick: true, views: DESIGNS,
+    blurb: 'A square coaster in your choice of design: key stats, map or race number.' },
+  { id: 'card', name: 'Greetings card', price: 595, live: false, tile: 'card', pick: true, views: DESIGNS,
+    blurb: 'A 7 × 5 inch card with their key stats, map or race number on the front. Blank inside, with an envelope. Good for milestones: 50, 100, 250.' }
+];
+const byId = id => PRODUCTS.find(p => p.id === id);
 
-const state = { data: null, isExample: true, scope: null, allVenues: false, skin: 'light', product: 'poster', view: 0, geo: null, way: 'gift', showStart: false, gift: null, id: '', orderOpen: false, admin: false, shareMade: false, code: '' };
-const CODE_KEY = 'rmg-discount-code';
+const state = { geo: null, S: null, name: null, pid: null, skin: 'light', view: 0, design: 'stats', size: '', basket: [], code: '' };
+const BASKET_KEY = 'rmg-basket', CODE_KEY = 'rmg-discount-code';
 const cleanCode = v => { const c = String(v || '').trim().toUpperCase(); return /^[A-Z0-9_-]{3,30}$/.test(c) ? c : ''; };
-const money = n => '£' + (Math.round(n * 100) % 100 ? n.toFixed(2) : String(Math.round(n)));
-let exampleCache = null;
+const cleanId = v => { const m = String(v || '').trim().match(/^A?\s?(\d{2,9})$/i); return m ? 'A' + m[1] : null; };
 
-function loadExample() {
-  const p = parseResults(EXAMPLE.text);
-  state.data = { name: EXAMPLE.name, id: null, runs: enrich(p.runs, state.geo) };
-  state.isExample = true;
-  state.scope = null;
-}
-function loadOwn(text, name, id) {
-  const p = parseResults(text);
-  if (!p.runs.length) return false;
-  state.data = { name: (name && name.trim()) || p.name || 'Your parkruns', id: p.id || id || null, runs: enrich(p.runs, state.geo) };
-  state.isExample = false;
-  state.gift = null;
-  state.scope = null;
-  return true;
-}
-function exampleSummary() {
-  if (!exampleCache) exampleCache = { name: EXAMPLE.name, S: summarise(enrich(parseResults(EXAMPLE.text).runs, state.geo), null) };
-  return exampleCache;
-}
-const cleanId = v => { const m = String(v || '').trim().match(/^A?\s?(\d{2,9})$/i); return m ? m[1] : null; };
-
-/* ---------- pieces ---------- */
-function tile(label, value, sub) {
-  return `<div class="tile"><div class="label">${esc(label)}</div><div class="big">${esc(value)}</div><div class="sub">${esc(sub || '')}</div></div>`;
-}
-function story(label, value, text) {
-  return `<li class="story"><div class="label">${esc(label)}</div><div class="mid">${esc(value)}</div><p>${esc(text)}</p></li>`;
-}
-
-function renderTiles(S) {
-  const yr = S.year;
-  return [
-    tile('Parkruns', S.count, yr ? 'in ' + yr : 'since ' + fmtDate(S.first.t)),
-    tile('Distance', S.km + ' km', '5 km at a time'),
-    tile('Time on feet', fmtDur(S.secs), 'average ' + fmtTime(S.avg)),
-    tile('Different venues', S.venues.length, yr ? S.newVenues + ' of them new this year' : S.once + ' visited exactly once'),
-    tile('Fastest', fmtTime(S.fastest.secs), S.fastest.event + ', ' + fmtDate(S.fastest.t)),
-    S.bestAg ? tile('Best age grade', S.bestAg.ag.toFixed(2) + '%', S.bestAg.event + ', ' + fmtDate(S.bestAg.t)) : ''
-  ].join('');
-}
-
-function renderStories(S) {
-  const out = [];
-  if (!S.year) out.push(story('First parkrun', fmtDate(S.first.t), `${S.first.event}, in ${fmtTime(S.first.secs)}.`));
-  if (S.venues.length > 1) out.push(story('Most visited', S.home.event, `${S.home.visits} of the ${S.count} parkruns were here.`));
-  if (S.weekStreak.len >= 3) out.push(story('Longest streak', S.weekStreak.len + ' weeks', `A parkrun every week from ${fmtDate(S.weekStreak.from.t)} to ${fmtDate(S.weekStreak.to.t)}.`));
-  if (S.newStreak.len >= 4) out.push(story('New-venue run', S.newStreak.len + ' in a row', `A different, never-visited parkrun each time, from ${S.newStreak.from.event} to ${S.newStreak.to.event}.`));
-  out.push(story('Highest finish', ordinal(S.bestPos.pos), `${S.bestPos.event}, ${fmtDate(S.bestPos.t)}.`));
-  if (!S.year && S.byYear.length > 1) out.push(story('Busiest year', String(S.busiestYear.year), `${S.busiestYear.count} parkruns, ${S.busiestYear.newV} of them at new venues.`));
-  if (S.year && S.count > 1) out.push(story('Busiest month', MONTHS_FULL[S.busiestMonth.month], `${S.busiestMonth.count} parkruns.`));
-  if (S.xmas + S.nyd > 0) out.push(story('Festive parkruns', String(S.xmas + S.nyd), `${S.xmas} on Christmas Day and ${S.nyd} on New Year’s Day.`));
-  if (S.countries.length > 1) out.push(story('Countries', String(S.countries.length), S.countries.join(', ') + '.'));
-  if (S.count > 4) out.push(story('Toughest day', fmtTime(S.slowest.secs), `${S.slowest.event}, ${fmtDate(S.slowest.t)}. Every list needs a slowest.`));
-  return out.join('');
-}
-
-function renderVenues(S) {
-  const showCountry = S.countries.length > 1;
-  const rows = (state.allVenues ? S.venues : S.venues.slice(0, 10)).map(v =>
-    `<tr><td>${esc(v.event)}</td>${showCountry ? `<td>${esc(v.country || '')}</td>` : ''}<td class="num">${v.visits}</td><td class="num">${fmtTime(v.best.secs)}</td><td class="num">${fmtDate(v.first.t)}</td></tr>`).join('');
-  const more = S.venues.length > 10
-    ? `<button class="btn quiet" id="venue-toggle" type="button">${state.allVenues ? 'Show top 10 only' : 'Show all ' + S.venues.length + ' venues'}</button>` : '';
-  return `<div class="scroll"><table><thead><tr><th>Parkrun</th>${showCountry ? '<th>Country</th>' : ''}<th class="num">Visits</th><th class="num">Best time</th><th class="num">First visit</th></tr></thead><tbody>${rows}</tbody></table></div>${more}`;
-}
-
-function renderBest(S) {
-  const top = S.runs.slice().sort((p, q) => p.secs - q.secs || p.t - q.t).slice(0, 5);
-  return `<div class="scroll"><table><thead><tr><th class="num">Time</th><th>Parkrun</th><th class="num">Date</th><th class="num">Position</th><th class="num">Age grade</th></tr></thead><tbody>${top.map(r =>
-    `<tr><td class="num strong">${fmtTime(r.secs)}</td><td>${esc(r.event)}</td><td class="num">${fmtDate(r.t)}</td><td class="num">${ordinal(r.pos)}</td><td class="num">${r.ag != null ? r.ag.toFixed(2) + '%' : ''}</td></tr>`).join('')}</tbody></table></div>`;
-}
-
-function renderAllRuns(S) {
-  const rows = S.runs.slice().reverse().map(r =>
-    `<tr><td class="num">${r.n}</td><td>${esc(r.event)}</td><td class="num">${fmtDate(r.t)}</td><td class="num">${fmtTime(r.secs)}</td><td class="num">${r.pos}</td><td class="num">${r.ag != null ? r.ag.toFixed(2) + '%' : ''}</td><td>${r.first ? 'New venue' : ''}${r.careerBest && r.n > 1 ? (r.first ? ', ' : '') + 'PB' : ''}</td></tr>`).join('');
-  return `<details><summary>All ${S.count} results as a table</summary><div class="scroll tall"><table><thead><tr><th class="num">#</th><th>Parkrun</th><th class="num">Date</th><th class="num">Time</th><th class="num">Pos</th><th class="num">Age grade</th><th>Notes</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
-}
-
-function renderMilestones(all) {
-  const M = milestones(all);
-  const chips = M.clubs.map(c => c.run
-    ? `<li class="club done"><div class="mid">${c.n}</div><div class="sub">${esc(c.run.event)}<br>${fmtDate(c.run.t)}</div></li>`
-    : `<li class="club"><div class="mid">${c.n}</div><div class="sub">${c.n - all.length} to go</div></li>`).join('');
-  let line = '';
-  if (M.next) {
-    line = `<p class="note">Next club: ${M.next.n}. ${M.toGo} parkruns to go.` +
-      (M.projected ? ` At the pace of the last 12 months (${M.perYear} parkruns), that lands around ${MONTHS_FULL[new Date(M.projected).getUTCMonth()]} ${new Date(M.projected).getUTCFullYear()}.` : '') + '</p>';
+/* ---------- drawing ---------- */
+function example() {
+  if (!state.S) {
+    const p = parseResults(EXAMPLE.text);
+    state.S = summarise(enrich(p.runs, state.geo), null);
+    state.name = EXAMPLE.name;
   }
-  return `<ul class="clubs">${chips}</ul>${line}`;
+  return state.S;
 }
+const artCache = {};
+function clearArt(design, skin) {
+  const k = design + skin;
+  if (!artCache[k]) { const a = document.createElement('canvas'); drawClearArt(a, design, example(), state.name, skin, 0.22, opts()); artCache[k] = a; }
+  return artCache[k];
+}
+const opts = extra => Object.assign({ geo: state.geo, word: SHOP.word, footer: 'Made with ' + SHOP.brand }, extra || {});
+const tileBack = skin => (skin === 'dark' ? '#2E3A33' : '#E3E8E0');
+function drawProduct(canvas, p, skin, view) {
+  const dark = skin === 'dark';
+  if (p.kind === 'tee') return drawTeeMock(canvas, view, dark, clearArt(p.design, skin), tileBack(skin));
+  if (p.kind === 'tote') return drawToteMock(canvas, view, dark, clearArt(p.design, skin), tileBack(skin));
+  if (p.id === 'both' && view === 'set') return drawSetMock(canvas, example(), state.name, skin, opts(), tileBack(skin));
+  drawTile(canvas, p.tile, example(), state.name, skin, opts({ view, back: tileBack(skin) }));
+}
+/* Draw canvases only when they come on screen. */
+const lazy = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { lazy.unobserve(e.target); e.target._draw && e.target._draw(); }
+}), { rootMargin: '300px' }) : null;
+function later(canvas, fn) { canvas._draw = fn; if (lazy) lazy.observe(canvas); else fn(); }
 
-function renderChallenges(all) {
-  const C = challenges(all);
-  const cards = C.list.map(c =>
-    `<li class="chal${c.done ? ' done' : ''}"><div class="chal-top"><span class="chal-name">${esc(c.name)}</span><span class="pill">${c.done ? 'Done' : c.have + ' of ' + c.need}</span></div><p>${esc(c.desc)}</p>` +
-    (c.need > 1 ? `<div class="meter" role="img" aria-label="${c.have} of ${c.need}"><span style="width:${Math.round(c.have / c.need * 100)}%"></span></div>` : '') +
-    (c.note ? `<div class="sub">${esc(c.note)}</div>` : '') + '</li>').join('');
-  const letters = C.letters.map(l => `<span class="cell${l.event ? ' got' : ''}" title="${l.event ? esc(l.event) : 'Not yet'}">${l.letter}</span>`).join('');
-  const secs = C.seconds.map(s => `<span class="cell${s.got ? ' got' : ''}">${pad2(s.sec)}</span>`).join('');
-  return `<ul class="chals">${cards}</ul>
-    <div class="grids">
-      <div><h3>Alphabet</h3><div class="cells abc">${letters}</div></div>
-      <div><h3>Stopwatch bingo</h3><div class="cells secs">${secs}</div></div>
-    </div>`;
+/* ---------- list ---------- */
+function cardHtml(p) {
+  return `<a class="card" href="#p/${p.id}" data-card="${p.id}"><canvas role="img" aria-label="${esc(p.name)}, example design"></canvas>
+    <span class="info"><span class="name">${esc(p.name)}</span><span class="price">${money(p.price)}</span><span class="go">${p.live ? 'Choose' : 'Coming soon'} →</span></span></a>`;
 }
-
-/* ---------- charts ---------- */
-function tooltip(wrap) {
-  let tt = wrap.querySelector('.tt');
-  if (!tt) { tt = document.createElement('div'); tt.className = 'tt'; tt.hidden = true; wrap.appendChild(tt); }
-  return tt;
-}
-function placeTip(tt, wrap, x, y) {
-  tt.hidden = false;
-  const w = tt.offsetWidth, h = tt.offsetHeight, W = wrap.clientWidth;
-  tt.style.left = Math.max(0, Math.min(W - w, x + 14)) + 'px';
-  tt.style.top = (y - h - 12 < 0 ? y + 14 : y - h - 12) + 'px';
-}
-
-function drawScatter(wrap, S) {
-  const runs = S.runs, W = Math.max(300, wrap.clientWidth), H = 320, m = { l: 46, r: 16, t: 18, b: 30 };
-  let x0, x1;
-  if (S.year) { x0 = Date.UTC(S.year, 0, 1) - 6 * DAY; x1 = Date.UTC(S.year, 11, 31) + 6 * DAY; }
-  else { const span = S.last.t - S.first.t, p = Math.max(span * 0.02, 20 * DAY); x0 = S.first.t - p; x1 = S.last.t + p; }
-  const lo = S.fastest.secs, hi = S.slowest.secs;
-  const step = hi - lo > 1500 ? 300 : hi - lo > 540 ? 120 : 60;
-  const y0 = lo - Math.max(40, (hi - lo) * 0.1), y1 = hi + 25;
-  const X = t => m.l + (t - x0) / (x1 - x0) * (W - m.l - m.r);
-  const Y = s => H - m.b - (s - y0) / (y1 - y0) * (H - m.t - m.b);
-  let g = '';
-  for (let s = Math.ceil(y0 / step) * step; s <= y1; s += step) {
-    g += `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${Y(s)}" y2="${Y(s)}"/><text class="axis" x="${m.l - 8}" y="${Y(s) + 4}" text-anchor="end">${fmtTime(s)}</text>`;
-  }
-  const spanDays = (x1 - x0) / DAY;
-  if (spanDays > 800) {
-    const ya = new Date(x0).getUTCFullYear() + 1, yb = new Date(x1).getUTCFullYear();
-    const every = Math.ceil((yb - ya + 1) / Math.max(2, Math.floor((W - m.l - m.r) / 54)));
-    for (let y = ya; y <= yb; y++) {
-      const x = X(Date.UTC(y, 0, 1));
-      g += `<line class="tick" x1="${x}" x2="${x}" y1="${H - m.b}" y2="${H - m.b + 5}"/>`;
-      if ((y - ya) % every === 0) g += `<text class="axis" x="${x}" y="${H - 8}" text-anchor="middle">${y}</text>`;
-    }
-  } else {
-    const d = new Date(x0); let y = d.getUTCFullYear(), mo = d.getUTCMonth() + 1;
-    const nMonths = Math.round(spanDays / 30.4), every = Math.ceil(nMonths / Math.max(2, Math.floor((W - m.l - m.r) / 44)));
-    for (let i = 0; ; i++, mo++) {
-      if (mo > 11) { mo = 0; y++; }
-      const t = Date.UTC(y, mo, 1); if (t > x1) break;
-      const x = X(t);
-      g += `<line class="tick" x1="${x}" x2="${x}" y1="${H - m.b}" y2="${H - m.b + 5}"/>`;
-      if (i % every === 0) g += `<text class="axis" x="${x}" y="${H - 8}" text-anchor="middle">${MONTHS[mo]}${S.year ? '' : ' ’' + String(y).slice(2)}</text>`;
-    }
-  }
-  g += `<line class="base" x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}"/>`;
-  // fastest-so-far step line
-  const pr = S.prog;
-  let d = `M${X(pr[0].t)},${Y(pr[0].secs)}`;
-  for (let i = 1; i < pr.length; i++) d += `H${X(pr[i].t)}V${Y(pr[i].secs)}`;
-  d += `H${X(S.last.t)}`;
-  g += `<path class="prog" d="${d}"/>`;
-  const isProg = new Set(pr);
-  for (const r of runs) if (!isProg.has(r)) g += `<circle class="dot${r.first ? ' new' : ''}" cx="${X(r.t)}" cy="${Y(r.secs)}" r="4"/>`;
-  for (const r of pr) g += `<circle class="dot best${r.first ? ' new' : ''}" cx="${X(r.t)}" cy="${Y(r.secs)}" r="5"/>`;
-  const f = S.fastest, fx = X(f.t), right = fx > W - 90;
-  g += `<text class="mark" x="${fx + (right ? -10 : 10)}" y="${Y(f.secs) + 19}" text-anchor="${right ? 'end' : 'start'}">${fmtTime(f.secs)}</text>`;
-  g += `<circle class="halo" r="8" cx="-20" cy="-20"/>`;
-  wrap.querySelector('.plot').innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Finish time of every parkrun by date. The table of all results below holds the same data.">${g}</svg>`;
-  const svg = wrap.querySelector('svg'), halo = svg.querySelector('.halo'), tt = tooltip(wrap);
-  const pts = runs.map(r => ({ r, x: X(r.t), y: Y(r.secs) }));
-  svg.onpointermove = e => {
-    const b = svg.getBoundingClientRect(), px = e.clientX - b.left, py = e.clientY - b.top;
-    let best = null, bd = 34 * 34;
-    for (const p of pts) { const q = (p.x - px) * (p.x - px) + (p.y - py) * (p.y - py); if (q < bd) { bd = q; best = p; } }
-    if (!best) { tt.hidden = true; halo.setAttribute('cx', -20); return; }
-    halo.setAttribute('cx', best.x); halo.setAttribute('cy', best.y);
-    const r = best.r;
-    tt.innerHTML = `<strong>${fmtTime(r.secs)}</strong> ${esc(r.event)}<br>${fmtDate(r.t)} · parkrun ${r.n} · ${ordinal(r.pos)}${r.ag != null ? ' · ' + r.ag.toFixed(2) + '%' : ''}${r.first ? '<br>First visit to this venue' : ''}${isProg.has(r) ? '<br>Fastest so far at the time' : ''}`;
-    placeTip(tt, wrap, best.x, best.y);
-  };
-  svg.onpointerleave = () => { tt.hidden = true; halo.setAttribute('cx', -20); };
-}
-
-function drawBars(wrap, items) {
-  const W = Math.max(300, wrap.clientWidth), H = 230, m = { l: 6, r: 6, t: 26, b: 28 };
-  const band = (W - m.l - m.r) / items.length, bw = Math.max(6, Math.min(46, band * 0.62));
-  const max = Math.max(1, ...items.map(i => i.count)), base = H - m.b;
-  let g = '';
-  items.forEach((it, i) => {
-    const cx = m.l + band * (i + 0.5), h = it.count / max * (base - m.t), x = cx - bw / 2, y = base - h, r = Math.min(4, h, bw / 2);
-    if (it.count) g += `<path class="bar" d="M${x},${base}V${y + r}Q${x},${y} ${x + r},${y}H${x + bw - r}Q${x + bw},${y} ${x + bw},${y + r}V${base}Z"/>`;
-    g += `<text class="count" x="${cx}" y="${y - 7}" text-anchor="middle">${it.count || ''}</text>`;
-    g += `<text class="axis" x="${cx}" y="${H - 8}" text-anchor="middle">${esc(band < 40 && it.short ? it.short : it.label)}</text>`;
-    g += `<rect class="hit" data-i="${i}" x="${m.l + band * i}" y="${m.t - 20}" width="${band}" height="${base - m.t + 20}"/>`;
+function renderList() {
+  $('#grid-live').innerHTML = PRODUCTS.filter(p => p.live).map(cardHtml).join('');
+  $('#grid-soon').innerHTML = PRODUCTS.filter(p => !p.live).map(cardHtml).join('');
+  document.querySelectorAll('[data-card]').forEach(a => {
+    const p = byId(a.dataset.card), cv = a.querySelector('canvas');
+    later(cv, () => drawProduct(cv, p, p.kind ? 'dark' : 'light', p.views[0][0]));
   });
-  g += `<line class="base" x1="${m.l}" x2="${W - m.r}" y1="${base}" y2="${base}"/>`;
-  wrap.querySelector('.plot').innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Number of parkruns in each period">${g}</svg>`;
-  const svg = wrap.querySelector('svg'), tt = tooltip(wrap);
-  svg.onpointermove = e => {
-    const hit = e.target.closest && e.target.closest('.hit');
-    if (!hit) { tt.hidden = true; return; }
-    const it = items[+hit.dataset.i], b = svg.getBoundingClientRect();
-    tt.innerHTML = it.tip;
-    placeTip(tt, wrap, m.l + band * (+hit.dataset.i + 0.5) - 14, e.clientY - b.top);
-  };
-  svg.onpointerleave = () => { tt.hidden = true; };
+  const hero = $('#hero-tile');
+  later(hero, () => drawTile(hero, 'poster', example(), state.name, 'light', opts({ view: 'full', back: tileBack('light') })));
 }
 
-function barItems(S) {
-  if (S.year) {
-    return S.byMonth.map(mo => ({ label: mo.label, short: mo.label.charAt(0), count: mo.count,
-      tip: `<strong>${MONTHS_FULL[mo.month]} ${S.year}</strong><br>${mo.count} parkrun${mo.count === 1 ? '' : 's'}` + (mo.count ? `, ${mo.newV} at new venues<br>Best ${fmtTime(mo.best.secs)} · average ${fmtTime(mo.secs / mo.count)}` : '') }));
-  }
-  const a = S.byYear[0].year, b = S.byYear[S.byYear.length - 1].year, out = [];
-  for (let y = a; y <= b; y++) {
-    const v = S.byYear.find(q => q.year === y);
-    out.push({ label: String(y), short: '’' + String(y).slice(2), count: v ? v.count : 0,
-      tip: `<strong>${y}</strong><br>` + (v ? `${v.count} parkrun${v.count === 1 ? '' : 's'}, ${v.newV} at new venues<br>Best ${fmtTime(v.best.secs)} · average ${fmtTime(v.secs / v.count)}` : 'No parkruns') });
-  }
-  return out;
-}
-
-
-/* ---------- page ---------- */
-let current = null;
-function siteSkin() {
-  let cs = '';
-  try { cs = getComputedStyle(document.documentElement).colorScheme || ''; } catch (e) { cs = ''; }
-  return cs.indexOf('dark') >= 0 ? 'dark' : 'light';
-}
-function product() { return SHOP.products.find(p => p.id === state.product) || SHOP.products[0]; }
-const isPanel = pid => !VIEWS[pid];                       // t-shirt, tote, coaster, card: the pictures are designs to choose between
-const curView = () => (viewsFor(state.product)[state.view] || viewsFor(state.product)[0])[0];
-const DESIGN_NAMES = { stats: 'key stats', map: 'map', number: 'the number' };
-function setProduct(pid, view) {
-  state.product = pid;
-  const vs = viewsFor(pid), want = view || (SHOP.products.find(p => p.id === pid) || {}).lead;
-  state.view = Math.max(0, vs.findIndex(v => v[0] === want));
-}
-const slug = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
-/* Travels to Stripe as client_reference_id: letters, digits, dashes and underscores only. */
-function orderRef() {
-  const who = state.gift ? state.gift : { id: state.data.id, name: state.data.name };
-  const id = cleanId(who.id) ? 'A' + cleanId(who.id) : (slug(who.id) || 'noid');
-  return [state.gift ? 'id' : 'me', id, state.product + (isPanel(state.product) ? '-' + curView() : ''), state.skin, state.gift ? 'all' : (state.scope || 'all'), slug(who.name)].join('_').slice(0, 200);
-}
-function orderText() {
-  const p = product();
-  const who = state.gift ? state.gift : { id: state.data.id, name: state.data.name };
-  return [
-    SHOP.brand + ' order',
-    'Runner: ' + who.name,
-    'parkrun ID: ' + (who.id || 'not given'),
-    'Item: ' + p.label + ' (' + p.price + ')' + (isPanel(p.id) ? ', design: ' + DESIGN_NAMES[curView()] : ''),
-    'Colour: ' + state.skin,
-    'Covers: ' + (state.gift || !state.scope ? 'whole career' : state.scope + ' only'),
-    'Reference: ' + orderRef()
-  ].concat(state.code ? ['Discount code: ' + state.code] : []).join('\n');
-}
-function codeNote(p, link) {
-  const pct = SHOP.codes[state.code];
-  if (!canOrder()) return state.code ? `Code ${state.code} saved${pct ? ': ' + pct + '% off' : ''}. It’s added at checkout.` : '';
-  const price = parseFloat(String(p.price).replace(/[^\d.]/g, ''));
-  if (state.code && pct) return `Code ${state.code} is added at checkout: ${pct}% off, so ${money(price * (1 - pct / 100))} instead of ${p.price}.`;
-  if (state.code) return `Your code ${state.code} is added at checkout.`;
-  return link ? 'Got a discount code? Add it at checkout.' : '';
-}
-const lower = s => (/^[A-Z]\d/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
-function canOrder() { return !state.isExample || !!state.gift; }
-
-function renderFunnel() {
-  const ex = state.isExample, gift = state.gift, p = product();
-  const first = gift ? gift.name.trim().split(/\s+/)[0] : '';
-  $('#landing').hidden = !((ex && !gift) || state.showStart);
-  $('#example-banner').hidden = !ex || !!gift;
-  $('#gift-banner').hidden = !gift;
-  if (gift) $('#gift-text').textContent = 'Making it for ' + gift.name + '. The previews below show a made-up runner: ' + first + '’s is built from their real results. ' + SHOP.giftPromise;
-  $('#open-start').textContent = ex && !gift ? 'Order with an ID' : 'Start again';
-  $('#cancel-start').hidden = ex && !gift;
-  document.querySelectorAll('.way').forEach(b => { const on = b.dataset.way === state.way; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-  $('#way-me').hidden = state.way !== 'me';
-  $('#way-gift').hidden = state.way !== 'gift';
-
-  $('#sticky').hidden = !canOrder();
-  $('#sticky-text').textContent = (gift ? first + '’s' : 'Your') + ' poster, mug and more, from ' + SHOP.products.reduce((a, q) => (parseFloat(q.price.slice(1)) < parseFloat(a.price.slice(1)) ? q : a)).price + '.';
-  $('#offer-chip').textContent = gift ? 'For ' + gift.name : ex ? 'The shop · example designs' : 'Made from your results';
-  $('#offer-title').textContent = p.title;
-  $('#offer-blurb').textContent = p.blurb;
-  $('#products').innerHTML = SHOP.products.map(q =>
-    `<button type="button" class="seg${q.id === p.id ? ' on' : ''}" aria-pressed="${q.id === p.id}" data-product="${q.id}">${esc(q.label)} · ${esc(q.price)}</button>`).join('');
-  $('#offer-scope').textContent = gift ? 'Built from ' + first + '’s whole parkrun career.' : 'Showing ' + (state.scope ? state.scope + ' only' : 'the whole career') + '. Change it with the year buttons under the name.';
-  const pv = state.product, bigPoster = curView() === 'full';
-  $('#poster').hidden = !bigPoster;
-  $('#tile').hidden = bigPoster;
-  const sig = pv + '|' + viewsFor(pv).length;
-  if ($('#thumbs').dataset.sig !== sig) {
-    $('#thumbs').dataset.sig = sig;
-    $('#thumbs').innerHTML = viewsFor(pv).map((v, i) => `<button type="button" class="thumb" data-thumb="${i}"><canvas role="img" aria-label="${esc(v[1])}"></canvas>${esc(v[1])}</button>`).join('');
-  }
-  document.querySelectorAll('.thumb').forEach(b => { const on = +b.dataset.thumb === state.view; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  const designNote = isPanel(pv) ? 'Three designs: tap a picture to choose. If the runner has stuck to a few venues, the map becomes a dot for every finish. ' : '';
-  $('#preview-note').textContent = designNote + (gift ? 'Example design. ' + first + '’s is built from their own results and emailed to you before printing.' : ex ? 'Example design, from a made-up runner’s results.' : (state.admin ? '' : 'Preview. The watermark is not on the print.'));
-  $('#assure-delivery').textContent = SHOP.delivery;
-  $('#assure-deadline').textContent = (gift ? SHOP.giftPromise + ' ' : '') + SHOP.deadline;
-
-  const link = SHOP.links[p.id];
-  const label = 'Order ' + (gift ? first + '’s ' : 'my ') + lower(p.label) + ' · ' + p.price;
-  let cta;
-  if (!canOrder()) cta = `<div class="actions"><button class="btn cta" type="button" data-go="gift">Order with a parkrun ID</button><button class="btn quiet" type="button" data-go="start">See my stats first</button></div>`;
-  else if (link) cta = `<a class="btn cta" id="buy" target="_blank" rel="noopener" href="${esc(link + (link.indexOf('?') < 0 ? '?' : '&') + 'client_reference_id=' + encodeURIComponent(orderRef()) + (state.code ? '&prefilled_promo_code=' + encodeURIComponent(state.code) : ''))}">${esc(label)}</a>`;
-  else cta = `<button class="btn cta" id="order-btn" type="button">${esc(label)}</button>`;
-  $('#cta-slot').innerHTML = cta;
-  $('#assure-code').textContent = codeNote(p, link);
-  const open = state.orderOpen && canOrder() && !link;
-  $('#order').hidden = !open;
-  if (open) {
-    $('#order-code').value = orderText();
-    $('#order-note').textContent = 'Card payment goes live in a few days and nothing is charged on this page.' + (SHOP.contact ? ' To order now, send these details to ' + SHOP.contact + '.' : ' Keep these details: they are all we need to make it.');
-  }
-  document.body.classList.toggle('shop-first', ex);
-  $('#range-sec').hidden = !ex;
-  $('#range-sub').textContent = canOrder() ? 'Tap one to choose it.' : 'Example designs. Tap one to see it bigger.';
-  if (!$('#range').childElementCount) $('#range').innerHTML = SHOP.products.map(q => `<button type="button" class="rcard" data-pick="${q.id}"><canvas data-tile="${q.id}" data-lead="${q.lead}" role="img" aria-label="${esc(q.label)} example"></canvas><strong>${esc(q.label)}</strong><span>${esc(q.price)}</span></button>`).join('');
-  if (!$('#admin-prints').childElementCount) $('#admin-prints').innerHTML = '<button class="btn" type="button" data-print="current">Save the print file for what is chosen above</button>';
-  $('#share-card').hidden = ex;
-  $('#teaser').hidden = ex;
-  if (!ex) {
-    const pp = SHOP.products.find(q => q.id === 'poster'), mp = SHOP.products.find(q => q.id === 'mug');
-    $('#teaser-text').textContent = 'This is yours, built from the ' + current.count + ' parkrun' + (current.count === 1 ? '' : 's') + ' above.' + (pp && mp ? ' ' + pp.label + ' ' + pp.price + ', mug ' + mp.price + ', light or dark.' : '');
-  }
-  $('#admin').hidden = !state.admin;
-  const contact = $('#contact-line');
-  contact.hidden = !SHOP.contact;
-  if (SHOP.contact) contact.textContent = 'Questions or orders: ' + SHOP.contact;
-}
-
-function render() {
-  const all = state.data.runs;
-  const years = [...new Set(all.map(r => r.year))].sort((p, q) => q - p);
-  const S = summarise(all, state.scope);
-  current = S;
-  const scopeBtn = (y, label) => `<button type="button" class="seg${state.scope === y ? ' on' : ''}" aria-pressed="${state.scope === y}" data-scope="${y || ''}">${label}</button>`;
-  $('#who').innerHTML = `
-    <div class="chip">${state.isExample ? 'Example results' : 'Your results'}${state.data.id ? ' · A' + esc(cleanId(state.data.id) || state.data.id) : ''}</div>
-    <h2 class="name">${esc(state.data.name)}</h2>
-    <p class="lede"><span class="hi">${S.count} parkrun${S.count === 1 ? '' : 's'}</span> ${S.year ? 'in ' + S.year : 'at ' + S.venues.length + ' venue' + (S.venues.length === 1 ? '' : 's') + ', ' + fmtDate(S.first.t) + ' to ' + fmtDate(S.last.t)}</p>
-    <div class="segs" role="group" aria-label="Show whole career or one year">${scopeBtn(null, 'Whole career')}${years.map(y => scopeBtn(y, y)).join('')}</div>`;
-  $('#tiles').innerHTML = renderTiles(S);
-  $('#stories').innerHTML = renderStories(S);
-  $('#bars-title').textContent = S.year ? 'Month by month' : 'Year by year';
-  $('#venues').innerHTML = renderVenues(S);
-  $('#venues-title').textContent = S.year ? `Where, in ${S.year}` : 'Everywhere so far';
-  $('#best').innerHTML = renderBest(S);
-  $('#allruns').innerHTML = renderAllRuns(S);
-  $('#milestones').innerHTML = renderMilestones(all);
-  $('#challenges').innerHTML = renderChallenges(all);
-  state.shareMade = false;
-  $('#share').hidden = true; $('#share-save').hidden = true; $('#share-note').textContent = '';
-  renderFunnel();
-  drawCharts();
-  drawCanvases();
-}
-function drawCharts() {
-  if (!current || !current.count) return;
-  drawScatter($('#scatter'), current);
-  drawBars($('#bars'), barItems(current));
-}
-const wrapCanvas = document.createElement('canvas');
-function drawCanvases() {
-  if (!current || !current.count) return;
-  const name = state.data.name;
-  const po = { geo: state.geo, word: SHOP.word, watermark: !state.admin, footer: 'Made with ' + SHOP.brand }, pv = state.product;
-  const to = Object.assign({}, po, { watermark: false });
-  if (curView() === 'full') drawPoster($('#poster'), current, name, state.skin, 0.4, po);
-  else drawTile($('#tile'), pv, current, name, state.skin, Object.assign({}, to, { view: curView() }));
-  document.querySelectorAll('.thumb').forEach(b => drawTile(b.querySelector('canvas'), pv, current, name, state.skin, Object.assign({}, to, { view: viewsFor(pv)[+b.dataset.thumb][0], back: 'rgba(0,0,0,0)' })));
-  document.querySelectorAll('[data-tile]').forEach(cv => drawTile(cv, cv.dataset.tile, current, name, state.skin, Object.assign({}, to, { view: cv.dataset.lead })));
-  if (!state.isExample) {
-    const w = document.createElement('canvas');
-    drawPoster($('#teaser-poster'), current, name, state.skin, 0.2, { geo: state.geo, word: SHOP.word, watermark: !state.admin, footer: 'Made with ' + SHOP.brand });
-    drawMug(w, current, name, state.skin, 0.5, { geo: state.geo, word: SHOP.word });
-    drawMugMock($('#teaser-mug'), w, state.skin);
-  }
-  if (!$('#landing').hidden) {
-    const ex = exampleSummary(), w = document.createElement('canvas');
-    drawPoster($('#hero-poster'), ex.S, ex.name, 'light', 0.3, { geo: state.geo, word: SHOP.word, footer: 'Made with ' + SHOP.brand });
-    drawMug(w, ex.S, ex.name, 'dark', 0.5, { geo: state.geo, word: SHOP.word });
-    drawMugMock($('#hero-mug'), w, 'dark');
-  }
-  if (state.shareMade) drawShare($('#share'), current, name, state.skin, { brand: SHOP.brand, site: SHOP.site, word: SHOP.word });
-  const cv = $('#sitemap'), W = 2540, H = 900, sc = 0.6;
-  cv.width = W * sc; cv.height = H * sc;
-  const g = cv.getContext('2d');
-  g.setTransform(sc, 0, 0, sc, 0, 0);
-  g.textBaseline = 'alphabetic';
-  $('#mapwrap').hidden = !drawMapPanel(g, SKINS[siteSkin()], current, state.geo, 0, 0, W, H);
-}
-
-/* Saving a canvas as a PNG: through the host page when there is one, as a normal download otherwise. */
-async function saveCanvas(canvas, filename) {
-  const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-  if (!blob) throw new Error('This browser could not make the image.');
-  let dl = null;
-  try { if (window.claude && window.claude.use) dl = await window.claude.use('downloads'); } catch (e) { dl = null; }
-  if (dl) { await dl.save({ filename, data: blob }); return; }
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = filename;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-}
-function saveMessage(e) {
-  const code = e && e.code;
-  return code === 'declined' ? 'Not saved.' : code === 'rate_limited' ? 'One moment, then try again.' : 'Could not save here' + (e && e.message ? ': ' + e.message : '.');
-}
-/* The print file (two for the poster + mug set) for the product, colour, design and year chosen in the shop. */
-async function printCurrent() {
-  const p = product(), skin = state.skin, name = state.data.name, o = { geo: state.geo, word: SHOP.word, footer: 'Made with ' + SHOP.brand }, done = [];
-  const save = async (what, draw) => {
-    const cv = document.createElement('canvas'); draw(cv);
-    const file = [slug(name).toLowerCase() || 'runner', what, skin, current.year || 'career', 'print'].join('-') + '.png';
-    await saveCanvas(cv, file); done.push(file + ' (' + cv.width + ' × ' + cv.height + ' px)');
-  };
-  if (p.art.indexOf('poster') >= 0) await save('poster', cv => drawPoster(cv, current, name, skin, 3508 / POSTER.w, o));
-  if (p.art.indexOf('mug') >= 0) await save('mug', cv => drawMug(cv, current, name, skin, 1, o));
-  if (p.art === 'card') await save('card-' + curView(), cv => drawCardArt(cv, curView(), current, name, skin, 1, o));
-  if (p.art === 'coaster') await save('coaster-' + curView(), cv => drawCoasterArt(cv, curView(), current, name, skin, 1, o));
-  if (p.art === 'clear') await save(p.id + '-' + curView(), cv => drawClearArt(cv, curView(), current, name, skin, 1, o));
-  return 'Saved ' + done.join(' and ') + '.';
-}
-function applyRef(ref) {
-  const parts = String(ref).trim().split('_');
-  if (parts.length < 5) return 'That does not look like an order reference.';
-  const pd = parts[2].split('-');
-  if (SHOP.products.some(p => p.id === pd[0])) setProduct(pd[0], pd[1]);
-  if (parts[3] === 'light' || parts[3] === 'dark') state.skin = parts[3];
-  const yr = +parts[4];
-  state.scope = yr && state.data.runs.some(r => r.year === yr) ? yr : null;
-  document.querySelectorAll('[data-skin]').forEach(b => { const on = b.dataset.skin === state.skin; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  render();
-  return 'Order for ' + parts[1] + ': ' + product().label + (isPanel(state.product) ? ', ' + DESIGN_NAMES[curView()] + ' design' : '') + ', ' + state.skin + ', ' + (state.scope || 'whole career') + '. Check the loaded results are ' + parts[1] + '’s, then save the print file.';
-}
-
-function goStart(way) {
-  if (way) state.way = way;
-  state.showStart = true;
-  renderFunnel();
-  drawCanvases();
-  $('#landing').scrollIntoView({ block: 'start' });
-  const f = state.way === 'gift' ? $('#gift-name') : $('#pid');
-  if (f) f.focus({ preventScroll: true });
-}
-function goShop() { $('#shop').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-function syncResultsLink() {
-  const n = cleanId($('#pid').value), a = $('#open-results');
-  if (n) { a.href = 'https://' + $('#psite').value + '/parkrunner/' + n + '/all/'; a.setAttribute('aria-disabled', 'false'); state.id = n; }
-  else { a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); }
-}
-function submitOwn() {
-  const text = $('#paste').value, err = $('#own-error');
-  if (!text.trim()) { err.textContent = 'Paste your results page into the box first.'; return; }
-  if (!loadOwn(text, '', cleanId($('#pid').value))) {
-    err.textContent = 'No results found in that text. Make sure you copied the whole page that lists every parkrun with its date, time and position, then paste again.';
-    return;
-  }
-  err.textContent = '';
-  try { localStorage.setItem(STORE_KEY, JSON.stringify({ text, id: state.data.id })); } catch (e) { /* works without saving */ }
-  state.showStart = false; state.orderOpen = false;
-  $('#paste').value = '';
-  render();
+/* ---------- product page ---------- */
+function openProduct(id) {
+  const p = byId(id);
+  if (!p) { showList(); return; }
+  if (state.pid !== id) { state.pid = id; state.view = 0; state.size = ''; state.design = p.design || 'stats'; }
+  $('#list-view').hidden = true; $('#product-view').hidden = false;
+  document.title = p.name + ' | Run Milestone Gifts';
+  $('#p-name').textContent = p.name;
+  $('#p-price').textContent = money(p.price);
+  $('#p-blurb').textContent = p.blurb;
+  $('#p-chip').hidden = p.live;
+  $('#p-details').innerHTML = (p.details || []).map(d => `<li>${esc(d)}</li>`).join('');
+  $('#opt-design').hidden = !p.pick;
+  if (p.pick) $('#design-segs').innerHTML = DESIGNS.map(d => `<button type="button" class="seg" data-design="${d[0]}">${d[1]}</button>`).join('');
+  $('#opt-size').hidden = !p.sizes;
+  if (p.sizes) $('#size-segs').innerHTML = p.sizes.map(s => `<button type="button" class="seg" data-size="${s}">${s}</button>`).join('');
+  const add = $('#add');
+  add.disabled = !p.live;
+  add.textContent = p.live ? 'Add to basket · ' + money(p.price) : 'Coming soon';
+  $('#add-note').textContent = p.live ? '' : 'Not on sale yet. The poster, mug and set are.';
+  renderProduct(true);
   window.scrollTo(0, 0);
 }
+function renderProduct(newThumbs) {
+  const p = byId(state.pid);
+  document.querySelectorAll('[data-skin]').forEach(b => { const on = b.dataset.skin === state.skin; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  document.querySelectorAll('[data-design]').forEach(b => { const on = b.dataset.design === state.design; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  document.querySelectorAll('[data-size]').forEach(b => { const on = b.dataset.size === state.size; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const views = p.views;
+  if (p.pick) state.view = Math.max(0, views.findIndex(v => v[0] === state.design));
+  const main = $('#main-pic');
+  drawProduct(main, p, state.skin, views[state.view][0]);
+  main.setAttribute('aria-label', p.name + ', ' + views[state.view][1] + ', example design');
+  if (newThumbs !== false) {
+    $('#thumbs').innerHTML = views.map((v, i) => `<button type="button" class="thumb" data-thumb="${i}"><canvas></canvas>${esc(v[1])}</button>`).join('');
+    document.querySelectorAll('.thumb canvas').forEach((cv, i) => drawProduct(cv, p, state.skin, views[i][0]));
+  }
+  document.querySelectorAll('.thumb').forEach(b => { const on = +b.dataset.thumb === state.view; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+}
+function showList() {
+  $('#product-view').hidden = true; $('#list-view').hidden = false;
+  document.title = 'Run Milestone Gifts | Personalised parkrun gifts: posters, mugs and t-shirts';
+  state.pid = null;
+}
+function route() {
+  const h = location.hash;
+  if (h === '#basket') { showList(); history.replaceState(null, '', location.pathname + location.search); openBasket(); return; }
+  if (h.indexOf('#p/') === 0) openProduct(h.slice(3));
+  else {
+    const wasProduct = !$('#product-view').hidden;
+    showList();
+    if (wasProduct) { const t = h && document.getElementById(h.slice(1)); if (t) t.scrollIntoView(); else window.scrollTo(0, 0); }
+  }
+}
 
+/* ---------- basket ---------- */
+function loadBasket() {
+  try { const b = JSON.parse(localStorage.getItem(BASKET_KEY) || '[]'); state.basket = Array.isArray(b) ? b.filter(i => byId(i.pid) && byId(i.pid).live) : []; } catch (e) { state.basket = []; }
+}
+function saveBasket() { try { localStorage.setItem(BASKET_KEY, JSON.stringify(state.basket)); } catch (e) { /* works without saving */ } }
+function itemLabel(it) {
+  const p = byId(it.pid), bits = [it.skin === 'dark' ? 'Dark' : 'Light'];
+  if (p.pick) bits.push(DESIGNS.find(d => d[0] === it.design)[1] + ' design');
+  if (it.size) bits.push('Size ' + it.size);
+  return bits.join(' · ');
+}
+function addToBasket() {
+  const p = byId(state.pid);
+  if (!p || !p.live) return;
+  if (p.sizes && !state.size) { $('#add-note').textContent = 'Choose a size first.'; return; }
+  state.basket.push({ key: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), pid: p.id, skin: state.skin, design: p.pick ? state.design : (p.design || ''), size: state.size || '', name: '', rid: '', home: '', useHome: false });
+  saveBasket(); updateCount();
+  const b = $('#open-basket'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+  openBasket(state.basket.length - 1);
+}
+function updateCount() { $('#basket-count').textContent = state.basket.length; }
+const total = () => state.basket.reduce((a, it) => a + byId(it.pid).price, 0);
+
+function renderBasket() {
+  const body = $('#basket-body'), foot = $('#basket-foot');
+  if (!state.basket.length) {
+    body.innerHTML = '<div class="empty"><p>Your basket’s empty.</p><a class="btn" href="#gifts" data-close>See the gifts</a></div>';
+    foot.innerHTML = ''; return;
+  }
+  body.innerHTML = state.basket.map((it, i) => {
+    const p = byId(it.pid), prev = i > 0 ? state.basket[i - 1] : null;
+    return `<div class="item" data-item="${i}">
+      <div class="item-top"><canvas width="10" height="10" aria-hidden="true"></canvas>
+        <div class="what"><strong>${esc(p.name)}</strong><span class="sub">${esc(itemLabel(it))}</span><br><span>${money(p.price)}</span></div>
+        <button class="rm" type="button" data-rm="${i}" aria-label="Remove ${esc(p.name)}">Remove</button></div>
+      <div class="who">
+        <span class="who-title">Who’s it for?</span>
+        ${prev && prev.name && !(it.name) ? `<button type="button" class="linkish" data-same="${i}">Same runner as above (${esc(prev.name)})</button>` : ''}
+        <label>Name on the design<input type="text" data-f="name" data-i="${i}" value="${esc(it.name)}" autocomplete="off" placeholder="Sam Taylor" maxlength="40"></label>
+        ${it.useHome
+          ? `<label>Their home parkrun<input type="text" data-f="home" data-i="${i}" value="${esc(it.home)}" autocomplete="off" placeholder="Bushy Park" maxlength="40"></label>
+             <span class="sub">We’ll find them by name. If we can’t be sure it’s them, we email you before making anything.</span>
+             <button type="button" class="linkish" data-usehome="${i}">I have their parkrun ID</button>`
+          : `<label>Their parkrun ID<input type="text" data-f="rid" data-i="${i}" value="${esc(it.rid)}" autocomplete="off" autocapitalize="characters" placeholder="A1234567" maxlength="12"></label>
+             <span class="sub">The number under their barcode, also in their results emails.</span>
+             <button type="button" class="linkish" data-usehome="${i}">Don’t know it? Use their home parkrun</button>`}
+        <span class="err" data-err="${i}" role="alert"></span>
+      </div></div>`;
+  }).join('');
+  document.querySelectorAll('.item').forEach(el => {
+    const it = state.basket[+el.dataset.item], cv = el.querySelector('canvas'), p = byId(it.pid);
+    drawProduct(cv, p, it.skin, p.pick ? it.design : p.views[0][0]);
+  });
+  const pct = SHOP.codes[state.code];
+  foot.innerHTML = `
+    <div class="totals"><span>${state.basket.length} ${state.basket.length === 1 ? 'gift' : 'gifts'}</span><span class="big">${money(total())}</span></div>
+    <p class="sub">Free UK delivery.${state.code ? ` Code ${esc(state.code)} ${pct ? `takes ${pct}% off` : 'is added'} at checkout.` : ' Got a discount code? Add it at checkout.'}</p>
+    <p class="error" id="checkout-error" role="alert"></p>
+    <button class="btn cta wide" id="checkout" type="button">Checkout · ${money(total())}</button>
+    <p class="foot-note">Secure payment by Stripe. We email you each design to check before it’s printed.</p>`;
+}
+function openBasket(focusIndex) {
+  renderBasket();
+  $('#basket').hidden = false; $('#scrim').hidden = false; document.body.classList.add('locked');
+  const f = focusIndex != null ? document.querySelector(`[data-i="${focusIndex}"][data-f="name"]`) : null;
+  if (f && !f.value) setTimeout(() => f.focus(), 50); else $('#close-basket').focus();
+}
+function closeBasket() { $('#basket').hidden = true; $('#scrim').hidden = true; document.body.classList.remove('locked'); }
+
+function refFor(it) {
+  const p = byId(it.pid);
+  const runner = it.useHome ? slug(it.home) : cleanId(it.rid);
+  let prod = p.id;
+  if (p.pick) prod += '-' + it.design;
+  if (it.size) prod += '-' + it.size;
+  return ['id', runner, prod, it.skin, 'all', slug(it.name)].join('_').slice(0, 200);
+}
+function validate() {
+  let first = null;
+  state.basket.forEach((it, i) => {
+    const errs = [];
+    if (!it.name.trim()) errs.push('Add the name to print on it.');
+    if (it.useHome ? !slug(it.home) : !cleanId(it.rid)) errs.push(it.useHome ? 'Add their home parkrun.' : 'Add their parkrun ID, like A1234567.');
+    const e = document.querySelector(`[data-err="${i}"]`);
+    if (e) e.textContent = errs.join(' ');
+    document.querySelectorAll(`[data-i="${i}"]`).forEach(inp => {
+      const bad = (inp.dataset.f === 'name' && !it.name.trim()) || (inp.dataset.f === 'rid' && !cleanId(it.rid)) || (inp.dataset.f === 'home' && !slug(it.home));
+      inp.setAttribute('aria-invalid', bad ? 'true' : 'false');
+      if (bad && !first) first = inp;
+    });
+  });
+  if (first) first.focus();
+  return !first;
+}
+async function checkout() {
+  const err = $('#checkout-error'), btn = $('#checkout');
+  err.textContent = '';
+  if (!validate()) { err.textContent = 'Fill in who each gift is for.'; return; }
+  const items = state.basket.map(it => ({ product: it.pid, size: it.size || null, ref: refFor(it) }));
+  const link = items.length === 1 && SHOP.links[items[0].product];
+  const viaLink = () => { location.href = link + '?client_reference_id=' + encodeURIComponent(items[0].ref) + (state.code ? '&prefilled_promo_code=' + encodeURIComponent(state.code) : ''); };
+  const notYet = 'Paying for several gifts at once opens in the next day or two. For now, please check out one gift at a time.';
+  if (!SHOP.checkoutUrl) { if (link) viaLink(); else err.textContent = notYet; return; }
+  btn.disabled = true; btn.textContent = 'Opening secure checkout…';
+  try {
+    const r = await fetch(SHOP.checkoutUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items, code: state.code || null }) });
+    const d = await r.json();
+    if (d.url) { location.href = d.url; return; }
+    if (r.status === 503) { if (link) { viaLink(); return; } throw new Error(notYet); }
+    throw new Error(d.error || 'Checkout did not open.');
+  } catch (e) {
+    if (link && e instanceof TypeError) { viaLink(); return; }
+    err.textContent = e.message === notYet ? notYet : 'Sorry, checkout didn’t open (' + e.message + '). Try again, or email ' + SHOP.contact + '.';
+    btn.disabled = false; btn.textContent = 'Checkout · ' + money(total());
+  }
+}
+
+/* ---------- start ---------- */
 function init() {
-  document.querySelectorAll('#brand-name, .brand-text').forEach(n => { n.textContent = SHOP.brand; });
-  $('#psite').innerHTML = SITES.map(s => `<option value="${s[1]}">${esc(s[0])}</option>`).join('');
-  state.admin = location.hash === '#admin';
   try {
     const q = new URLSearchParams(location.search);
     const fromLink = cleanCode(q.get('code') || q.get('promo') || q.get('discount'));
     if (fromLink) localStorage.setItem(CODE_KEY, fromLink);
     state.code = fromLink || cleanCode(localStorage.getItem(CODE_KEY));
   } catch (e) { /* works without a code */ }
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) { saved = null; }
-  if (!(saved && saved.text && loadOwn(saved.text, '', saved.id))) loadExample();
-  render();
-
-  fetch('geo.json').then(r => (r.ok ? r.json() : Promise.reject(new Error('no geo')))).then(raw => {
-    state.geo = buildGeo(raw);
-    enrich(state.data.runs, state.geo);
-    exampleCache = null;
-    render();
-  }).catch(() => { /* the page works without the map */ });
-  if (document.fonts && document.fonts.load) {
-    Promise.all([document.fonts.load('700 100px "Barlow Condensed"'), document.fonts.load('500 40px "Barlow"'), document.fonts.load('600 40px "Barlow"')]).then(drawCanvases, () => {});
+  if (state.code) {
+    const pct = SHOP.codes[state.code], n = $('#code-note');
+    n.textContent = `Code ${state.code} saved${pct ? ': ' + pct + '% off' : ''}. It’s added at checkout.`; n.hidden = false;
   }
-  window.addEventListener('hashchange', () => { state.admin = location.hash === '#admin'; renderFunnel(); drawCanvases(); });
-
+  loadBasket(); updateCount();
+  const go = () => { renderList(); route(); };
+  fetch('geo.json').then(r => (r.ok ? r.json() : Promise.reject(new Error('no geo')))).then(raw => { state.geo = buildGeo(raw); }).catch(() => {}).then(() => {
+    const f = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 100px "Barlow Condensed"'), document.fonts.load('500 40px "Barlow"'), document.fonts.load('600 40px "Barlow"')]) : Promise.resolve();
+    f.then(go, go);
+  });
+  window.addEventListener('hashchange', route);
   document.addEventListener('click', e => {
+    const t = e.target.closest('button, a');
+    if (!t) return;
+    if (t.dataset.skin) { state.skin = t.dataset.skin; renderProduct(true); }
+    else if (t.dataset.design) { state.design = t.dataset.design; renderProduct(false); }
+    else if (t.dataset.size) { state.size = t.dataset.size; $('#add-note').textContent = ''; renderProduct(false); }
+    else if (t.dataset.thumb != null) { state.view = +t.dataset.thumb; const p = byId(state.pid); if (p.pick) state.design = p.views[state.view][0]; renderProduct(false); }
+    else if (t.id === 'add') addToBasket();
+    else if (t.id === 'open-basket') openBasket();
+    else if (t.id === 'close-basket' || t.hasAttribute('data-close')) closeBasket();
+    else if (t.dataset.rm != null) { state.basket.splice(+t.dataset.rm, 1); saveBasket(); updateCount(); renderBasket(); }
+    else if (t.dataset.same != null) {
+      const i = +t.dataset.same, a = state.basket[i - 1], it = state.basket[i];
+      Object.assign(it, { name: a.name, rid: a.rid, home: a.home, useHome: a.useHome }); saveBasket(); renderBasket();
+    }
+    else if (t.dataset.usehome != null) { const it = state.basket[+t.dataset.usehome]; it.useHome = !it.useHome; saveBasket(); renderBasket(); }
+    else if (t.id === 'checkout') checkout();
+  });
+  $('#scrim').addEventListener('click', closeBasket);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#basket').hidden) closeBasket(); });
+  document.addEventListener('input', e => {
     const t = e.target;
-    const go = t.closest('[data-go]');
-    if (go && go.dataset.go === 'start') { goStart('me'); return; }
-    if (go && go.dataset.go === 'gift') { goStart('gift'); return; }
-    if ((go && go.dataset.go === 'shop') || t.id === 'go-shop') { goShop(); return; }
-    const pick = t.closest('[data-pick]');
-    if (pick) { setProduct(pick.dataset.pick); renderFunnel(); drawCanvases(); goShop(); return; }
-    const th = t.closest('[data-thumb]');
-    if (th) { state.view = +th.dataset.thumb; renderFunnel(); drawCanvases(); return; }
-    const way = t.closest('.way');
-    if (way) { state.way = way.dataset.way; renderFunnel(); return; }
-    const seg = t.closest('.seg');
-    if (seg && seg.dataset.skin) {
-      state.skin = seg.dataset.skin;
-      document.querySelectorAll('[data-skin]').forEach(b => { const on = b === seg; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-      renderFunnel(); drawCanvases(); return;
-    }
-    if (seg && seg.dataset.product) { setProduct(seg.dataset.product); renderFunnel(); drawCanvases(); return; }
-    if (seg && seg.hasAttribute('data-scope')) { state.scope = seg.dataset.scope ? +seg.dataset.scope : null; state.allVenues = false; render(); return; }
-    if (t.id === 'venue-toggle') { state.allVenues = !state.allVenues; $('#venues').innerHTML = renderVenues(current); return; }
-    if (t.id === 'open-start') {
-      if (state.isExample && !state.gift) { goStart(); return; }
-      try { localStorage.removeItem(STORE_KEY); } catch (e2) { /* nothing saved */ }
-      state.gift = null; state.orderOpen = false; state.showStart = false;
-      loadExample(); render(); goStart(); return;
-    }
-    if (t.id === 'cancel-start') { state.showStart = false; renderFunnel(); return; }
-    if (t.id === 'gift-clear') { state.gift = null; state.orderOpen = false; render(); window.scrollTo(0, 0); return; }
-    if (t.id === 'order-btn') { state.orderOpen = true; renderFunnel(); $('#order').scrollIntoView({ block: 'nearest' }); return; }
-    if (t.id === 'copy-order') {
-      const box = $('#order-code');
-      const done = () => { t.textContent = 'Copied'; setTimeout(() => { t.textContent = 'Copy details'; }, 1600); };
-      try { navigator.clipboard.writeText(box.value).then(done, () => box.select()); } catch (e3) { box.select(); }
-      return;
-    }
-    if (t.id === 'share-make') {
-      state.shareMade = true;
-      drawShare($('#share'), current, state.data.name, state.skin, { brand: SHOP.brand, site: SHOP.site, word: SHOP.word });
-      $('#share').hidden = false; $('#share-save').hidden = false;
-      $('#share-note').textContent = 'It follows the colour and year you have chosen above. On a phone you can also press and hold the picture to save it.';
-      return;
-    }
-    if (t.id === 'share-save') {
-      saveCanvas($('#share'), 'my-parkrun-stats.png').then(() => { $('#share-note').textContent = 'Saved.'; }, err => { $('#share-note').textContent = saveMessage(err); });
-      return;
-    }
-    if (t.dataset && t.dataset.print) {
-      $('#admin-note').textContent = 'Making the file…';
-      printCurrent().then(msg => { $('#admin-note').textContent = msg; }, err => { $('#admin-note').textContent = saveMessage(err); });
-      return;
-    }
-    if (t.id === 'admin-apply') { $('#admin-note').textContent = applyRef($('#admin-ref').value); return; }
+    if (t.dataset && t.dataset.f != null) { state.basket[+t.dataset.i][t.dataset.f] = t.value; saveBasket(); t.removeAttribute('aria-invalid'); }
   });
-
-  $('#pid').addEventListener('input', syncResultsLink);
-  $('#psite').addEventListener('change', syncResultsLink);
-  $('#paste').addEventListener('paste', () => setTimeout(submitOwn, 0));
-  $('#own-form').addEventListener('submit', e => { e.preventDefault(); submitOwn(); });
-  $('#gift-form').addEventListener('submit', e => {
-    e.preventDefault();
-    const name = $('#gift-name').value.trim(), id = $('#gift-id').value.trim(), err = $('#gift-error');
-    if (!name || !id) { err.textContent = 'We need a name and a parkrun ID (or home parkrun) to find the right runner.'; return; }
-    err.textContent = '';
-    try { localStorage.removeItem(STORE_KEY); } catch (e2) { /* nothing saved */ }
-    loadExample();
-    state.gift = { name: name.split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '), id };
-    state.showStart = false; state.orderOpen = false;
-    render();
-    goShop();
-  });
-
-  // the bottom bar points at the shop, so it steps aside once the shop is on screen
-  try {
-    new IntersectionObserver(es => { document.body.classList.toggle('in-shop', es[0].isIntersecting); }, { threshold: 0.12 }).observe($('.offer'));
-  } catch (e6) { /* older browsers keep the bar */ }
-
-  let raf = 0, lastW = 0;
-  new ResizeObserver(() => {
-    const w = $('#scatter').clientWidth;
-    if (w === lastW) return;
-    lastW = w;
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(drawCharts);
-  }).observe($('#scatter'));
-  try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawCanvases); } catch (e5) { /* older browsers */ }
-  new MutationObserver(drawCanvases).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 }
 init();
 

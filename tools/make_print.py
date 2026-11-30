@@ -1,7 +1,7 @@
 """Make the print file(s) and email previews for one Run Milestone Gifts order.
 
 Usage:
-  python3 -I tools/make_print.py --site <folder with index.html and geo.json> --results <results.txt> --ref <order reference> --out <folder>
+  python3 -I tools/make_print.py --site <folder with stats.html and geo.json> --results <results.txt> --ref <order reference> --out <folder>
 
 results.txt is the text of the runner's parkrun results page ("All results"), as copied or read from the page.
 The order reference is Stripe's client_reference_id, e.g. id_A1234567_mug_dark_all_Sam-Taylor.
@@ -92,7 +92,7 @@ def main():
     text = open(a.results, encoding='utf-8').read()
     os.makedirs(a.out, exist_ok=True)
     tmp = tempfile.mkdtemp()
-    for f in ('index.html', 'geo.json'):
+    for f in ('stats.html', 'geo.json'):
         shutil.copy(os.path.join(a.site, f), tmp)
     os.symlink(os.path.join(FONT_HOME, 'node_modules'), os.path.join(tmp, 'node_modules'))
     srv = serve(tmp)
@@ -107,7 +107,7 @@ def main():
         page.on('pageerror', lambda e: errs.append(str(e)))
         page.route('**/fonts.googleapis.com/**', lambda r: r.fulfill(status=200, content_type='text/css', body=css))
         page.route('**/cloudflareinsights.com/**', lambda r: r.abort())
-        page.goto(f'http://127.0.0.1:{port}/index.html#admin')
+        page.goto(f'http://127.0.0.1:{port}/stats.html#admin')
         page.evaluate("Promise.all([document.fonts.load('700 100px \"Barlow Condensed\"'), document.fonts.load('600 100px \"Barlow Condensed\"'), document.fonts.load('500 40px Barlow'), document.fonts.load('600 40px Barlow'), document.fonts.load('400 40px Barlow')])")
         res = page.evaluate(JS, [text, a.ref])
         b.close()
