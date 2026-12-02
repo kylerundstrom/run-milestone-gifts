@@ -8,7 +8,8 @@ The order reference is Stripe's client_reference_id, e.g. id_A1234567_mug_dark_a
 
 Writes to --out:
   <name>-<product>-<colour>-<year>-print.png   the file to upload to Prodigi (two for the poster + mug set;
-                                                for a card, the whole folded card laid flat, 6120 x 2160)
+                                                for a card, the whole folded card laid flat, 6120 x 2160;
+                                                t-shirts, totes and coasters at Prodigi's exact print-area size)
   <same>-preview.jpg                            a smaller copy to email the buyer (for a card, just its front)
   summary.json                                  what was made, plus checks to look at before emailing
 Exit code 0 = made; 1 = could not read the results or the reference; 2 = setup problem.
@@ -72,6 +73,23 @@ function drawCardSpread(cv, front, skin) {
   g.font = '400 30px Barlow';
   g.fillText('runmilestonegifts.co.uk', B + PW / 2, B + PH - 100);
 }
+
+/* Put artwork on a canvas the exact size of a Prodigi print area, so Prodigi doesn't stretch or crop it.
+   fill: background colour (null = transparent). top: true = top-aligned (chest print), else centred.
+   The art is drawn at its own size (300 dpi) unless it doesn't fit, then scaled down to fit. */
+function fitToPrintArea(cv, art, W, H, fill, top) {
+  cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  if (fill) { g.fillStyle = fill; g.fillRect(0, 0, W, H); }
+  const k = Math.min(1, W / art.width, H / art.height), w = Math.round(art.width * k), h = Math.round(art.height * k);
+  g.drawImage(art, Math.round((W - w) / 2), top ? 0 : Math.round((H - h) / 2), w, h);
+}
+// Prodigi print areas (300 dpi), read from the Prodigi dashboard on 2 Dec 2026.
+const PRINT_AREA = {
+  tee: [4606, 5787],    // GLOBAL-TEE-BC-3001, front, same for every size; 3000 x 3600 art prints 10 x 12 in at the top
+  tote: [3188, 3188],   // H-BAG-LTOTE; the tall t-shirt art is scaled to the bag's height and centred
+  coaster: [1251, 1251] // H-COAST-1PK; the 1200 x 1200 art centred, with its background colour as bleed
+};
 """
 
 JS = r"""
@@ -108,9 +126,16 @@ async ([text, ref]) => {
     const front = document.createElement('canvas'); drawCardArt(front, curView(), current, name, skin, 1, o);
     make('card-' + curView(), cv => drawCardSpread(cv, front, skin), front);
   }
-  if (pr.art === 'coaster') make('coaster-' + curView(), cv => drawCoasterArt(cv, curView(), current, name, skin, 1, o));
+  // Draw the art once, then fit it to Prodigi's print area; the buyer's preview shows the art itself.
+  const fitted = (what, drawArt, area, fill, top) => {
+    const art = document.createElement('canvas'); drawArt(art);
+    make(what, cv => fitToPrintArea(cv, art, area[0], area[1], fill, top), art);
+  };
+  if (pr.art === 'coaster') fitted('coaster-' + curView(), cv => drawCoasterArt(cv, curView(), current, name, skin, 1, o),
+                                   PRINT_AREA.coaster, PRINT_GROUND[skin === 'dark' ? 'dark' : 'light'], false);
   if (pr.art === 'challenge') make('challenge', cv => drawChallengePoster(cv, current, name, skin, 3508 / POSTER.w, o));
-  if (pr.art === 'tee') make(pr.id + '-' + curView(), cv => drawTeeArt(cv, curView(), current, name, skin, 1, o));
+  if (pr.art === 'tee') fitted(pr.id + '-' + curView(), cv => drawTeeArt(cv, curView(), current, name, skin, 1, o),
+                               pr.id === 'tote' ? PRINT_AREA.tote : PRINT_AREA.tee, null, pr.id !== 'tote');
   if (pr.art === 'clear') make(pr.id + '-' + curView(), cv => drawClearArt(cv, curView(), current, name, skin, 1, o));
   const runs = current.count != null ? current.count : state.data.runs.length;
   const dates = state.data.runs.map(r => r.t).filter(Boolean).sort((x, y) => x - y).map(t => new Date(t).toISOString().slice(0, 10));
