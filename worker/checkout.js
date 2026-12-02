@@ -57,7 +57,7 @@ export default {
     const vouchers = items.filter(it => /^voucher-/.test(String((it || {}).product))).length;
     if (vouchers < items.length) f.set('shipping_address_collection[allowed_countries][0]', 'GB');
     f.set('locale', 'en-GB');
-    f.set('custom_text[submit][message]', 'We email you each design to check before it’s printed.');
+    f.set('custom_text[submit][message]', 'We build each design within a day and email you a picture of it.');
     for (let i = 0; i < items.length; i++) {
       const it = items[i] || {}, price = PRICES[it.product], ref = String(it.ref || '');
       if (!price) return reply({ error: 'That gift isn’t on sale yet: ' + it.product }, 400, cors);
