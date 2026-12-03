@@ -9,7 +9,8 @@ The order reference is Stripe's client_reference_id, e.g. id_A1234567_mug_dark_a
 Writes to --out:
   <name>-<product>-<colour>-<year>-print.png   the file to upload to Prodigi (two for the poster + mug set;
                                                 for a card, the whole folded card laid flat, 6120 x 2160;
-                                                t-shirts, totes and coasters at Prodigi's exact print-area size)
+                                                framed posters, t-shirts, totes and coasters at Prodigi's exact
+                                                print-area size)
   <same>-preview.jpg                            a smaller copy to email the buyer (for a card, just its front)
   summary.json                                  what was made, plus checks to look at before emailing
 Exit code 0 = made; 1 = could not read the results or the reference; 2 = setup problem.
@@ -88,7 +89,11 @@ function fitToPrintArea(cv, art, W, H, fill, top) {
 const PRINT_AREA = {
   tee: [4606, 5787],    // GLOBAL-TEE-BC-3001, front, same for every size; 3000 x 3600 art prints 10 x 12 in at the top
   tote: [3188, 3188],   // H-BAG-LTOTE; the tall t-shirt art is scaled to the bag's height and centred
-  coaster: [1251, 1251] // H-COAST-1PK; the 1200 x 1200 art centred, with its background colour as bleed
+  coaster: [1251, 1251], // H-COAST-1PK; the 1200 x 1200 art centred, with its background colour as bleed
+  // Framed with a mount: the print area is the mount's window, which is narrower than A3/A4 (about 5:8, not 1:1.414).
+  // The whole poster is fitted to its width and the poster's background colour fills the strips above and below.
+  framedA3: [2385, 3825], // GLOBAL-CFPM-A3
+  framedA4: [1594, 2622]  // GLOBAL-CFPM-A4
 };
 """
 
@@ -120,17 +125,20 @@ async ([text, ref]) => {
     files.push({ print: base + '-print.png', preview: base + '-preview.jpg', w: cv.width, h: cv.height,
                  png: cv.toDataURL('image/png'), jpg: pv.toDataURL('image/jpeg', 0.86) });
   };
-  if (pr.art.indexOf('poster') >= 0) make('poster', cv => drawPoster(cv, current, name, skin, 3508 / POSTER.w, o));
-  if (pr.art.indexOf('mug') >= 0) make('mug', cv => drawMug(cv, current, name, skin, 1, o));
-  if (pr.art === 'card') {
-    const front = document.createElement('canvas'); drawCardArt(front, curView(), current, name, skin, 1, o);
-    make('card-' + curView(), cv => drawCardSpread(cv, front, skin), front);
-  }
   // Draw the art once, then fit it to Prodigi's print area; the buyer's preview shows the art itself.
   const fitted = (what, drawArt, area, fill, top) => {
     const art = document.createElement('canvas'); drawArt(art);
     make(what, cv => fitToPrintArea(cv, art, area[0], area[1], fill, top), art);
   };
+  const drawP = cv => drawPoster(cv, current, name, skin, 3508 / POSTER.w, o);
+  const framedArea = parts[2] === 'framed-a4' ? PRINT_AREA.framedA4 : pr.id === 'framed' ? PRINT_AREA.framedA3 : null;
+  if (framedArea) fitted(parts[2] === 'framed-a4' ? 'framed-a4' : 'framed-a3', drawP, framedArea, (SKINS[skin] || SKINS.light).ground, false);
+  else if (pr.art.indexOf('poster') >= 0) make('poster', drawP);
+  if (pr.art.indexOf('mug') >= 0) make('mug', cv => drawMug(cv, current, name, skin, 1, o));
+  if (pr.art === 'card') {
+    const front = document.createElement('canvas'); drawCardArt(front, curView(), current, name, skin, 1, o);
+    make('card-' + curView(), cv => drawCardSpread(cv, front, skin), front);
+  }
   if (pr.art === 'coaster') fitted('coaster-' + curView(), cv => drawCoasterArt(cv, curView(), current, name, skin, 1, o),
                                    PRINT_AREA.coaster, PRINT_GROUND[skin === 'dark' ? 'dark' : 'light'], false);
   if (pr.art === 'challenge') make('challenge', cv => drawChallengePoster(cv, current, name, skin, 3508 / POSTER.w, o));
