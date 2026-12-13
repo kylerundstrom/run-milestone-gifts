@@ -7,8 +7,11 @@ results.txt is the text of the runner's parkrun results page ("All results"), as
 The order reference is Stripe's client_reference_id, e.g. id_A1234567_mug_dark_all_Sam-Taylor.
 
 Writes to --out:
-  <name>-<product>-<colour>-<year>-print.png   the file to upload to Prodigi (two for the poster + mug set)
-  <same>-preview.jpg                            a smaller copy to email the buyer for approval
+  <name>-<product>-<colour>-<year>-print.png   the file to upload to Prodigi (two for the poster + mug set;
+                                                for a card, the whole folded card laid flat, 6120 x 2160;
+                                                framed posters, t-shirts, totes and coasters at Prodigi's exact
+                                                print-area size)
+  <same>-preview.jpg                            a smaller copy to email the buyer (for a card, just its front)
   summary.json                                  what was made, plus checks to look at before emailing
 Exit code 0 = made; 1 = could not read the results or the reference; 2 = setup problem.
 
@@ -52,6 +55,48 @@ async ([ref, code, expires]) => {
 }
 """
 
+# Prodigi's folded 7x5 card (CLASSIC-GRE-FEDR-7X5-BLA) takes one 6120 x 2160 px image (300 dpi): two 10x7" spreads,
+# each with 30 px bleed all round, side by side with a cut between them. Left to right, as in Prodigi's template:
+#   outside spread: Outer Rear | Outer Front      inside spread: Inside Front | Inner Back
+# The front design (1500 x 2100, the card's trimmed size) goes on the Outer Front panel. The outside is filled with the
+# design's background colour so the bleed matches; the rear carries a small shop name; the inside is left white to write on.
+CARD_JS = r"""
+function drawCardSpread(cv, front, skin) {
+  const B = 30, PW = 1500, PH = 2100, HALF = 2 * PW + 2 * B;            // 3060
+  cv.width = 2 * HALF; cv.height = PH + 2 * B;                          // 6120 x 2160
+  const g = cv.getContext('2d');
+  g.fillStyle = PRINT_GROUND[skin === 'dark' ? 'dark' : 'light']; g.fillRect(0, 0, HALF, cv.height);
+  g.fillStyle = '#FFFFFF'; g.fillRect(HALF, 0, HALF, cv.height);
+  g.drawImage(front, B + PW, B, PW, PH);                                  // Outer Front
+  g.fillStyle = skin === 'dark' ? '#8A918D' : '#6B756F';                  // Outer Rear: small shop name near the foot
+  g.font = '500 34px Barlow'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.fillText(SHOP.brand.toUpperCase().split('').join(String.fromCharCode(8202)), B + PW / 2, B + PH - 150);
+  g.font = '400 30px Barlow';
+  g.fillText('runmilestonegifts.co.uk', B + PW / 2, B + PH - 100);
+}
+
+/* Put artwork on a canvas the exact size of a Prodigi print area, so Prodigi doesn't stretch or crop it.
+   fill: background colour (null = transparent). top: true = top-aligned (chest print), else centred.
+   The art is drawn at its own size (300 dpi) unless it doesn't fit, then scaled down to fit. */
+function fitToPrintArea(cv, art, W, H, fill, top) {
+  cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  if (fill) { g.fillStyle = fill; g.fillRect(0, 0, W, H); }
+  const k = Math.min(1, W / art.width, H / art.height), w = Math.round(art.width * k), h = Math.round(art.height * k);
+  g.drawImage(art, Math.round((W - w) / 2), top ? 0 : Math.round((H - h) / 2), w, h);
+}
+// Prodigi print areas (300 dpi), read from the Prodigi dashboard on 2 Dec 2026.
+const PRINT_AREA = {
+  tee: [4606, 5787],    // GLOBAL-TEE-BC-3001, front, same for every size; 3000 x 3600 art prints 10 x 12 in at the top
+  tote: [3188, 3188],   // H-BAG-LTOTE; the tall t-shirt art is scaled to the bag's height and centred
+  coaster: [1251, 1251], // H-COAST-1PK; the 1200 x 1200 art centred, with its background colour as bleed
+  // Framed with a mount: the print area is the mount's window, which is narrower than A3/A4 (about 5:8, not 1:1.414).
+  // The whole poster is fitted to its width and the poster's background colour fills the strips above and below.
+  framedA3: [2385, 3825], // GLOBAL-CFPM-A3
+  framedA4: [1594, 2622]  // GLOBAL-CFPM-A4
+};
+"""
+
 JS = r"""
 async ([text, ref]) => {
   for (let i = 0; i < 100 && !state.geo; i++) await new Promise(r => setTimeout(r, 100));
@@ -69,26 +114,42 @@ async ([text, ref]) => {
   const pr = product(), skin = state.skin, name = state.data.name;
   const o = { geo: state.geo, word: SHOP.word, footer: 'Made with ' + SHOP.brand };
   const files = [];
-  const make = (what, draw) => {
+  // shown: what the buyer's preview shows, if not the print file itself (a folded card's preview is just its front).
+  const make = (what, draw, shown) => {
     const cv = document.createElement('canvas'); draw(cv);
     const base = [slug(name).toLowerCase() || 'runner', what, skin, current.year || 'career'].join('-');
-    const k = Math.min(1, 1400 / Math.max(cv.width, cv.height));
-    const pv = document.createElement('canvas'); pv.width = Math.round(cv.width * k); pv.height = Math.round(cv.height * k);
-    const g = pv.getContext('2d'); g.fillStyle = skin === 'dark' && (pr.art === 'tee' || pr.art === 'clear') ? '#1B1C1F' : '#ffffff'; g.fillRect(0, 0, pv.width, pv.height); g.drawImage(cv, 0, 0, pv.width, pv.height);
+    const src = shown || cv;
+    const k = Math.min(1, 1400 / Math.max(src.width, src.height));
+    const pv = document.createElement('canvas'); pv.width = Math.round(src.width * k); pv.height = Math.round(src.height * k);
+    const g = pv.getContext('2d'); g.fillStyle = skin === 'dark' && (pr.art === 'tee' || pr.art === 'clear') ? '#1B1C1F' : '#ffffff'; g.fillRect(0, 0, pv.width, pv.height); g.drawImage(src, 0, 0, pv.width, pv.height);
     files.push({ print: base + '-print.png', preview: base + '-preview.jpg', w: cv.width, h: cv.height,
                  png: cv.toDataURL('image/png'), jpg: pv.toDataURL('image/jpeg', 0.86) });
   };
-  if (pr.art.indexOf('poster') >= 0) make('poster', cv => drawPoster(cv, current, name, skin, 3508 / POSTER.w, o));
+  // Draw the art once, then fit it to Prodigi's print area; the buyer's preview shows the art itself.
+  const fitted = (what, drawArt, area, fill, top) => {
+    const art = document.createElement('canvas'); drawArt(art);
+    make(what, cv => fitToPrintArea(cv, art, area[0], area[1], fill, top), art);
+  };
+  const drawP = cv => drawPoster(cv, current, name, skin, 3508 / POSTER.w, o);
+  const framedArea = parts[2] === 'framed-a4' ? PRINT_AREA.framedA4 : pr.id === 'framed' ? PRINT_AREA.framedA3 : null;
+  if (framedArea) fitted(parts[2] === 'framed-a4' ? 'framed-a4' : 'framed-a3', drawP, framedArea, (SKINS[skin] || SKINS.light).ground, false);
+  else if (pr.art.indexOf('poster') >= 0) make('poster', drawP);
   if (pr.art.indexOf('mug') >= 0) make('mug', cv => drawMug(cv, current, name, skin, 1, o));
-  if (pr.art === 'card') make('card-' + curView(), cv => drawCardArt(cv, curView(), current, name, skin, 1, o));
-  if (pr.art === 'coaster') make('coaster-' + curView(), cv => drawCoasterArt(cv, curView(), current, name, skin, 1, o));
+  if (pr.art === 'card') {
+    const front = document.createElement('canvas'); drawCardArt(front, curView(), current, name, skin, 1, o);
+    make('card-' + curView(), cv => drawCardSpread(cv, front, skin), front);
+  }
+  if (pr.art === 'coaster') fitted('coaster-' + curView(), cv => drawCoasterArt(cv, curView(), current, name, skin, 1, o),
+                                   PRINT_AREA.coaster, PRINT_GROUND[skin === 'dark' ? 'dark' : 'light'], false);
   if (pr.art === 'challenge') make('challenge', cv => drawChallengePoster(cv, current, name, skin, 3508 / POSTER.w, o));
-  if (pr.art === 'tee') make(pr.id + '-' + curView(), cv => drawTeeArt(cv, curView(), current, name, skin, 1, o));
+  if (pr.art === 'tee') fitted(pr.id + '-' + curView(), cv => drawTeeArt(cv, curView(), current, name, skin, 1, o),
+                               pr.id === 'tote' ? PRINT_AREA.tote : PRINT_AREA.tee, null, pr.id !== 'tote');
   if (pr.art === 'clear') make(pr.id + '-' + curView(), cv => drawClearArt(cv, curView(), current, name, skin, 1, o));
   const runs = current.count != null ? current.count : state.data.runs.length;
   const dates = state.data.runs.map(r => r.t).filter(Boolean).sort((x, y) => x - y).map(t => new Date(t).toISOString().slice(0, 10));
   return {
     ref, note, product: pr.label, design: isPanel(pr.id) ? DESIGN_NAMES[curView()] : null, colour: skin,
+    design_in_ref: isPanel(pr.id) ? (parts[2].split('-')[1] || null) : null, design_drawn: isPanel(pr.id) ? curView() : null,
     covers: current.year || 'whole career', name_on_print: name, name_on_results: parsedName,
     id_in_ref: refId, id_on_results: p.id || null, finishes: runs, first: dates[0] || null, last: dates[dates.length - 1] || null,
     files
@@ -134,6 +195,7 @@ def main():
         page.route('**/cloudflareinsights.com/**', lambda r: r.abort())
         page.goto(f'http://127.0.0.1:{port}/stats.html#admin')
         page.evaluate("Promise.all([document.fonts.load('800 100px \"Barlow Condensed\"'), document.fonts.load('700 100px \"Barlow Condensed\"'), document.fonts.load('600 100px \"Barlow Condensed\"'), document.fonts.load('500 40px Barlow'), document.fonts.load('600 40px Barlow'), document.fonts.load('400 40px Barlow')])")
+        page.add_script_tag(content=CARD_JS)
         res = page.evaluate(VOUCHER_JS, [a.ref, a.code or 'RMG-XXXX-XXXX', a.expires or '']) if voucher else page.evaluate(JS, [text, a.ref])
         b.close()
     srv.shutdown()
@@ -145,6 +207,8 @@ def main():
     a_words = set(str(res.get('name_on_print')).lower().split()); b_words = set(str(res.get('name_on_results')).lower().split())
     if not voucher and res['name_on_results'] and not (a_words & b_words):
         checks.append(f"The buyer typed \"{res['name_on_print']}\" but the results page says \"{res['name_on_results']}\".")
+    if not voucher and res.get('design_in_ref') and res['design_in_ref'] != res.get('design_drawn'):
+        checks.append(f"The order asks for design \"{res['design_in_ref']}\" but the tool doesn't know it (it knows stats, map = tour, number = varsity), so it drew \"{res['design_drawn']}\".")
     if errs:
         checks.append('Page errors while drawing: ' + '; '.join(errs))
     out_files = []
