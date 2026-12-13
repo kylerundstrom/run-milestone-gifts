@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Funnel | Run Milestone Gifts</title>
+<!-- Kyle's funnel page. It reads anonymous step counts from the checkout service (worker/checkout.js, GET /funnel),
+     which only answers with the secret key. Nothing here is linked from the shop. -->
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme: light; --ground: #F1F4EE; --panel: #FFFFFF; --ink: #12211B; --ink-2: #4B5B53; --line: #D3D9D0; --hi: #DDF235; --on-hi: #12211B; --link: #0A6B49;
+  --series-1: #257de0; --track: #E6EAE2; --good: #0A6B49; --bad: #B3261E; --warn: #8A5A00;
+  --display: 'Barlow Condensed', 'Arial Narrow', 'Helvetica Neue', sans-serif; --body: 'Barlow', 'Helvetica Neue', Arial, sans-serif; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --ground: #0E1713; --panel: #16221C; --ink: #EEF2EA; --ink-2: #A7B4AB; --line: #2B3A33; --link: #7FD9AE;
+  --series-1: #338ced; --track: #22302A; --good: #7FD9AE; --bad: #FF8A80; --warn: #F2C14E; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.5 var(--body); }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 20px 20px 70px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand { font: 700 24px/1 var(--display); letter-spacing: .02em; text-transform: uppercase; color: var(--ink); text-decoration: none; }
+h1 { font: 700 clamp(30px, 6vw, 42px)/1.05 var(--display); text-transform: uppercase; margin: 22px 0 4px; }
+h2 { font: 700 23px/1.15 var(--display); text-transform: uppercase; margin: 0 0 4px; }
+a { color: var(--link); }
+.sub { color: var(--ink-2); font-size: 14px; margin: 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-top: 16px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+label { display: grid; gap: 3px; font-size: 13px; color: var(--ink-2); font-weight: 500; }
+input, select, button { font: inherit; }
+input[type=text], input[type=password], input[type=number], select { padding: 8px 10px; border: 1px solid var(--ink-2); border-radius: 6px; background: var(--ground); color: var(--ink); min-height: 40px; }
+input[type=number] { width: 110px; }
+.btn { padding: 8px 14px; min-height: 40px; border-radius: 6px; border: 1px solid var(--ink); background: var(--ink); color: var(--ground); font-weight: 600; cursor: pointer; }
+.btn.quiet { background: transparent; color: var(--ink); }
+.check { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--ink); }
+.banner { border-left: 6px solid var(--hi); }
+.banner.err { border-left-color: var(--bad); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 16px; }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.tile .k { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; }
+.tile .v { font: 700 34px/1.1 var(--display); }
+.tile .n { font-size: 13px; color: var(--ink-2); }
+/* funnel bars: one series, one colour */
+.fn { display: grid; gap: 10px; margin-top: 12px; }
+.fn-row { display: grid; grid-template-columns: 170px 1fr 150px; gap: 12px; align-items: center; }
+.fn-name { font-weight: 600; }
+.fn-step { font-size: 12.5px; color: var(--ink-2); }
+.fn-track { background: var(--track); border-radius: 4px; height: 26px; position: relative; }
+.fn-bar { background: var(--series-1); height: 100%; border-radius: 0 4px 4px 0; min-width: 2px; }
+.fn-val { font: 700 22px/1 var(--display); text-align: right; }
+.fn-pct { font-size: 12.5px; color: var(--ink-2); text-align: right; }
+@media (max-width: 640px) { .fn-row { grid-template-columns: 1fr 90px; } .fn-track { grid-column: 1 / -1; order: 3; } }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+th { font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; vertical-align: bottom; }
+th:first-child, td:first-child { text-align: left; }
+#prod-table td:first-child { white-space: normal; }
+td input[type=number] { width: 84px; min-height: 32px; padding: 4px 6px; text-align: right; }
+.scroll { overflow-x: auto; margin-top: 10px; }
+.tag { display: inline-block; font-size: 12.5px; font-weight: 600; padding: 1px 8px; border-radius: 20px; border: 1px solid currentColor; }
+.tag.good { color: var(--good); } .tag.bad { color: var(--bad); } .tag.warn { color: var(--warn); } .tag.none { color: var(--ink-2); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.two > *, .card, .tile { min-width: 0; }
+@media (max-width: 800px) { .two { grid-template-columns: 1fr; } }
+.chart { position: relative; margin-top: 8px; }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart text { font: 11px var(--body); fill: var(--ink-2); }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--ground); font-size: 12.5px; padding: 4px 8px; border-radius: 5px; white-space: nowrap; transform: translate(-50%, -110%); z-index: 2; }
+.notes { font-size: 13.5px; color: var(--ink-2); }
+.notes li { margin: 3px 0; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="./">Run Milestone Gifts</a>
+    <span class="sub">Private page: only works with your key</span>
+  </header>
+  <h1>Funnel</h1>
+  <p class="sub">Where visitors come from, how far they get, and whether each channel pays for itself.</p>
+
+  <div class="card" id="connect">
+    <div class="row">
+      <label>Funnel key <input type="password" id="key" autocomplete="off" size="26" placeholder="the FUNNEL_KEY secret"></label>
+      <label>Period <select id="days"><option value="7">Last 7 days</option><option value="14">Last 14 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select></label>
+      <button class="btn" id="load" type="button">Load</button>
+      <button class="btn quiet" id="by-hand" type="button">Enter numbers by hand</button>
+      <button class="btn quiet" id="demo" type="button">Show example data</button>
+    </div>
+    <p class="check" style="margin: 12px 0 0"><input type="checkbox" id="notrack"> <label for="notrack" style="display:inline;font-size:14px;color:var(--ink)">Don’t count my own visits from this browser</label></p>
+  </div>
+
+  <div class="card banner" id="status" hidden></div>
+
+  <div class="card" id="hand" hidden>
+    <h2>Numbers by hand</h2>
+    <p class="sub">Visits come from Cloudflare Web Analytics; orders from Stripe. Leave a step blank if you don’t know it.</p>
+    <div class="row" style="margin-top:10px">
+      <label>Visits <input type="number" min="0" data-hand="visit"></label>
+      <label>Viewed a gift <input type="number" min="0" data-hand="product"></label>
+      <label>Added to basket <input type="number" min="0" data-hand="add"></label>
+      <label>Opened checkout <input type="number" min="0" data-hand="checkout"></label>
+      <label>Orders <input type="number" min="0" data-hand="paid"></label>
+      <label>Revenue £ <input type="number" min="0" step="0.01" data-hand="revenue"></label>
+    </div>
+  </div>
+
+  <div id="report" hidden>
+    <div class="card" style="padding:12px 18px">
+      <div class="row">
+        <label>Source <select id="src"></select></label>
+        <label>Kept per order £ <input type="number" id="kept" min="0" step="0.5" value="9"></label>
+        <p class="sub" style="flex:1 1 260px">“Kept” = price − Prodigi − Stripe, before ads. £9 is the mix assumed in the marketing strategy; the poster keeps £15.36, the mug £6.70.</p>
+      </div>
+    </div>
+
+    <div class="tiles" id="tiles"></div>
+
+    <div class="card">
+      <h2>How far visitors get</h2>
+      <p class="sub" id="fn-note"></p>
+      <div class="fn" id="fn"></div>
+      <p class="sub" id="leak" style="margin-top:12px"></p>
+    </div>
+
+    <div class="card" id="src-card">
+      <h2>By source</h2>
+      <p class="sub">Type what you spent on each source in this period. Break-even click = the most a visit from that source is worth: kept per order × its buy rate. Pick a source above to see its full funnel.</p>
+      <div class="scroll"><table id="src-table"></table></div>
+    </div>
+
+    <div class="two">
+      <div class="card" id="prod-card">
+        <h2>By gift</h2>
+        <p class="sub">Times each gift’s page was opened, added to a basket and sold.</p>
+        <div class="scroll"><table id="prod-table"></table></div>
+      </div>
+      <div class="card" id="dev-card">
+        <h2>Phone or computer</h2>
+        <p class="sub">Orders aren’t split by device.</p>
+        <div class="scroll"><table id="dev-table"></table></div>
+      </div>
+    </div>
+
+    <div class="two" id="day-cards">
+      <div class="card"><h2>Visits a day</h2><div class="chart" id="ch-visits"></div></div>
+      <div class="card"><h2>Orders a day</h2><div class="chart" id="ch-orders"></div></div>
+    </div>
+
+    <div class="card">
+      <h2>How this is counted</h2>
+      <ul class="notes">
+        <li>A visit is one load of the shop page. Each step is counted once per visit, however many gifts they look at.</li>
+        <li>Orders and revenue are read from Stripe, so they’re right even if the buyer closes the tab before the thanks page. Revenue is after discount codes.</li>
+        <li>Source comes from the link’s utm tags, an ad click id, or the site that sent them. A visitor who comes back later by typing the address counts as “direct”.</li>
+        <li>No cookies, no names, no IP addresses are kept. Search-engine robots are left out.</li>
+        <li>“Opened checkout” is Stripe’s payment page actually opening, not the button being pressed.</li>
+        <li>Rule-of-thumb rates in the hint above are rough small-shop figures, not targets from your own data.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'https://hello-world-noisy-brook-c2cb.kyle-rundstrom.workers.dev/funnel';
+const STEPS = [['visit', 'Visited the shop'], ['product', 'Viewed a gift'], ['add', 'Added to basket'], ['checkout', 'Opened checkout'], ['paid', 'Paid']];
+// Rough small-shop rates for each step, as a share of the step before. Used only for the "biggest leak" hint.
+const TYPICAL = { product: 0.5, add: 0.15, checkout: 0.45, paid: 0.55 };
+// Kept per gift before ads (price − Prodigi − Stripe), from the costs checked 30 Nov 2026.
+const GIFTS = { mug: ['Mug', 6.70], poster: ['A3 poster', 15.36], challenge: ['Challenge poster', 15.36], both: ['Poster + mug set', 17.34], 'framed-a4': ['Framed A4', 9.56], framed: ['Framed A3', 7.23],
+  'tee-stats': ['Key stats t-shirt', 7.08], 'tee-map': ['Tour t-shirt', 7.08], 'tee-number': ['Varsity t-shirt', 7.08], 'tote-stats': ['Key stats tote', 2.33], 'tote-map': ['Tour tote', 2.33], 'tote-number': ['Varsity tote', 2.33],
+  coaster: ['Coaster', 5.10], card: ['Card', 3.24], 'voucher-30': ['£30 voucher', null], 'voucher-50': ['£50 voucher', null] };
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = n => (n == null || isNaN(n) ? '–' : Math.round(n).toLocaleString('en-GB'));
+const gbp = n => (n == null || !isFinite(n) ? '–' : (n < 0 ? '−£' : '£') + Math.abs(n).toLocaleString('en-GB', { minimumFractionDigits: Math.abs(n) % 1 ? 2 : 0, maximumFractionDigits: 2 }));
+const pct = (a, b) => (b > 0 && a != null ? (100 * a / b).toFixed(a / b < 0.1 ? 1 : 0) + '%' : '–');
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* fine */ } } };
+const srcKey = r => [r.src || 'direct', r.medium || '', r.campaign || ''].join('|');
+const srcName = k => { const [s, m, c] = k.split('|'); return s + (m ? ' · ' + m : '') + (c ? ' · ' + c : ''); };
+let data = null, mode = '';
+
+function status(text, bad) { const el = $('#status'); el.hidden = !text; el.classList.toggle('err', !!bad); el.textContent = text || ''; }
+
+async function load() {
+  const key = $('#key').value.trim(), days = $('#days').value;
+  if (!key) { status('Paste the funnel key first (the FUNNEL_KEY secret on the checkout service).', true); return; }
+  store.set('rmg-funnel-key', key);
+  status('Loading…');
+  try {
+    const r = await fetch(API + '?days=' + days, { headers: { Authorization: 'Bearer ' + key } });
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 401) { status('That key isn’t right.', true); return; }
+    if (!r.ok || d.error && !d.ready) { status(d.error || 'The checkout service doesn’t have the funnel switched on yet (it answered ' + r.status + ').', true); return; }
+    data = d; mode = 'live'; $('#hand').hidden = true;
+    status(d.stripeNote || '', !!d.stripeNote);
+    fillSources(); render();
+  } catch (e) { status('Couldn’t reach the checkout service: ' + e.message, true); }
+}
+
+function demo() {
+  // Made-up numbers so the page can be looked at before any real data exists.
+  const days = 30, mk = (src, medium, campaign, v) => STEPS.map(([step], i) => ({ src, medium, campaign, step, n: v[i], value: step === 'paid' ? v[5] : step === 'checkout' ? Math.round(v[5] * v[3] / Math.max(1, v[4])) : null }));
+  const bySource = [].concat(mk('instagram', 'social', '', [412, 190, 31, 14, 8, 19592]), mk('google', 'cpc', 'parkrun-gifts', [96, 61, 12, 6, 4, 9996]), mk('google', 'search', '', [58, 30, 5, 3, 2, 4698]),
+    mk('direct', '', '', [133, 60, 9, 5, 3, 7197]), mk('facebook', 'referral', '', [74, 22, 2, 1, 0, 0]), mk('reddit', 'paid', 'jan-2026-in-parkruns', [120, 31, 2, 1, 0, 0]));
+  const byDay = [], today = Date.now();
+  for (let i = days - 1; i >= 0; i--) { const day = new Date(today - i * 864e5).toISOString().slice(0, 10), v = Math.round(18 + 22 * Math.abs(Math.sin(i * 1.7)) + (i % 7 === 2 ? 25 : 0)); byDay.push({ day, step: 'visit', n: v }); if (i % 2 === 0 || i % 9 === 4) byDay.push({ day, step: 'paid', n: i % 9 === 4 ? 2 : 1, value: 2999 }); }
+  const byProduct = [['mug', 148, 24, 7], ['poster', 121, 15, 5], ['tee-map', 77, 9, 2], ['both', 49, 6, 2], ['card', 40, 5, 1], ['framed-a4', 38, 2, 0]].flatMap(([product, a, b, c]) => [{ product, step: 'product', n: a }, { product, step: 'add', n: b }, { product, step: 'paid_item', n: c }]);
+  const byDevice = [['phone', 640, 280, 38, 16], ['computer', 253, 114, 23, 14]].flatMap(([device, a, b, c, d]) => [{ device, step: 'visit', n: a }, { device, step: 'product', n: b }, { device, step: 'add', n: c }, { device, step: 'checkout', n: d }]);
+  data = { ready: true, days, bySource, byProduct, byDevice, byDay }; mode = 'demo'; $('#hand').hidden = true;
+  status('Example data, made up. None of these numbers are from your shop.');
+  fillSources(); render();
+}
+
+function byHand() {
+  mode = 'hand'; $('#hand').hidden = false;
+  const saved = JSON.parse(store.get('rmg-funnel-hand', '{}'));
+  document.querySelectorAll('[data-hand]').forEach(i => { if (saved[i.dataset.hand] != null) i.value = saved[i.dataset.hand]; });
+  status('Typed-in numbers. Sources, gifts and days need the live counts.');
+  handData();
+}
+function handData() {
+  const v = {}; document.querySelectorAll('[data-hand]').forEach(i => { if (i.value !== '') v[i.dataset.hand] = +i.value; });
+  store.set('rmg-funnel-hand', JSON.stringify(v));
+  data = { ready: true, days: null, bySource: STEPS.filter(([s]) => v[s] != null).map(([step]) => ({ src: 'all', medium: '', campaign: '', step, n: v[step], value: step === 'paid' && v.revenue != null ? Math.round(v.revenue * 100) : null })), byProduct: [], byDevice: [], byDay: [] };
+  fillSources(); render();
+}
+
+function fillSources() {
+  const keys = [...new Set(data.bySource.map(srcKey))].sort(), sel = $('#src'), was = sel.value;
+  sel.innerHTML = '<option value="">All sources</option>' + keys.map(k => `<option value="${esc(k)}">${esc(srcName(k))}</option>`).join('');
+  if (keys.includes(was)) sel.value = was;
+}
+
+function totals(rows) { const t = {}, val = {}; rows.forEach(r => { t[r.step] = (t[r.step] || 0) + r.n; if (r.value != null) val[r.step] = (val[r.step] || 0) + r.value; }); return { t, val }; }
+const spendKey = k => 'rmg-funnel-spend|' + (data.days || 'hand') + '|' + k;
+
+function render() {
+  $('#report').hidden = false;
+  const pick = $('#src').value, kept = +$('#kept').value || 0;
+  const rows = data.bySource.filter(r => !pick || srcKey(r) === pick), { t, val } = totals(rows);
+  const keys = [...new Set(data.bySource.map(srcKey))];
+  const spend = keys.filter(k => !pick || k === pick).reduce((a, k) => a + (+store.get(spendKey(k), 0) || 0), 0);
+  const orders = t.paid, revenue = val.paid != null ? val.paid / 100 : null;
+  const tiles = [['Visits', num(t.visit), ''], ['Orders', num(orders), orders != null && t.visit ? pct(orders, t.visit) + ' of visits' : ''], ['Revenue', gbp(revenue), orders ? gbp(revenue / orders) + ' an order' : ''],
+    ['Kept before ads', orders != null ? gbp(orders * kept) : '–', 'at ' + gbp(kept) + ' an order'], ['Ad spend', gbp(spend), orders && spend ? gbp(spend / orders) + ' an order' : 'typed in below'],
+    ['After ads', orders != null ? gbp(orders * kept - spend) : '–', orders != null ? (orders * kept - spend >= 0 ? 'in profit' : 'losing money') : '']];
+  $('#tiles').innerHTML = tiles.map(([k, v, n]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${esc(n)}</div></div>`).join('');
+
+  // the funnel: one series, so one colour; each bar is a share of visits
+  const top = Math.max(1, ...STEPS.map(([s]) => t[s] || 0));
+  let prev = null, leak = null;   // prev = the step before, when it was counted
+  $('#fn').innerHTML = STEPS.map(([s, name]) => {
+    const n = t[s], has = n != null;
+    const stepRate = has && prev ? n / prev : null;
+    if (stepRate != null && TYPICAL[s] && prev >= 30) { const gap = stepRate / TYPICAL[s]; if (!leak || gap < leak.gap) leak = { gap, name, rate: stepRate, typical: TYPICAL[s], lost: prev - n }; }
+    const html = `<div class="fn-row" title="${esc(name)}: ${has ? num(n) : 'not counted'}${stepRate != null ? ' · ' + pct(n, prev) + ' of the step before' : ''}">
+      <div><div class="fn-name">${esc(name)}</div><div class="fn-step">${stepRate != null ? pct(n, prev) + ' of the step before' : has ? '&nbsp;' : 'not counted'}</div></div>
+      <div class="fn-track"><div class="fn-bar" style="width:${has ? Math.max(0.3, 100 * n / top) : 0}%"></div></div>
+      <div><div class="fn-val">${has ? num(n) : '–'}</div><div class="fn-pct">${has && t.visit ? pct(n, t.visit) + ' of visits' : ''}</div></div></div>`;
+    prev = has ? n : null;
+    return html;
+  }).join('');
+  $('#fn-note').textContent = (pick ? srcName(pick) : 'All sources') + (data.days ? ', last ' + data.days + ' days' : '') + (t.checkout_click != null && t.checkout != null && t.checkout_click > t.checkout ? '. Checkout was pressed ' + num(t.checkout_click) + ' times but opened ' + num(t.checkout) + ': the rest hit an error or a missing name.' : '.');
+  $('#leak').textContent = !t.visit ? 'No visits counted in this period yet.' : t.visit < 100 ? 'Under 100 visits: too few to say where the leak is. One order either way moves every rate.' :
+    leak && leak.gap < 0.8 ? `Biggest leak: “${leak.name}”. ${(100 * leak.rate).toFixed(0)}% get through against a rough ${(100 * leak.typical).toFixed(0)}% for a small shop, losing ${num(leak.lost)} visitors at that step.` : leak ? 'No step is far below the rough small-shop rates.' : 'The steps in between aren’t counted here, so the leak can’t be placed.';
+
+  // by source
+  const srcRows = keys.map(k => { const x = totals(data.bySource.filter(r => srcKey(r) === k)); return { k, t: x.t, rev: x.val.paid != null ? x.val.paid / 100 : 0, spend: +store.get(spendKey(k), 0) || 0 }; }).sort((a, b) => (b.t.visit || 0) - (a.t.visit || 0));
+  $('#src-table').innerHTML = `<thead><tr><th>Source</th><th>Visits</th><th>Added</th><th>Orders</th><th>Buy rate</th><th>Revenue</th><th>Ad spend £</th><th>Ads per order</th><th>After ads</th><th>Break-even<br>click</th><th>Verdict</th></tr></thead><tbody>` + srcRows.map(r => {
+    const o = r.t.paid || 0, v = r.t.visit || 0, after = o * kept - r.spend, be = v ? kept * o / v : null;
+    const verdict = v < 100 && !o ? ['none', 'Too few visits'] : r.spend ? (after >= 0 ? ['good', 'Pays for itself'] : ['bad', 'Losing money']) : o ? ['good', 'Free orders'] : ['warn', 'No orders yet'];
+    return `<tr><td>${esc(srcName(r.k))}</td><td>${num(v)}</td><td>${num(r.t.add || 0)}</td><td>${num(o)}</td><td>${pct(o, v)}</td><td>${gbp(r.rev)}</td>
+      <td><input type="number" min="0" step="1" value="${r.spend || ''}" data-spend="${esc(r.k)}" aria-label="Ad spend for ${esc(srcName(r.k))}"></td><td>${o && r.spend ? gbp(r.spend / o) : '–'}</td><td>${r.spend || o ? gbp(after) : '–'}</td><td>${be != null && o ? gbp(Math.round(be * 100) / 100) : '–'}</td><td><span class="tag ${verdict[0]}">${verdict[1]}</span></td></tr>`;
+  }).join('') + '</tbody>';
+
+  // by gift
+  const prods = {}; data.byProduct.forEach(r => { (prods[r.product] = prods[r.product] || {})[r.step] = r.n; });
+  const pr = Object.keys(prods).sort((a, b) => (prods[b].product || 0) - (prods[a].product || 0));
+  $('#prod-card').hidden = !pr.length;
+  $('#prod-table').innerHTML = '<thead><tr><th>Gift</th><th>Viewed</th><th>Added</th><th>Views that add</th><th>Sold</th><th>Kept each</th></tr></thead><tbody>' + pr.map(p => { const x = prods[p], g = GIFTS[p] || [p, null];
+    return `<tr><td>${esc(g[0])}</td><td>${num(x.product || 0)}</td><td>${num(x.add || 0)}</td><td>${pct(x.add || 0, x.product)}</td><td>${num(x.paid_item || 0)}</td><td>${g[1] != null ? gbp(g[1]) : '–'}</td></tr>`; }).join('') + '</tbody>';
+
+  // by device
+  const dev = {}; data.byDevice.forEach(r => { (dev[r.device] = dev[r.device] || {})[r.step] = r.n; });
+  $('#dev-card').hidden = !Object.keys(dev).length;
+  $('#dev-table').innerHTML = '<thead><tr><th>Device</th><th>Visits</th><th>Viewed</th><th>Added</th><th>Checkout</th><th>Visits reaching checkout</th></tr></thead><tbody>' + Object.keys(dev).sort().map(d => { const x = dev[d];
+    return `<tr><td>${d === 'phone' ? 'Phone' : 'Computer'}</td><td>${num(x.visit || 0)}</td><td>${num(x.product || 0)}</td><td>${num(x.add || 0)}</td><td>${num(x.checkout || 0)}</td><td>${pct(x.checkout || 0, x.visit)}</td></tr>`; }).join('') + '</tbody>';
+
+  // days: two small charts, one measure each (never two scales on one chart)
+  $('#day-cards').hidden = !data.byDay.length;
+  if (data.byDay.length) { columns($('#ch-visits'), 'visit', 'visits'); columns($('#ch-orders'), 'paid', 'orders'); }
+}
+
+function columns(el, step, word) {
+  const n = data.days || 30, days = [], map = {};
+  data.byDay.filter(r => r.step === step).forEach(r => { map[r.day] = r.n; });
+  for (let i = n - 1; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); days.push([d, map[d] || 0]); }
+  const W = 480, H = 150, L = 26, B = 18, T = 8, max = Math.max(1, ...days.map(d => d[1])), nice = max <= 4 ? max : Math.ceil(max / 4) * 4;
+  const bw = (W - L) / days.length, gap = Math.min(2, bw * 0.25), y = v => T + (H - T - B) * (1 - v / nice);
+  const fmt = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${word} a day, last ${n} days">`;
+  [0, nice / 2, nice].forEach(v => { if (Number.isInteger(v)) s += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${L - 5}" y="${y(v) + 4}" text-anchor="end">${v}</text>`; });
+  days.forEach(([d, v], i) => {
+    const x = L + i * bw + gap / 2, w = Math.max(1, bw - gap), h = (H - T - B) * v / nice, r = Math.min(4, w / 2, h);
+    if (v) s += `<path d="M${x},${H - B} v${-(h - r)} q0,${-r} ${r},${-r} h${w - 2 * r} q${r},0 ${r},${r} v${h - r} z" fill="var(--series-1)"/>`;
+    s += `<rect x="${L + i * bw}" y="${T}" width="${bw}" height="${H - T - B}" fill="transparent" data-tip="${fmt(d)}: ${v} ${v === 1 ? word.replace(/s$/, '') : word}"/>`;
+  });
+  s += `<text x="${L}" y="${H - 4}">${fmt(days[0][0])}</text><text x="${W}" y="${H - 4}" text-anchor="end">${fmt(days[days.length - 1][0])}</text></svg>`;
+  el.innerHTML = s;
+  let tip = null;
+  el.onmousemove = e => { const t = e.target.dataset && e.target.dataset.tip; if (!t) { if (tip) tip.remove(), tip = null; return; }
+    if (!tip) { tip = document.createElement('div'); tip.className = 'tip'; el.appendChild(tip); }
+    const b = el.getBoundingClientRect(); tip.textContent = t; tip.style.left = Math.min(b.width - 60, Math.max(60, e.clientX - b.left)) + 'px'; tip.style.top = (e.clientY - b.top) + 'px'; };
+  el.onmouseleave = () => { if (tip) tip.remove(), tip = null; };
+}
+
+$('#key').value = store.get('rmg-funnel-key', '');
+$('#notrack').checked = store.get('rmg-notrack', '') === '1';
+$('#notrack').addEventListener('change', e => { if (e.target.checked) store.set('rmg-notrack', '1'); else { try { localStorage.removeItem('rmg-notrack'); } catch (x) { /* fine */ } } });
+$('#load').addEventListener('click', load);
+$('#demo').addEventListener('click', demo);
+$('#by-hand').addEventListener('click', byHand);
+$('#days').addEventListener('change', () => { if (mode === 'live') load(); });
+$('#src').addEventListener('change', render);
+$('#kept').addEventListener('input', render);
+document.addEventListener('input', e => { if (e.target.dataset.hand != null) handData(); });
+document.addEventListener('change', e => { if (e.target.dataset.spend != null) { store.set(spendKey(e.target.dataset.spend), e.target.value || '0'); render(); } });
+if (new URLSearchParams(location.search).has('demo')) demo();
+else if ($('#key').value) load();
+</script>
+</body>
+</html>

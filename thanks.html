@@ -49,11 +49,20 @@ footer { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--line);
       <li>We email you a picture of each design, to the address you paid with. There’s nothing you need to do.</li>
       <li>It usually arrives within a week. If anything’s wrong with it, reply to that email and we’ll replace it or refund you.</li>
     </ol>
+    <p class="sub">Bought a gift voucher? Nothing is posted: we email it to you to print or forward, usually by the next morning.</p>
   </div>
   <p>Questions? Email <a href="mailto:kyle.rundstrom@gmail.com">kyle.rundstrom@gmail.com</a>.</p>
   <footer>Run Milestone Gifts is an unofficial fan project, not affiliated with or endorsed by parkrun. <a href="terms.html">Terms, returns and privacy</a></footer>
 </div>
-<script>try { localStorage.removeItem('rmg-basket'); } catch (e) {}</script>
+<script>
+try { localStorage.removeItem('rmg-basket'); } catch (e) {}
+// Tell the checkout service this order was paid, for the funnel counts. It checks the session with Stripe itself.
+try {
+  var cs = new URLSearchParams(location.search).get('session'), off = false;
+  try { off = localStorage.getItem('rmg-notrack') === '1'; } catch (e) {}
+  if (cs && !off) fetch('https://hello-world-noisy-brook-c2cb.kyle-rundstrom.workers.dev/e', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ step: 'paid', session: cs }) }).catch(function () {});
+} catch (e) {}
+</script>
 <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "fcc89a5ea78d45009370f6b307a01034"}'></script>
 </body>
 </html>

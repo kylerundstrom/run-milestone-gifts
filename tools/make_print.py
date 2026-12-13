@@ -41,11 +41,11 @@ def serve(folder):
 
 
 VOUCHER_JS = r"""
-async ([ref, code, expires]) => {
+async ([ref, code, expires, exact]) => {
   const parts = String(ref).trim().split('_');
   const amount = +(parts[2] || '').split('-')[1];
   if (!amount) return { error: 'Not a voucher reference: ' + ref };
-  const name = parts.slice(5).join(' ').replace(/-/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase());
+  const name = String(exact || '').trim() || parts.slice(5).join(' ').replace(/-/g, ' ').trim().replace(/(^|\s)[a-z]/g, c => c.toUpperCase());
   const cv = document.createElement('canvas'); drawVoucherArt(cv, amount, name, 'light', 1, { code, expires });
   const k = 1400 / cv.width, pv = document.createElement('canvas'); pv.width = 1400; pv.height = Math.round(cv.height * k);
   const g = pv.getContext('2d'); g.drawImage(cv, 0, 0, pv.width, pv.height);
@@ -97,8 +97,27 @@ const PRINT_AREA = {
 };
 """
 
+# The reference carries the buyer's typed name with everything but letters and digits turned into hyphens, so
+# "Anne-Marie O'Brien" arrives as Anne-Marie-O-Brien and "Zoë" as Zoe. printName puts the hyphens, apostrophes and
+# accents back from the results page when the letters are the same; the buyer's capitals win (McDonald stays McDonald).
+NAME_JS = r"""
+const nameKey = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]/g, '').toLowerCase();
+function printName(typed, official) {
+  typed = tidyName(String(typed || '')).replace(/(^|\s)[a-z]/g, c => c.toUpperCase());
+  if (!official || !nameKey(typed) || nameKey(typed) !== nameKey(official)) return typed;
+  const letters = typed.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]/g, '');
+  let i = 0, out = '';
+  for (const ch of String(official).normalize('NFC')) {
+    const base = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (/^[A-Za-z0-9]$/.test(base)) { const t = letters[i++]; out += t === t.toUpperCase() ? ch.toUpperCase() : ch.toLowerCase(); }
+    else out += ch;
+  }
+  return out.replace(/\s+/g, ' ').trim();
+}
+"""
+
 JS = r"""
-async ([text, ref]) => {
+async ([text, ref, exact]) => {
   for (let i = 0; i < 100 && !state.geo; i++) await new Promise(r => setTimeout(r, 100));
   const parts = String(ref).trim().split('_');
   if (parts.length < 5) return { error: 'That does not look like an order reference: ' + ref };
@@ -108,7 +127,9 @@ async ([text, ref]) => {
   if (!p.runs.length) return { error: 'No results found in the results text.' };
   loadOwn(text, '', p.id || null);
   const parsedName = state.data.name;
-  if (refName) state.data.name = refName.replace(/\b\w/g, c => c.toUpperCase());
+  // exact = the name exactly as the buyer typed it (Stripe metadata name_N), when the run has it
+  if (String(exact || '').trim()) state.data.name = String(exact).trim();
+  else if (refName) state.data.name = printName(refName, parsedName);
   render();
   const note = applyRef(ref);
   const pr = product(), skin = state.skin, name = state.data.name;
@@ -162,6 +183,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--site', required=True)
     ap.add_argument('--results')
+    ap.add_argument('--name', default='', help='the name to print, exactly as the buyer typed it (optional; overrides the name in the reference)')
     ap.add_argument('--code', default='')
     ap.add_argument('--expires', default='')
     ap.add_argument('--ref', required=True)
@@ -196,7 +218,8 @@ def main():
         page.goto(f'http://127.0.0.1:{port}/stats.html#admin')
         page.evaluate("Promise.all([document.fonts.load('800 100px \"Barlow Condensed\"'), document.fonts.load('700 100px \"Barlow Condensed\"'), document.fonts.load('600 100px \"Barlow Condensed\"'), document.fonts.load('500 40px Barlow'), document.fonts.load('600 40px Barlow'), document.fonts.load('400 40px Barlow')])")
         page.add_script_tag(content=CARD_JS)
-        res = page.evaluate(VOUCHER_JS, [a.ref, a.code or 'RMG-XXXX-XXXX', a.expires or '']) if voucher else page.evaluate(JS, [text, a.ref])
+        page.add_script_tag(content=NAME_JS)
+        res = page.evaluate(VOUCHER_JS, [a.ref, a.code or 'RMG-XXXX-XXXX', a.expires or '', a.name]) if voucher else page.evaluate(JS, [text, a.ref, a.name])
         b.close()
     srv.shutdown()
     if res.get('error'):
@@ -204,7 +227,11 @@ def main():
     checks = []
     if not voucher and res['id_on_results'] and res['id_in_ref'].upper().lstrip('A') != str(res['id_on_results']).upper().lstrip('A'):
         checks.append(f"The order says parkrun ID {res['id_in_ref']} but these results are for {res['id_on_results']}.")
-    a_words = set(str(res.get('name_on_print')).lower().split()); b_words = set(str(res.get('name_on_results')).lower().split())
+    def words(v):  # letters only, accents off, split on anything else: "Anne-Marie O'BRIEN" -> anne, marie, o, brien
+        import re, unicodedata
+        t = ''.join(c for c in unicodedata.normalize('NFD', str(v or '')) if not unicodedata.combining(c)).lower()
+        return set(w for w in re.split(r'[^a-z0-9]+', t) if len(w) > 1)
+    a_words = words(res.get('name_on_print')); b_words = words(res.get('name_on_results'))
     if not voucher and res['name_on_results'] and not (a_words & b_words):
         checks.append(f"The buyer typed \"{res['name_on_print']}\" but the results page says \"{res['name_on_results']}\".")
     if not voucher and res.get('design_in_ref') and res['design_in_ref'] != res.get('design_drawn'):

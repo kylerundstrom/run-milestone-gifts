@@ -190,7 +190,7 @@ body.locked { overflow: hidden; }
     </section>
 
     <section class="wrap" id="gifts">
-      <div class="sec-head"><h2>The gifts</h2><p class="sub">Order by Sunday 13 December for Christmas.</p></div>
+      <div class="sec-head"><h2>The gifts</h2><p class="sub"><span data-xmas="open">Order by Sunday 13 December for Christmas.</span><span data-xmas="closed" hidden>Too late for Christmas delivery? A <a href="#p/voucher-30">gift voucher</a> is emailed to you, usually by the next morning.</span></p></div>
       <div class="grid" id="grid-live"></div>
       <p class="sub">Pictures show a made-up runner. Yours is built from the real results.</p>
     </section>
@@ -200,7 +200,7 @@ body.locked { overflow: hidden; }
       <details><summary>What do you need from me?</summary><p>Just the runner’s name and their home parkrun. We find them in that parkrun’s public results and build the design from their whole record.</p></details>
       <details><summary>Do I need their parkrun ID?</summary><p>No. If two runners at their parkrun share the same name, we’ll email you to check before making anything. If you do know the ID (the number under their barcode, starting with A), add it in your basket and we’ll use that.</p></details>
       <details><summary>Will I see the design?</summary><p>Yes. Within a day of ordering we build it from their results, send it to print and email you a picture of it. If anything’s wrong with what arrives, tell us and we’ll replace it or refund you.</p></details>
-      <details><summary>When will it arrive?</summary><p>Usually within a week of ordering. Delivery is free to UK addresses. For Christmas, order by Sunday 13 December.</p></details>
+      <details><summary>When will it arrive?</summary><p>Usually within a week of ordering. Delivery is free to UK addresses. <span data-xmas="open">For Christmas, order by Sunday 13 December.</span><span data-xmas="closed" hidden>Orders placed now may not arrive before Christmas; a <a href="#p/voucher-30">gift voucher</a> will.</span></p></details>
       <details><summary>Missed the Christmas deadline, or don’t know their parkrun?</summary><p>Buy a <a href="#p/voucher-30">gift voucher</a> (£30 or £50). We email it to you, usually by the next morning, to print or forward, and they choose their own gift.</p></details>
       <details><summary>What if they keep running after I order?</summary><p>The design uses their results up to the day we make it. The date range is printed on it.</p></details>
       <details><summary>Is this made by parkrun?</summary><p>No. Run Milestone Gifts is an unofficial fan project, not affiliated with or endorsed by parkrun.</p></details>
@@ -250,7 +250,7 @@ body.locked { overflow: hidden; }
           <ul class="assure" id="assure-gift">
             <li>You add the runner’s name and home parkrun in your basket.</li>
             <li>We build it from their results within a day and email you a picture of it.</li>
-            <li>Free UK delivery, usually within a week. Order by 13 December for Christmas.</li>
+            <li>Free UK delivery, usually within a week. <span data-xmas="open">Order by 13 December for Christmas.</span><span data-xmas="closed" hidden>It may not arrive before Christmas now; a <a href="#p/voucher-30">gift voucher</a> will.</span></li>
             <li>Made just for them, so it can’t be returned unless something’s wrong with it. <a href="terms.html#returns">Returns and terms</a></li>
           </ul>
           <ul class="assure" id="assure-voucher" hidden>
@@ -1794,7 +1794,11 @@ const SHOP = {
   // Discount codes that show their saving on the site. Friends-and-family codes are left out on purpose.
   codes: { RUN10: 10 },
   // Instagram handle without the @, e.g. 'runmilestonegifts'. Empty hides the link.
-  instagram: ''
+  instagram: '',
+  // Christmas: the last day to order for delivery by the 25th. Up to and including that day the page says
+  // "Order by … for Christmas"; from the next day until Christmas Eve it points to gift vouchers; after that, neither.
+  // To move the deadline, change this date and the "13 December" wording in the three data-xmas="open" lines above.
+  xmasLastOrder: '2026-12-13'
 };
 const DESIGNS = [['stats', 'Key stats'], ['map', 'Tour'], ['number', 'Varsity']];
 const TEE_SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
@@ -1927,7 +1931,7 @@ function renderList() {
 function openProduct(id, keepScroll) {
   const p = byId(id);
   if (!p) { showList(); return; }
-  if (state.pid !== id) { state.pid = id; state.view = 0; state.size = ''; state.design = p.design || 'stats'; state.skin = p.skin || 'light'; }
+  if (state.pid !== id) { state.pid = id; state.view = 0; state.size = ''; state.design = p.design || 'stats'; state.skin = p.skin || 'light'; track('product', id); }
   $('#list-view').hidden = true; $('#product-view').hidden = false;
   document.title = p.name + ' | Run Milestone Gifts';
   $('#p-name').textContent = p.name;
@@ -1985,6 +1989,33 @@ function route() {
   }
 }
 
+/* ---------- funnel counts ----------
+   Anonymous step counts for funnel.html: visit, product viewed, added to basket, checkout. No cookies and nothing saved
+   on the device: a visit is a random id that lasts only while this page is open. Where the visitor came from is read
+   from the link's utm tags or the referring site. Kyle's own browser can opt out (funnel.html sets rmg-notrack). */
+const VISIT = (() => {
+  const q = new URLSearchParams(location.search), v = { id: Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-4), src: '', medium: '', campaign: '', off: false };
+  try { v.off = localStorage.getItem('rmg-notrack') === '1'; } catch (e) { /* counts anyway */ }
+  let host = '';
+  try { host = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : ''; } catch (e) { /* no referrer */ }
+  const known = [[/google\./, 'google'], [/bing\./, 'bing'], [/duckduckgo\./, 'duckduckgo'], [/instagram\./, 'instagram'], [/facebook\.|fb\.me/, 'facebook'], [/^t\.co$|twitter\.|^x\.com$/, 'x'], [/reddit\./, 'reddit'], [/etsy\./, 'etsy'], [/tiktok\./, 'tiktok'], [/strava\./, 'strava']];
+  const paid = q.get('gclid') ? 'google' : q.get('fbclid') ? 'meta' : q.get('twclid') ? 'x' : q.get('rdt_cid') ? 'reddit' : '';
+  if (q.get('utm_source')) { v.src = q.get('utm_source'); v.medium = q.get('utm_medium') || ''; }
+  else if (paid) { v.src = paid; v.medium = 'paid'; }
+  else if (host && host !== location.hostname.replace(/^www\./, '')) { const k = known.find(x => x[0].test(host)); v.src = k ? k[1] : host; v.medium = /google|bing|duckduckgo/.test(v.src) ? 'search' : 'referral'; }
+  else v.src = 'direct';
+  v.campaign = q.get('utm_campaign') || q.get('code') || q.get('promo') || q.get('discount') || '';
+  return v;
+})();
+function track(step, product) {
+  if (VISIT.off || !SHOP.checkoutUrl) return;
+  try {
+    // text/plain keeps this a simple request (no preflight); keepalive lets it finish if the page is leaving.
+    fetch(SHOP.checkoutUrl + 'e', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ step, vid: VISIT.id, src: VISIT.src, medium: VISIT.medium, campaign: VISIT.campaign, product: product || '' }) }).catch(() => {});
+  } catch (e) { /* counting never gets in a buyer's way */ }
+}
+
 /* ---------- basket ---------- */
 function loadBasket() {
   try { const b = JSON.parse(localStorage.getItem(BASKET_KEY) || '[]'); state.basket = Array.isArray(b) ? b.filter(i => byId(i.pid) && byId(i.pid).live) : []; } catch (e) { state.basket = []; }
@@ -2003,7 +2034,7 @@ function addToBasket() {
   if (!p || !p.live) return;
   if (p.sizes && !state.size) { $('#add-note').textContent = 'Choose a size first.'; return; }
   state.basket.push({ key: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), pid: p.id, skin: p.kind === 'voucher' ? 'light' : state.skin, design: p.pick ? state.design : (p.design || ''), size: state.size || '', name: '', rid: '', home: '' });
-  saveBasket(); updateCount();
+  saveBasket(); updateCount(); track('add', p.id);
   const b = $('#open-basket'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
   openBasket(state.basket.length - 1);
 }
@@ -2090,14 +2121,15 @@ async function checkout() {
   const err = $('#checkout-error'), btn = $('#checkout');
   err.textContent = '';
   if (!validate()) { err.textContent = 'Fill in who each gift is for.'; return; }
-  const items = state.basket.map(it => ({ product: it.pid, size: it.size || null, ref: refFor(it) }));
+  const items = state.basket.map(it => ({ product: it.pid, size: it.size || null, ref: refFor(it), name: it.name.trim() }));
+  track('checkout_click');
   const link = items.length === 1 && SHOP.links[items[0].product];
   const viaLink = () => { location.href = link + '?client_reference_id=' + encodeURIComponent(items[0].ref) + (state.code ? '&prefilled_promo_code=' + encodeURIComponent(state.code) : ''); };
   const notYet = items.length > 1 ? 'Paying for several gifts at once opens in the next day or two. For now, please check out one gift at a time.' : 'Online payment for this gift opens in the next day or two. The poster, mug and set can be ordered now.';
   if (!SHOP.checkoutUrl) { if (link) viaLink(); else err.textContent = notYet; return; }
   btn.disabled = true; btn.textContent = 'Opening secure checkout…';
   try {
-    const r = await fetch(SHOP.checkoutUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items, code: state.code || null }) });
+    const r = await fetch(SHOP.checkoutUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items, code: state.code || null, vid: VISIT.off ? '' : VISIT.id, src: VISIT.src, medium: VISIT.medium, campaign: VISIT.campaign }) });
     const d = await r.json();
     if (d.url) { location.href = d.url; return; }
     if (r.status === 503) { if (link) { viaLink(); return; } throw new Error(notYet); }
@@ -2121,7 +2153,12 @@ function init() {
     const pct = SHOP.codes[state.code], n = $('#code-note');
     n.textContent = `Code ${state.code} saved${pct ? ': ' + pct + '% off' : ''}. It’s added at checkout.`; n.hidden = false;
   }
-  loadBasket(); updateCount();
+  loadBasket(); updateCount(); track('visit');
+  {
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });   // yyyy-mm-dd in UK time
+    const show = today <= SHOP.xmasLastOrder ? 'open' : today <= SHOP.xmasLastOrder.slice(0, 4) + '-12-24' ? 'closed' : '';
+    document.querySelectorAll('[data-xmas]').forEach(el => { el.hidden = el.dataset.xmas !== show; });
+  }
   if (SHOP.instagram) { const a = $('#ig'); a.href = 'https://www.instagram.com/' + SHOP.instagram + '/'; a.textContent = '@' + SHOP.instagram; $('#ig-line').hidden = false; }
   const go = () => { renderList(); route(); };
   fetch('geo.json').then(r => (r.ok ? r.json() : Promise.reject(new Error('no geo')))).then(raw => {
