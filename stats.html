@@ -1924,7 +1924,7 @@ const SHOP = {
   // Friends-and-family codes are left out on purpose, so they don't appear in the page source; they still work from a link.
   codes: { RUN10: 10 },
   delivery: 'Free UK delivery. Made to order in the UK and usually with you within a week.',
-  deadline: 'Order by Sunday 13 December for Christmas.',
+  deadline: '',
   giftPromise: 'We email you the finished design; reply within 12 hours if anything looks wrong.',
   // art = which print file the product uses (see the admin view). Prices marked "check" are provisional until Prodigi's cost is confirmed.
   products: [
@@ -2250,6 +2250,7 @@ function renderFunnel() {
   $('#preview-note').textContent = designNote + (gift ? 'Example design. ' + first + '’s is built from their own results and emailed to you before printing.' : ex ? 'Example design, from a made-up runner’s results.' : (state.admin ? '' : 'Preview. The watermark is not on the print.'));
   $('#assure-delivery').textContent = SHOP.delivery;
   $('#assure-deadline').textContent = (gift ? SHOP.giftPromise + ' ' : '') + SHOP.deadline;
+  $('#assure-deadline').hidden = !$('#assure-deadline').textContent;
 
   const link = SHOP.links[p.id];
   const label = 'Order ' + (gift ? first + '’s ' : 'my ') + lower(p.label) + ' · ' + p.price;
