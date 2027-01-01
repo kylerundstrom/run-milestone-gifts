@@ -199,6 +199,7 @@ body.locked { overflow: hidden; }
       <h2>Questions</h2>
       <details><summary>What do you need from me?</summary><p>Just the runner’s name and their home parkrun. We find them in that parkrun’s public results and build the design from their whole record.</p></details>
       <details><summary>Do I need their parkrun ID?</summary><p>No. If two runners at their parkrun share the same name, we’ll email you to check before making anything. If you do know the ID (the number under their barcode, starting with A), add it in your basket and we’ll use that.</p></details>
+      <details><summary>Can it cover just 2026?</summary><p>Yes. Choose “Just 2026” on the gift’s page and we use only that year’s finishes. On the <a href="#p/tee-map/2026">tour t-shirt</a> that means every date and venue of their year. It works for everything except the challenge poster, which needs their whole career.</p></details>
       <details><summary>Will I see the design?</summary><p>Yes. Within a day of ordering we build it from their results, send it to print and email you a picture of it. If anything’s wrong with what arrives, tell us and we’ll replace it or refund you.</p></details>
       <details><summary>When will it arrive?</summary><p>Usually within a week of ordering. Delivery is free to UK addresses. <span data-xmas="open" hidden>For Christmas, order by Sunday 13 December.</span><span data-xmas="closed" hidden>Orders placed now may not arrive before Christmas; a <a href="#p/voucher-30">gift voucher</a> will.</span></p></details>
       <details><summary>Need a gift quickly, or don’t know their parkrun?</summary><p>Buy a <a href="#p/voucher-30">gift voucher</a> (£30 or £50). We email it to you, usually by the next morning, to print or forward, and they choose their own gift.</p></details>
@@ -229,6 +230,10 @@ body.locked { overflow: hidden; }
           <h1 id="p-name"></h1>
           <p class="price" id="p-price"></p>
           <p id="p-blurb"></p>
+          <div class="opt" id="opt-year" hidden>
+            <span class="label">Covers</span>
+            <div class="segs" role="group" aria-label="Covers" id="year-segs"></div>
+          </div>
           <div class="opt" id="opt-colour">
             <span class="label">Colour</span>
             <div class="segs" role="group" aria-label="Colour">
@@ -1343,7 +1348,13 @@ function drawTeeArt(canvas, design, S, name, skinName, scale, opts) {
   opts = opts || {};
   const g = artStart(canvas, TEE.w, TEE.h, scale, null), k = teeInk(skinName), wd = opts.word || ['FINISH', 'FINISHES'];
   g.save(); g.scale(3, 3);
-  if (design === 'map') teeTour(g, S, name, k, wd, opts.geo, opts.compact);
+  const yearHead = opts.head || (S.year ? S.year + (design === 'map' ? ' TOUR' : ' ' + (S.count === 1 ? wd[0] : wd[1])) : '');
+  const M = S.year && typeof mapWorthIt === 'function' ? mapWorthIt(S, opts.geo) : null;
+  const layout = opts.layout || (S.year && !opts.compact && design === 'map' ? (M ? 'mapdates' : 'dates') : S.year && design === 'number' ? 'big' : '');
+  if (layout === 'dates' || (layout === 'mapdates' && !M)) teeYearDates(g, S, name, k, wd, yearHead);
+  else if (layout === 'mapdates') teeYearMap(g, S, name, k, wd, opts.geo, M, yearHead);
+  else if (layout === 'big') teeYearBig(g, S, name, k, wd, yearHead, name.toUpperCase());
+  else if (design === 'map') teeTour(g, S, name, k, wd, opts.geo, opts.compact);
   else if (design === 'number') teeVarsity(g, S, name, k, wd);
   else teeNumbers(g, S, name, k, wd);
   g.restore();
@@ -1383,6 +1394,138 @@ function teeNumbers(g, S, name, k, wd) {
   g.textAlign = 'right'; teeSpaced(g, 'PBs IN COLOUR', 1000, by + bh + 42, 5);
 }
 
+/* The map of everywhere they've run, edges faded so it sits on the shirt. */
+function teeMapLayer(g, k, geo, M, mapTop, mapH) {
+  // drawn on its own layer, then the edges faded so the land doesn't end in a hard box on the shirt
+  const cc = { land: k.land, ink: k.b, hi: k.a, s2: k.a }, L = document.createElement('canvas');
+  L.width = 2280; L.height = mapH * 3;
+  const h = L.getContext('2d'); h.scale(3, 3);
+  const P = drawCountryMap(h, cc, geo, M, 0, 0, 760, mapH, 0.9, k.a);
+  const mask = document.createElement('canvas'); mask.width = L.width; mask.height = L.height;
+  const mg = mask.getContext('2d'); mg.filter = 'blur(60px)'; mg.fillStyle = '#000'; mg.fillRect(150, 150, L.width - 300, L.height - 300);
+  h.setTransform(1, 0, 0, 1, 0, 0); h.globalCompositeOperation = 'destination-in'; h.drawImage(mask, 0, 0);
+  g.drawImage(L, 120, mapTop, 760, mapH);
+  // the dots again, unfaded, each with a thin gap cut round it so overlapping dots stay apart
+  const dot = (v, r, fill, ring) => {
+    const x = 120 + P.X(v.geo.lon), y = mapTop + P.Y(v.geo.lat);
+    g.save(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(x, y, r + (ring ? 9 : 3.5), 0, Math.PI * 2); g.fill(); g.restore();
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = fill; g.fill();
+    if (ring) { g.strokeStyle = k.a; g.lineWidth = 7; g.stroke(); }
+  };
+  for (const v of M.main.slice().reverse()) if (v !== M.home) dot(v, (13 + Math.min(12, Math.sqrt(v.visits - 1) * 3)) * 0.9, k.a, false);
+  dot(M.home, 18, k.b, true);
+}
+/* Text arched over the number. */
+function teeArch(g, nm, fill, size) {
+  // name on an arc
+  const R = 620, cx = 500, cy = 860, sp = 10;
+  let px = size; g.font = teeFont(px);
+  const arcW = t => [...t].reduce((a, ch) => a + g.measureText(ch).width + sp, -sp);
+  while (px > 50 && arcW(nm) / R > 1.0) { px -= 4; g.font = teeFont(px); }
+  let ang = -Math.PI / 2 - arcW(nm) / R / 2;
+  g.fillStyle = fill; g.textAlign = 'center';
+  for (const ch of nm) {
+    const cw = g.measureText(ch).width, a = ang + cw / 2 / R;
+    g.save(); g.translate(cx + R * Math.cos(a), cy + R * Math.sin(a)); g.rotate(a + Math.PI / 2); g.fillText(ch, 0, 0); g.restore();
+    ang += (cw + sp) / R;
+  }
+}
+/* A big outlined varsity number. */
+function teeOutlined(g, num, k, top) {
+  // the number: fill, a gap the shirt shows through, then an outline (drawn on its own layer so the gap only cuts the number)
+  const L = document.createElement('canvas');
+  L.width = 3000; L.height = 2100; // 1000 x 700 at 3x
+  const h = L.getContext('2d'); h.scale(3, 3); h.textBaseline = 'alphabetic'; h.textAlign = 'center'; h.lineJoin = 'round';
+  const size = teeFit(h, num, p => teeFont(p), 540, 860, 200);
+  h.font = teeFont(size);
+  const base = 650;
+  h.lineWidth = 46; h.strokeStyle = k.b; h.strokeText(num, 500, base);
+  h.globalCompositeOperation = 'destination-out'; h.lineWidth = 24; h.strokeStyle = '#000'; h.strokeText(num, 500, base);
+  h.globalCompositeOperation = 'source-over'; h.fillStyle = k.a; h.fillText(num, 500, base);
+  g.drawImage(L, 0, top, 1000, 700);
+}
+/* One-year t-shirts ("their 2026"). opts.head overrides the headline, e.g. '2026 PARKRUNS'; opts.layout picks the
+   layout by hand: 'dates' (every date and venue, big) | 'mapdates' (a map, then every date) | 'big' (the number over the venues). */
+const TEE_MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+function teeYearHead(g, k, text, y, size) {
+  g.textAlign = 'center'; g.fillStyle = k.b;
+  teeFit(g, text, p => teeFont(p), size, 1000, 60, 2);
+  teeSpaced(g, text, 500, y, 2);
+}
+function teeYearSub(g, S, name, k, wd, y, size) {
+  const t = [name.toUpperCase(), S.count + ' ' + (S.count === 1 ? wd[0] : wd[1]), S.venues.length + (S.venues.length === 1 ? ' VENUE' : ' VENUES')].join('  ·  ');
+  g.textAlign = 'center'; g.fillStyle = k.a;
+  teeFit(g, t, p => teeFont(p, 700), size, 1000, 24, 4);
+  teeSpaced(g, t, 500, y, 4);
+}
+/* Every finish of the year in order, in columns that fill the space from top to bottom. New venues in colour. */
+function teeDateList(g, S, k, top, bottom, cols) {
+  const rows = Math.ceil(S.runs.length / cols), gap = 34, colW = (1000 - gap * (cols - 1)) / cols;
+  const lh = Math.min((bottom - top) / rows, cols === 1 ? 64 : cols === 2 ? 46 : 42), px = Math.min(lh * 0.94, cols === 3 ? 31 : 44);
+  g.font = teeFont(px, 600);
+  const dw = g.measureText('00 MMM').width + px * 0.4;
+  S.runs.forEach((r, i) => {
+    const d = new Date(r.t), x = Math.floor(i / rows) * (colW + gap), y = top + (i % rows) * lh + px * 0.78;
+    g.textAlign = 'left'; g.fillStyle = k.c; g.font = teeFont(px, 600);
+    g.fillText(String(d.getUTCDate()).padStart(2, '0') + ' ' + TEE_MON[d.getUTCMonth()], x, y);
+    g.fillStyle = r.first ? k.a : k.b;
+    const nm = r.event.toUpperCase();
+    fitFont(g, nm, p => teeFont(p, 700), px, colW - dw, px * 0.72);
+    g.fillText(clipText(g, nm, colW - dw), x + dw, y);
+  });
+}
+function teeYearDates(g, S, name, k, wd, head) {
+  teeYearHead(g, k, head, 168, 220);
+  teeYearSub(g, S, name, k, wd, 168 + 68, 50);
+  g.fillStyle = k.c; g.fillRect(0, 262, 1000, 3);
+  teeDateList(g, S, k, 290, 1190, S.runs.length > 60 ? 3 : S.runs.length > 14 ? 2 : 1);
+}
+function teeYearMap(g, S, name, k, wd, geo, M, head) {
+  teeYearHead(g, k, head, 168, 220);
+  teeYearSub(g, S, name, k, wd, 168 + 68, 50);
+  teeMapLayer(g, k, geo, M, 262, 372);
+  g.fillStyle = k.c; g.fillRect(0, 642, 1000, 3);
+  teeDateList(g, S, k, 664, 1194, S.runs.length > 24 ? 3 : S.runs.length > 10 ? 2 : 1);
+}
+/* The number, big and outlined, under an arched headline, with every venue of the year set as a block of type. */
+function teeYearBig(g, S, name, k, wd, head, foot) {
+  g.save(); g.translate(0, -120); teeArch(g, head, k.b, 124); g.restore();   // no lower than the other designs start
+  teeOutlined(g, String(S.count), k, 10);
+  const vs = S.venues, top = 760, bottom = 1100;
+  const words = vs.map((v, i) => ({ t: v.event.toUpperCase(), n: v.visits > 1 ? '×' + v.visits : '', hi: i % 2 === 1 }));
+  let px = 72, lines = [];
+  const pack = () => {
+    lines = [[]]; let w = 0; const sp = px * 0.5;
+    for (const o of words) {
+      g.font = teeFont(px, 700); o.w = g.measureText(o.t).width;
+      g.font = teeFont(px * 0.72, 600); o.nw = o.n ? g.measureText(o.n).width + px * 0.14 : 0;
+      const need = o.w + o.nw;
+      if (w && w + sp + need > 1000) { lines.push([]); w = 0; }
+      w += (w ? sp : 0) + need; lines[lines.length - 1].push(o);
+    }
+  };
+  for (pack(); px > 20 && lines.length * px * 1.06 > bottom - top; px -= 1) pack();
+  pack();
+  const lh = px * 1.06, y0 = top + (bottom - top - lines.length * lh) / 2 + px * 0.8;
+  lines.forEach((ln, j) => {
+    const sp = px * 0.5, tot = ln.reduce((a, o) => a + o.w + o.nw, 0) + sp * (ln.length - 1);
+    let x = 500 - tot / 2; const y = y0 + j * lh;
+    g.textAlign = 'left';
+    for (const o of ln) {
+      g.fillStyle = o.hi ? k.a : k.b; g.font = teeFont(px, 700); g.fillText(o.t, x, y); x += o.w;
+      if (o.n) { g.fillStyle = k.c; g.font = teeFont(px * 0.72, 600); g.fillText(o.n, x + px * 0.14, y); }
+      x += o.nw + sp;
+    }
+  });
+  g.fillStyle = k.a; g.textAlign = 'center';
+  teeFit(g, foot, p => teeFont(p, 800), 52, 720, 26, 8);
+  if ('letterSpacing' in g) g.letterSpacing = '8px';
+  const ew = g.measureText(foot).width;
+  g.fillText(foot, 500, 1172);
+  if ('letterSpacing' in g) g.letterSpacing = '0px';
+  g.fillRect(500 - ew / 2 - 130, 1152, 100, 6); g.fillRect(500 + ew / 2 + 30, 1152, 100, 6);
+}
+
 /* The tour shirt: the name like a band's, a map of everywhere they've run, and the venues listed like tour dates. */
 function teeTour(g, S, name, k, wd, geo, compact) {
   g.textBaseline = 'alphabetic'; g.textAlign = 'center';
@@ -1398,24 +1541,7 @@ function teeTour(g, S, name, k, wd, geo, compact) {
   // map, or a dot for every finish when there aren't enough places for a map
   const mapTop = compact ? 300 : 285, mapH = compact ? 700 : 400;
   if (M) {
-    // drawn on its own layer, then the edges faded so the land doesn't end in a hard box on the shirt
-    const cc = { land: k.land, ink: k.b, hi: k.a, s2: k.a }, L = document.createElement('canvas');
-    L.width = 2280; L.height = mapH * 3;
-    const h = L.getContext('2d'); h.scale(3, 3);
-    const P = drawCountryMap(h, cc, geo, M, 0, 0, 760, mapH, 0.9, k.a);
-    const mask = document.createElement('canvas'); mask.width = L.width; mask.height = L.height;
-    const mg = mask.getContext('2d'); mg.filter = 'blur(60px)'; mg.fillStyle = '#000'; mg.fillRect(150, 150, L.width - 300, L.height - 300);
-    h.setTransform(1, 0, 0, 1, 0, 0); h.globalCompositeOperation = 'destination-in'; h.drawImage(mask, 0, 0);
-    g.drawImage(L, 120, mapTop, 760, mapH);
-    // the dots again, unfaded, each with a thin gap cut round it so overlapping dots stay apart
-    const dot = (v, r, fill, ring) => {
-      const x = 120 + P.X(v.geo.lon), y = mapTop + P.Y(v.geo.lat);
-      g.save(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(x, y, r + (ring ? 9 : 3.5), 0, Math.PI * 2); g.fill(); g.restore();
-      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = fill; g.fill();
-      if (ring) { g.strokeStyle = k.a; g.lineWidth = 7; g.stroke(); }
-    };
-    for (const v of M.main.slice().reverse()) if (v !== M.home) dot(v, (13 + Math.min(12, Math.sqrt(v.visits - 1) * 3)) * 0.9, k.a, false);
-    dot(M.home, 18, k.b, true);
+    teeMapLayer(g, k, geo, M, mapTop, mapH);
   } else {
     const n = S.runs.length, side = Math.min(600, Math.sqrt(n) * 70), hh = Math.min(mapH - 40, side * 0.62);
     drawDotGrid(g, { hi: k.a, s2: k.a, s1: k.c }, S, 500 - side / 2, mapTop + 20 + (mapH - 40 - hh) / 2, side, hh, k.dark);
@@ -1465,29 +1591,8 @@ function teeTour(g, S, name, k, wd, geo, compact) {
 /* Varsity: the name arched over a big outlined number, with the word, home venue and first year below. */
 function teeVarsity(g, S, name, k, wd) {
   g.textBaseline = 'alphabetic';
-  // name on an arc
-  const nm = name.toUpperCase(), R = 620, cx = 500, cy = 860, sp = 10;
-  let px = 108; g.font = teeFont(px);
-  const arcW = t => [...t].reduce((a, ch) => a + g.measureText(ch).width + sp, -sp);
-  while (px > 50 && arcW(nm) / R > 1.0) { px -= 4; g.font = teeFont(px); }
-  let ang = -Math.PI / 2 - arcW(nm) / R / 2;
-  g.fillStyle = k.b; g.textAlign = 'center';
-  for (const ch of nm) {
-    const cw = g.measureText(ch).width, a = ang + cw / 2 / R;
-    g.save(); g.translate(cx + R * Math.cos(a), cy + R * Math.sin(a)); g.rotate(a + Math.PI / 2); g.fillText(ch, 0, 0); g.restore();
-    ang += (cw + sp) / R;
-  }
-  // the number: fill, a gap the shirt shows through, then an outline (drawn on its own layer so the gap only cuts the number)
-  const num = String(S.count), L = document.createElement('canvas');
-  L.width = 3000; L.height = 2100; // 1000 x 700 at 3x
-  const h = L.getContext('2d'); h.scale(3, 3); h.textBaseline = 'alphabetic'; h.textAlign = 'center'; h.lineJoin = 'round';
-  const size = teeFit(h, num, p => teeFont(p), 540, 860, 200);
-  h.font = teeFont(size);
-  const base = 650;
-  h.lineWidth = 46; h.strokeStyle = k.b; h.strokeText(num, 500, base);
-  h.globalCompositeOperation = 'destination-out'; h.lineWidth = 24; h.strokeStyle = '#000'; h.strokeText(num, 500, base);
-  h.globalCompositeOperation = 'source-over'; h.fillStyle = k.a; h.fillText(num, 500, base);
-  g.drawImage(L, 0, 120, 1000, 700);
+  teeArch(g, name.toUpperCase(), k.b, 108);
+  teeOutlined(g, String(S.count), k, 120);
   // word, home venue, first year
   const word = S.count === 1 ? wd[0] : wd[1];
   g.textAlign = 'center'; g.fillStyle = k.b;
@@ -1786,6 +1891,8 @@ const money = p => '£' + (p % 100 ? (p / 100).toFixed(2) : String(p / 100));
 const SHOP = {
   brand: 'Run Milestone Gifts',
   word: ['FINISH', 'FINISHES'],
+  // The single year people can choose instead of the whole career. Change it each January (0 hides the choice).
+  year: 2026,
   contact: 'kyle.rundstrom@gmail.com',
   // The checkout service (a Cloudflare Worker). When set, the basket pays for everything in one go.
   checkoutUrl: 'https://hello-world-noisy-brook-c2cb.kyle-rundstrom.workers.dev/',
@@ -1849,39 +1956,51 @@ const byId = id => PRODUCTS.find(p => p.id === id);
 // The framed poster is one card in the list with an A4 / A3 choice on its page; A4 is the default.
 const FRAME_SIZES = [['framed-a4', 'A4'], ['framed', 'A3']];
 const VOUCHERS = [['voucher-30', '£30'], ['voucher-50', '£50']];
+// Gifts that can cover one year. The challenge poster is always the whole career.
+const hasYear = p => !!SHOP.year && p.kind !== 'voucher' && p.kind !== 'challenge';
+const yearBlurb = p => p.design === 'map' ? `Their ${SHOP.year} as a tour ${p.kind === 'tote' ? 'bag' : 'shirt'}: every date and venue of the year listed in order, under a map of where they ran. If they stuck to one place, the dates fill the front.`
+  : p.design === 'number' ? `How many they ran in ${SHOP.year}, in big outlined numbers, with every venue of the year set underneath and their name below.`
+  : `The same gift, made only from their ${SHOP.year} finishes instead of their whole career.`;
 const switchesFor = p => (p.frameSizes ? FRAME_SIZES : p.links === 'VOUCHERS' ? VOUCHERS : null);
 
-const state = { geo: null, S: null, name: null, pid: null, skin: 'light', view: 0, design: 'stats', size: '', basket: [], code: '' };
+const state = { geo: null, S: null, name: null, pid: null, year: 0, skin: 'light', view: 0, design: 'stats', size: '', basket: [], code: '' };
 const BASKET_KEY = 'rmg-basket', CODE_KEY = 'rmg-discount-code';
 const cleanCode = v => { const c = String(v || '').trim().toUpperCase(); return /^[A-Z0-9_-]{3,30}$/.test(c) ? c : ''; };
 const cleanId = v => { const m = String(v || '').trim().match(/^A?\s?(\d{2,9})$/i); return m ? 'A' + m[1] : null; };
 
 /* ---------- drawing ---------- */
-function example() {
+// A made-up year for the one-year pictures: 53 finishes, every Saturday of 2026 and New Year's Day, home venue = K.
+const YEAR_VENUES = { K: 'Kingston', B: 'Bushy Park' };
+const YEAR_EXAMPLE = 'K|Edinburgh|K|Burgess|B|K|Brighton & Hove|K|Leazes|B|K|B|K|Bath Skyline|K|B|Eastbourne|K|Crystal Palace|K|K|Wimbledon Common|K|York|K|K|Nonsuch|K|Richmond Park|K|K|Brockwell|K|Southwark|K|K|Tooting Common|K|Dulwich|K|B|Poole|K|Lyme Park|K|K|Cardiff|B|Hilly Fields|K|K|Whitstable|K'.split('|');
+function exampleYear() {
+  const rows = YEAR_EXAMPLE.map((v, i) => {
+    const d = new Date(i ? Date.UTC(2026, 0, 3) + (i - 1) * 7 * DAY : Date.UTC(2026, 0, 1)), secs = 1480 + (i * 37) % 190 - i;
+    return [YEAR_VENUES[v] || v, pad2(d.getUTCDate()) + '/' + pad2(d.getUTCMonth() + 1) + '/2026', 400 + i, 90 + i, fmtTime(secs), '58.00%'].join('\t');
+  });
+  return summarise(enrich(parseResults('Event\tRun Date\tRun Number\tPos\tTime\tAge Grade\n' + rows.reverse().join('\n')).runs, state.geo), 2026);
+}
+function example(year) {
   if (!state.S) {
     const p = parseResults(EXAMPLE.text);
     state.S = summarise(enrich(p.runs, state.geo), null);
     state.name = EXAMPLE.name;
   }
-  return state.S;
+  if (!year) return state.S;
+  if (!state.SY) state.SY = exampleYear();
+  return state.SY;
 }
 const artCache = {};
-function teeArt(design, skin) {
-  const k = 'tee' + design + skin;
-  if (!artCache[k]) { const a = document.createElement('canvas'); drawTeeArt(a, design, example(), state.name, skin, 0.24, opts()); artCache[k] = a; }
-  return artCache[k];
-}
-function clearArt(design, skin) {
-  const k = design + skin;
-  if (!artCache[k]) { const a = document.createElement('canvas'); drawClearArt(a, design, example(), state.name, skin, 0.22, opts()); artCache[k] = a; }
+function teeArt(design, skin, year) {
+  const k = 'tee' + design + skin + (year || '');
+  if (!artCache[k]) { const a = document.createElement('canvas'); drawTeeArt(a, design, example(year), state.name, skin, 0.24, opts()); artCache[k] = a; }
   return artCache[k];
 }
 const opts = extra => Object.assign({ geo: state.geo, word: SHOP.word, footer: 'Made with ' + SHOP.brand }, extra || {});
 const tileBack = skin => (skin === 'dark' ? '#2E3A33' : '#E3E8E0');
-function drawProduct(canvas, p, skin, view) {
+function drawProduct(canvas, p, skin, view, year) {
   const dark = skin === 'dark';
-  if (p.kind === 'tee') return drawTeeMock(canvas, view, dark, teeArt(p.design, skin), tileBack(skin));
-  if (p.kind === 'tote') return drawToteMock(canvas, view, dark, teeArt(p.design, skin), tileBack(skin));
+  if (p.kind === 'tee') return drawTeeMock(canvas, view, dark, teeArt(p.design, skin, year), tileBack(skin));
+  if (p.kind === 'tote') return drawToteMock(canvas, view, dark, teeArt(p.design, skin, year), tileBack(skin));
   if (p.kind === 'challenge') {
     canvas.width = 1000; canvas.height = 1000; const g = canvas.getContext('2d'), k = 'ch' + skin;
     if (!artCache[k]) { const a = document.createElement('canvas'); drawChallengePoster(a, example(), state.name, skin, 0.34, opts()); artCache[k] = a; }
@@ -1903,8 +2022,8 @@ function drawProduct(canvas, p, skin, view) {
     g.drawImage(a, -420, -296, 840, 592); g.restore();
     return;
   }
-  if (p.id === 'both' && view === 'set') return drawSetMock(canvas, example(), state.name, skin, opts(), tileBack(skin));
-  drawTile(canvas, p.tile, example(), state.name, skin, opts({ view, back: tileBack(skin) }));
+  if (p.id === 'both' && view === 'set') return drawSetMock(canvas, example(year), state.name, skin, opts(), tileBack(skin));
+  drawTile(canvas, p.tile, example(year), state.name, skin, opts({ view, back: tileBack(skin) }));
 }
 /* Draw canvases only when they come on screen. */
 const lazy = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
@@ -1917,28 +2036,37 @@ function cardHtml(p) {
   return `<a class="card" href="#p/${p.id}" data-card="${p.id}"><canvas role="img" aria-label="${esc(p.name)}, example design"></canvas>
     <span class="info"><span class="name">${esc(p.card || p.name)}</span><span class="price">${p.fromPrice ? 'from ' : ''}${money(p.price)}</span><span class="go">${p.live ? 'Choose' : 'Coming soon'} →</span></span></a>`;
 }
+// The one-year t-shirt gets its own card at the front of the grid; it opens the tour t-shirt with the year chosen.
+function yearCardHtml() {
+  const p = byId('tee-map');
+  return `<a class="card" href="#p/tee-map/${SHOP.year}" data-card="tee-map" data-year="${SHOP.year}"><canvas role="img" aria-label="${SHOP.year} t-shirt, example design"></canvas>
+    <span class="info"><span class="name">Their ${SHOP.year} t-shirt</span><span class="price">${money(p.price)}</span><span class="go">Choose →</span></span></a>`;
+}
 function renderList() {
-  $('#grid-live').innerHTML = PRODUCTS.filter(p => p.inList !== false).map(cardHtml).join('');
+  $('#grid-live').innerHTML = (SHOP.year ? yearCardHtml() : '') + PRODUCTS.filter(p => p.inList !== false).map(cardHtml).join('');
   document.querySelectorAll('[data-card]').forEach(a => {
     const p = byId(a.dataset.card), cv = a.querySelector('canvas');
-    later(cv, () => drawProduct(cv, p, p.skin || 'light', p.views[0][0]));
+    later(cv, () => drawProduct(cv, p, p.skin || 'light', p.views[0][0], +a.dataset.year || 0));
   });
   const hero = $('#hero-tile');
   later(hero, () => drawTile(hero, 'poster', example(), state.name, 'light', opts({ view: 'full', back: tileBack('light') })));
 }
 
 /* ---------- product page ---------- */
-function openProduct(id, keepScroll) {
+function openProduct(id, keepScroll, year) {
   const p = byId(id);
   if (!p) { showList(); return; }
+  if (year != null) state.year = year;
+  if (!hasYear(p)) state.year = 0;
   if (state.pid !== id) { state.pid = id; state.view = 0; state.size = ''; state.design = p.design || 'stats'; state.skin = p.skin || 'light'; track('product', id); }
   $('#list-view').hidden = true; $('#product-view').hidden = false;
   document.title = p.name + ' | Run Milestone Gifts';
   $('#p-name').textContent = p.name;
   $('#p-price').textContent = money(p.price);
-  $('#p-blurb').textContent = p.blurb;
   $('#p-chip').hidden = p.live;
   $('#p-details').innerHTML = (p.details || []).map(d => `<li>${esc(d)}</li>`).join('');
+  $('#opt-year').hidden = !hasYear(p);
+  if (hasYear(p)) $('#year-segs').innerHTML = [[0, 'Whole career'], [SHOP.year, 'Just ' + SHOP.year]].map(y => `<button type="button" class="seg" data-scope="${y[0]}">${y[1]}</button>`).join('');
   $('#opt-design').hidden = !p.pick;
   if (p.pick) $('#design-segs').innerHTML = DESIGNS.map(d => `<button type="button" class="seg" data-design="${d[0]}">${d[1]}</button>`).join('');
   const sw = switchesFor(p);
@@ -1959,17 +2087,19 @@ function openProduct(id, keepScroll) {
 }
 function renderProduct(newThumbs) {
   const p = byId(state.pid);
+  $('#p-blurb').textContent = state.year ? yearBlurb(p) : p.blurb;
+  document.querySelectorAll('[data-scope]').forEach(b => { const on = +b.dataset.scope === state.year; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   document.querySelectorAll('[data-skin]').forEach(b => { const on = b.dataset.skin === state.skin; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   document.querySelectorAll('[data-design]').forEach(b => { const on = b.dataset.design === state.design; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   document.querySelectorAll('[data-size]').forEach(b => { const on = b.dataset.size === state.size; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   const views = p.views;
   if (p.pick) state.view = Math.max(0, views.findIndex(v => v[0] === state.design));
   const main = $('#main-pic');
-  drawProduct(main, p, state.skin, views[state.view][0]);
+  drawProduct(main, p, state.skin, views[state.view][0], state.year);
   main.setAttribute('aria-label', p.name + ', ' + views[state.view][1] + ', example design');
   if (newThumbs !== false) {
     $('#thumbs').innerHTML = views.map((v, i) => `<button type="button" class="thumb" data-thumb="${i}"><canvas></canvas>${esc(v[1])}</button>`).join('');
-    document.querySelectorAll('.thumb canvas').forEach((cv, i) => drawProduct(cv, p, state.skin, views[i][0]));
+    document.querySelectorAll('.thumb canvas').forEach((cv, i) => drawProduct(cv, p, state.skin, views[i][0], state.year));
   }
   document.querySelectorAll('.thumb').forEach(b => { const on = +b.dataset.thumb === state.view; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
 }
@@ -1981,7 +2111,7 @@ function showList() {
 function route() {
   const h = location.hash;
   if (h === '#basket') { showList(); history.replaceState(null, '', location.pathname + location.search); openBasket(); return; }
-  if (h.indexOf('#p/') === 0) openProduct(h.slice(3));
+  if (h.indexOf('#p/') === 0) { const [id, yr] = h.slice(3).split('/'); openProduct(id, false, SHOP.year && +yr === SHOP.year ? SHOP.year : 0); }
   else {
     const wasProduct = !$('#product-view').hidden;
     showList();
@@ -2024,7 +2154,7 @@ function saveBasket() { try { localStorage.setItem(BASKET_KEY, JSON.stringify(st
 function itemLabel(it) {
   const p = byId(it.pid);
   if (p.kind === 'voucher') return 'Emailed to you to print or forward';
-  const bits = [it.skin === 'dark' ? 'Dark' : 'Light'];
+  const bits = [...(it.year ? ['Just ' + it.year] : []), it.skin === 'dark' ? 'Dark' : 'Light'];
   if (p.pick) bits.push(DESIGNS.find(d => d[0] === it.design)[1] + ' design');
   if (it.size) bits.push('Size ' + it.size);
   return bits.join(' · ');
@@ -2033,7 +2163,7 @@ function addToBasket() {
   const p = byId(state.pid);
   if (!p || !p.live) return;
   if (p.sizes && !state.size) { $('#add-note').textContent = 'Choose a size first.'; return; }
-  state.basket.push({ key: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), pid: p.id, skin: p.kind === 'voucher' ? 'light' : state.skin, design: p.pick ? state.design : (p.design || ''), size: state.size || '', name: '', rid: '', home: '' });
+  state.basket.push({ key: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), pid: p.id, year: hasYear(p) ? state.year : 0, skin: p.kind === 'voucher' ? 'light' : state.skin, design: p.pick ? state.design : (p.design || ''), size: state.size || '', name: '', rid: '', home: '' });
   saveBasket(); updateCount(); track('add', p.id);
   const b = $('#open-basket'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
   openBasket(state.basket.length - 1);
@@ -2070,7 +2200,7 @@ function renderBasket() {
   }).join('');
   document.querySelectorAll('.item').forEach(el => {
     const it = state.basket[+el.dataset.item], cv = el.querySelector('canvas'), p = byId(it.pid);
-    drawProduct(cv, p, it.skin, p.pick ? it.design : p.views[0][0]);
+    drawProduct(cv, p, it.skin, p.pick ? it.design : p.views[0][0], it.year);
   });
   const pct = SHOP.codes[state.code];
   const nv = state.basket.filter(it => byId(it.pid).kind === 'voucher').length, hasVoucher = nv > 0, onlyVouchers = nv === state.basket.length;
@@ -2096,7 +2226,7 @@ function refFor(it) {
   let prod = p.id;
   if (p.pick) prod += '-' + it.design;
   if (it.size) prod += '-' + it.size;
-  return ['id', runner, prod, it.skin, 'all', slug(it.name)].join('_').slice(0, 200);
+  return ['id', runner, prod, it.skin, it.year || 'all', slug(it.name)].join('_').slice(0, 200);
 }
 function validate() {
   let first = null;
@@ -2177,7 +2307,11 @@ function init() {
     else if (t.dataset.design) { state.design = t.dataset.design; renderProduct(false); }
     else if (t.dataset.frame) {
       // Switch between the framed sizes, keeping colour and picture; replace the address so Back still goes to the list.
-      if (t.dataset.frame !== state.pid) { state.pid = t.dataset.frame; history.replaceState(null, '', '#p/' + state.pid); openProduct(state.pid, true); }
+      if (t.dataset.frame !== state.pid) { state.pid = t.dataset.frame; history.replaceState(null, '', '#p/' + state.pid + (state.year ? '/' + state.year : '')); openProduct(state.pid, true); }
+    }
+    else if (t.dataset.scope != null) {
+      state.year = +t.dataset.scope; renderProduct(true);
+      history.replaceState(null, '', '#p/' + state.pid + (state.year ? '/' + state.year : ''));
     }
     else if (t.dataset.size) { state.size = t.dataset.size; $('#add-note').textContent = ''; renderProduct(false); }
     else if (t.dataset.thumb != null) { state.view = +t.dataset.thumb; const p = byId(state.pid); if (p.pick) state.design = p.views[state.view][0]; renderProduct(false); }

@@ -1591,7 +1591,13 @@ function drawTeeArt(canvas, design, S, name, skinName, scale, opts) {
   opts = opts || {};
   const g = artStart(canvas, TEE.w, TEE.h, scale, null), k = teeInk(skinName), wd = opts.word || ['FINISH', 'FINISHES'];
   g.save(); g.scale(3, 3);
-  if (design === 'map') teeTour(g, S, name, k, wd, opts.geo, opts.compact);
+  const yearHead = opts.head || (S.year ? S.year + (design === 'map' ? ' TOUR' : ' ' + (S.count === 1 ? wd[0] : wd[1])) : '');
+  const M = S.year && typeof mapWorthIt === 'function' ? mapWorthIt(S, opts.geo) : null;
+  const layout = opts.layout || (S.year && !opts.compact && design === 'map' ? (M ? 'mapdates' : 'dates') : S.year && design === 'number' ? 'big' : '');
+  if (layout === 'dates' || (layout === 'mapdates' && !M)) teeYearDates(g, S, name, k, wd, yearHead);
+  else if (layout === 'mapdates') teeYearMap(g, S, name, k, wd, opts.geo, M, yearHead);
+  else if (layout === 'big') teeYearBig(g, S, name, k, wd, yearHead, name.toUpperCase());
+  else if (design === 'map') teeTour(g, S, name, k, wd, opts.geo, opts.compact);
   else if (design === 'number') teeVarsity(g, S, name, k, wd);
   else teeNumbers(g, S, name, k, wd);
   g.restore();
@@ -1631,6 +1637,138 @@ function teeNumbers(g, S, name, k, wd) {
   g.textAlign = 'right'; teeSpaced(g, 'PBs IN COLOUR', 1000, by + bh + 42, 5);
 }
 
+/* The map of everywhere they've run, edges faded so it sits on the shirt. */
+function teeMapLayer(g, k, geo, M, mapTop, mapH) {
+  // drawn on its own layer, then the edges faded so the land doesn't end in a hard box on the shirt
+  const cc = { land: k.land, ink: k.b, hi: k.a, s2: k.a }, L = document.createElement('canvas');
+  L.width = 2280; L.height = mapH * 3;
+  const h = L.getContext('2d'); h.scale(3, 3);
+  const P = drawCountryMap(h, cc, geo, M, 0, 0, 760, mapH, 0.9, k.a);
+  const mask = document.createElement('canvas'); mask.width = L.width; mask.height = L.height;
+  const mg = mask.getContext('2d'); mg.filter = 'blur(60px)'; mg.fillStyle = '#000'; mg.fillRect(150, 150, L.width - 300, L.height - 300);
+  h.setTransform(1, 0, 0, 1, 0, 0); h.globalCompositeOperation = 'destination-in'; h.drawImage(mask, 0, 0);
+  g.drawImage(L, 120, mapTop, 760, mapH);
+  // the dots again, unfaded, each with a thin gap cut round it so overlapping dots stay apart
+  const dot = (v, r, fill, ring) => {
+    const x = 120 + P.X(v.geo.lon), y = mapTop + P.Y(v.geo.lat);
+    g.save(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(x, y, r + (ring ? 9 : 3.5), 0, Math.PI * 2); g.fill(); g.restore();
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = fill; g.fill();
+    if (ring) { g.strokeStyle = k.a; g.lineWidth = 7; g.stroke(); }
+  };
+  for (const v of M.main.slice().reverse()) if (v !== M.home) dot(v, (13 + Math.min(12, Math.sqrt(v.visits - 1) * 3)) * 0.9, k.a, false);
+  dot(M.home, 18, k.b, true);
+}
+/* Text arched over the number. */
+function teeArch(g, nm, fill, size) {
+  // name on an arc
+  const R = 620, cx = 500, cy = 860, sp = 10;
+  let px = size; g.font = teeFont(px);
+  const arcW = t => [...t].reduce((a, ch) => a + g.measureText(ch).width + sp, -sp);
+  while (px > 50 && arcW(nm) / R > 1.0) { px -= 4; g.font = teeFont(px); }
+  let ang = -Math.PI / 2 - arcW(nm) / R / 2;
+  g.fillStyle = fill; g.textAlign = 'center';
+  for (const ch of nm) {
+    const cw = g.measureText(ch).width, a = ang + cw / 2 / R;
+    g.save(); g.translate(cx + R * Math.cos(a), cy + R * Math.sin(a)); g.rotate(a + Math.PI / 2); g.fillText(ch, 0, 0); g.restore();
+    ang += (cw + sp) / R;
+  }
+}
+/* A big outlined varsity number. */
+function teeOutlined(g, num, k, top) {
+  // the number: fill, a gap the shirt shows through, then an outline (drawn on its own layer so the gap only cuts the number)
+  const L = document.createElement('canvas');
+  L.width = 3000; L.height = 2100; // 1000 x 700 at 3x
+  const h = L.getContext('2d'); h.scale(3, 3); h.textBaseline = 'alphabetic'; h.textAlign = 'center'; h.lineJoin = 'round';
+  const size = teeFit(h, num, p => teeFont(p), 540, 860, 200);
+  h.font = teeFont(size);
+  const base = 650;
+  h.lineWidth = 46; h.strokeStyle = k.b; h.strokeText(num, 500, base);
+  h.globalCompositeOperation = 'destination-out'; h.lineWidth = 24; h.strokeStyle = '#000'; h.strokeText(num, 500, base);
+  h.globalCompositeOperation = 'source-over'; h.fillStyle = k.a; h.fillText(num, 500, base);
+  g.drawImage(L, 0, top, 1000, 700);
+}
+/* One-year t-shirts ("their 2026"). opts.head overrides the headline, e.g. '2026 PARKRUNS'; opts.layout picks the
+   layout by hand: 'dates' (every date and venue, big) | 'mapdates' (a map, then every date) | 'big' (the number over the venues). */
+const TEE_MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+function teeYearHead(g, k, text, y, size) {
+  g.textAlign = 'center'; g.fillStyle = k.b;
+  teeFit(g, text, p => teeFont(p), size, 1000, 60, 2);
+  teeSpaced(g, text, 500, y, 2);
+}
+function teeYearSub(g, S, name, k, wd, y, size) {
+  const t = [name.toUpperCase(), S.count + ' ' + (S.count === 1 ? wd[0] : wd[1]), S.venues.length + (S.venues.length === 1 ? ' VENUE' : ' VENUES')].join('  ·  ');
+  g.textAlign = 'center'; g.fillStyle = k.a;
+  teeFit(g, t, p => teeFont(p, 700), size, 1000, 24, 4);
+  teeSpaced(g, t, 500, y, 4);
+}
+/* Every finish of the year in order, in columns that fill the space from top to bottom. New venues in colour. */
+function teeDateList(g, S, k, top, bottom, cols) {
+  const rows = Math.ceil(S.runs.length / cols), gap = 34, colW = (1000 - gap * (cols - 1)) / cols;
+  const lh = Math.min((bottom - top) / rows, cols === 1 ? 64 : cols === 2 ? 46 : 42), px = Math.min(lh * 0.94, cols === 3 ? 31 : 44);
+  g.font = teeFont(px, 600);
+  const dw = g.measureText('00 MMM').width + px * 0.4;
+  S.runs.forEach((r, i) => {
+    const d = new Date(r.t), x = Math.floor(i / rows) * (colW + gap), y = top + (i % rows) * lh + px * 0.78;
+    g.textAlign = 'left'; g.fillStyle = k.c; g.font = teeFont(px, 600);
+    g.fillText(String(d.getUTCDate()).padStart(2, '0') + ' ' + TEE_MON[d.getUTCMonth()], x, y);
+    g.fillStyle = r.first ? k.a : k.b;
+    const nm = r.event.toUpperCase();
+    fitFont(g, nm, p => teeFont(p, 700), px, colW - dw, px * 0.72);
+    g.fillText(clipText(g, nm, colW - dw), x + dw, y);
+  });
+}
+function teeYearDates(g, S, name, k, wd, head) {
+  teeYearHead(g, k, head, 168, 220);
+  teeYearSub(g, S, name, k, wd, 168 + 68, 50);
+  g.fillStyle = k.c; g.fillRect(0, 262, 1000, 3);
+  teeDateList(g, S, k, 290, 1190, S.runs.length > 60 ? 3 : S.runs.length > 14 ? 2 : 1);
+}
+function teeYearMap(g, S, name, k, wd, geo, M, head) {
+  teeYearHead(g, k, head, 168, 220);
+  teeYearSub(g, S, name, k, wd, 168 + 68, 50);
+  teeMapLayer(g, k, geo, M, 262, 372);
+  g.fillStyle = k.c; g.fillRect(0, 642, 1000, 3);
+  teeDateList(g, S, k, 664, 1194, S.runs.length > 24 ? 3 : S.runs.length > 10 ? 2 : 1);
+}
+/* The number, big and outlined, under an arched headline, with every venue of the year set as a block of type. */
+function teeYearBig(g, S, name, k, wd, head, foot) {
+  g.save(); g.translate(0, -120); teeArch(g, head, k.b, 124); g.restore();   // no lower than the other designs start
+  teeOutlined(g, String(S.count), k, 10);
+  const vs = S.venues, top = 760, bottom = 1100;
+  const words = vs.map((v, i) => ({ t: v.event.toUpperCase(), n: v.visits > 1 ? '×' + v.visits : '', hi: i % 2 === 1 }));
+  let px = 72, lines = [];
+  const pack = () => {
+    lines = [[]]; let w = 0; const sp = px * 0.5;
+    for (const o of words) {
+      g.font = teeFont(px, 700); o.w = g.measureText(o.t).width;
+      g.font = teeFont(px * 0.72, 600); o.nw = o.n ? g.measureText(o.n).width + px * 0.14 : 0;
+      const need = o.w + o.nw;
+      if (w && w + sp + need > 1000) { lines.push([]); w = 0; }
+      w += (w ? sp : 0) + need; lines[lines.length - 1].push(o);
+    }
+  };
+  for (pack(); px > 20 && lines.length * px * 1.06 > bottom - top; px -= 1) pack();
+  pack();
+  const lh = px * 1.06, y0 = top + (bottom - top - lines.length * lh) / 2 + px * 0.8;
+  lines.forEach((ln, j) => {
+    const sp = px * 0.5, tot = ln.reduce((a, o) => a + o.w + o.nw, 0) + sp * (ln.length - 1);
+    let x = 500 - tot / 2; const y = y0 + j * lh;
+    g.textAlign = 'left';
+    for (const o of ln) {
+      g.fillStyle = o.hi ? k.a : k.b; g.font = teeFont(px, 700); g.fillText(o.t, x, y); x += o.w;
+      if (o.n) { g.fillStyle = k.c; g.font = teeFont(px * 0.72, 600); g.fillText(o.n, x + px * 0.14, y); }
+      x += o.nw + sp;
+    }
+  });
+  g.fillStyle = k.a; g.textAlign = 'center';
+  teeFit(g, foot, p => teeFont(p, 800), 52, 720, 26, 8);
+  if ('letterSpacing' in g) g.letterSpacing = '8px';
+  const ew = g.measureText(foot).width;
+  g.fillText(foot, 500, 1172);
+  if ('letterSpacing' in g) g.letterSpacing = '0px';
+  g.fillRect(500 - ew / 2 - 130, 1152, 100, 6); g.fillRect(500 + ew / 2 + 30, 1152, 100, 6);
+}
+
 /* The tour shirt: the name like a band's, a map of everywhere they've run, and the venues listed like tour dates. */
 function teeTour(g, S, name, k, wd, geo, compact) {
   g.textBaseline = 'alphabetic'; g.textAlign = 'center';
@@ -1646,24 +1784,7 @@ function teeTour(g, S, name, k, wd, geo, compact) {
   // map, or a dot for every finish when there aren't enough places for a map
   const mapTop = compact ? 300 : 285, mapH = compact ? 700 : 400;
   if (M) {
-    // drawn on its own layer, then the edges faded so the land doesn't end in a hard box on the shirt
-    const cc = { land: k.land, ink: k.b, hi: k.a, s2: k.a }, L = document.createElement('canvas');
-    L.width = 2280; L.height = mapH * 3;
-    const h = L.getContext('2d'); h.scale(3, 3);
-    const P = drawCountryMap(h, cc, geo, M, 0, 0, 760, mapH, 0.9, k.a);
-    const mask = document.createElement('canvas'); mask.width = L.width; mask.height = L.height;
-    const mg = mask.getContext('2d'); mg.filter = 'blur(60px)'; mg.fillStyle = '#000'; mg.fillRect(150, 150, L.width - 300, L.height - 300);
-    h.setTransform(1, 0, 0, 1, 0, 0); h.globalCompositeOperation = 'destination-in'; h.drawImage(mask, 0, 0);
-    g.drawImage(L, 120, mapTop, 760, mapH);
-    // the dots again, unfaded, each with a thin gap cut round it so overlapping dots stay apart
-    const dot = (v, r, fill, ring) => {
-      const x = 120 + P.X(v.geo.lon), y = mapTop + P.Y(v.geo.lat);
-      g.save(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(x, y, r + (ring ? 9 : 3.5), 0, Math.PI * 2); g.fill(); g.restore();
-      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = fill; g.fill();
-      if (ring) { g.strokeStyle = k.a; g.lineWidth = 7; g.stroke(); }
-    };
-    for (const v of M.main.slice().reverse()) if (v !== M.home) dot(v, (13 + Math.min(12, Math.sqrt(v.visits - 1) * 3)) * 0.9, k.a, false);
-    dot(M.home, 18, k.b, true);
+    teeMapLayer(g, k, geo, M, mapTop, mapH);
   } else {
     const n = S.runs.length, side = Math.min(600, Math.sqrt(n) * 70), hh = Math.min(mapH - 40, side * 0.62);
     drawDotGrid(g, { hi: k.a, s2: k.a, s1: k.c }, S, 500 - side / 2, mapTop + 20 + (mapH - 40 - hh) / 2, side, hh, k.dark);
@@ -1713,29 +1834,8 @@ function teeTour(g, S, name, k, wd, geo, compact) {
 /* Varsity: the name arched over a big outlined number, with the word, home venue and first year below. */
 function teeVarsity(g, S, name, k, wd) {
   g.textBaseline = 'alphabetic';
-  // name on an arc
-  const nm = name.toUpperCase(), R = 620, cx = 500, cy = 860, sp = 10;
-  let px = 108; g.font = teeFont(px);
-  const arcW = t => [...t].reduce((a, ch) => a + g.measureText(ch).width + sp, -sp);
-  while (px > 50 && arcW(nm) / R > 1.0) { px -= 4; g.font = teeFont(px); }
-  let ang = -Math.PI / 2 - arcW(nm) / R / 2;
-  g.fillStyle = k.b; g.textAlign = 'center';
-  for (const ch of nm) {
-    const cw = g.measureText(ch).width, a = ang + cw / 2 / R;
-    g.save(); g.translate(cx + R * Math.cos(a), cy + R * Math.sin(a)); g.rotate(a + Math.PI / 2); g.fillText(ch, 0, 0); g.restore();
-    ang += (cw + sp) / R;
-  }
-  // the number: fill, a gap the shirt shows through, then an outline (drawn on its own layer so the gap only cuts the number)
-  const num = String(S.count), L = document.createElement('canvas');
-  L.width = 3000; L.height = 2100; // 1000 x 700 at 3x
-  const h = L.getContext('2d'); h.scale(3, 3); h.textBaseline = 'alphabetic'; h.textAlign = 'center'; h.lineJoin = 'round';
-  const size = teeFit(h, num, p => teeFont(p), 540, 860, 200);
-  h.font = teeFont(size);
-  const base = 650;
-  h.lineWidth = 46; h.strokeStyle = k.b; h.strokeText(num, 500, base);
-  h.globalCompositeOperation = 'destination-out'; h.lineWidth = 24; h.strokeStyle = '#000'; h.strokeText(num, 500, base);
-  h.globalCompositeOperation = 'source-over'; h.fillStyle = k.a; h.fillText(num, 500, base);
-  g.drawImage(L, 0, 120, 1000, 700);
+  teeArch(g, name.toUpperCase(), k.b, 108);
+  teeOutlined(g, String(S.count), k, 120);
   // word, home venue, first year
   const word = S.count === 1 ? wd[0] : wd[1];
   g.textAlign = 'center'; g.fillStyle = k.b;
