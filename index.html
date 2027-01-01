@@ -190,7 +190,7 @@ body.locked { overflow: hidden; }
     </section>
 
     <section class="wrap" id="gifts">
-      <div class="sec-head"><h2>The gifts</h2><p class="sub"><span data-xmas="open">Order by Sunday 13 December for Christmas.</span><span data-xmas="closed" hidden>Too late for Christmas delivery? A <a href="#p/voucher-30">gift voucher</a> is emailed to you, usually by the next morning.</span></p></div>
+      <div class="sec-head"><h2>The gifts</h2><p class="sub"><span data-xmas="open" hidden>Order by Sunday 13 December for Christmas.</span><span data-xmas="closed" hidden>Too late for Christmas delivery? A <a href="#p/voucher-30">gift voucher</a> is emailed to you, usually by the next morning.</span></p></div>
       <div class="grid" id="grid-live"></div>
       <p class="sub">Pictures show a made-up runner. Yours is built from the real results.</p>
     </section>
@@ -200,8 +200,8 @@ body.locked { overflow: hidden; }
       <details><summary>What do you need from me?</summary><p>Just the runner’s name and their home parkrun. We find them in that parkrun’s public results and build the design from their whole record.</p></details>
       <details><summary>Do I need their parkrun ID?</summary><p>No. If two runners at their parkrun share the same name, we’ll email you to check before making anything. If you do know the ID (the number under their barcode, starting with A), add it in your basket and we’ll use that.</p></details>
       <details><summary>Will I see the design?</summary><p>Yes. Within a day of ordering we build it from their results, send it to print and email you a picture of it. If anything’s wrong with what arrives, tell us and we’ll replace it or refund you.</p></details>
-      <details><summary>When will it arrive?</summary><p>Usually within a week of ordering. Delivery is free to UK addresses. <span data-xmas="open">For Christmas, order by Sunday 13 December.</span><span data-xmas="closed" hidden>Orders placed now may not arrive before Christmas; a <a href="#p/voucher-30">gift voucher</a> will.</span></p></details>
-      <details><summary>Missed the Christmas deadline, or don’t know their parkrun?</summary><p>Buy a <a href="#p/voucher-30">gift voucher</a> (£30 or £50). We email it to you, usually by the next morning, to print or forward, and they choose their own gift.</p></details>
+      <details><summary>When will it arrive?</summary><p>Usually within a week of ordering. Delivery is free to UK addresses. <span data-xmas="open" hidden>For Christmas, order by Sunday 13 December.</span><span data-xmas="closed" hidden>Orders placed now may not arrive before Christmas; a <a href="#p/voucher-30">gift voucher</a> will.</span></p></details>
+      <details><summary>Need a gift quickly, or don’t know their parkrun?</summary><p>Buy a <a href="#p/voucher-30">gift voucher</a> (£30 or £50). We email it to you, usually by the next morning, to print or forward, and they choose their own gift.</p></details>
       <details><summary>What if they keep running after I order?</summary><p>The design uses their results up to the day we make it. The date range is printed on it.</p></details>
       <details><summary>Is this made by parkrun?</summary><p>No. Run Milestone Gifts is an unofficial fan project, not affiliated with or endorsed by parkrun.</p></details>
     </section>
@@ -250,7 +250,7 @@ body.locked { overflow: hidden; }
           <ul class="assure" id="assure-gift">
             <li>You add the runner’s name and home parkrun in your basket.</li>
             <li>We build it from their results within a day and email you a picture of it.</li>
-            <li>Free UK delivery, usually within a week. <span data-xmas="open">Order by 13 December for Christmas.</span><span data-xmas="closed" hidden>It may not arrive before Christmas now; a <a href="#p/voucher-30">gift voucher</a> will.</span></li>
+            <li>Free UK delivery, usually within a week. <span data-xmas="open" hidden>Order by 13 December for Christmas.</span><span data-xmas="closed" hidden>It may not arrive before Christmas now; a <a href="#p/voucher-30">gift voucher</a> will.</span></li>
             <li>Made just for them, so it can’t be returned unless something’s wrong with it. <a href="terms.html#returns">Returns and terms</a></li>
           </ul>
           <ul class="assure" id="assure-voucher" hidden>
@@ -1839,10 +1839,10 @@ const PRODUCTS = [
     blurb: 'The A3 poster and the mug together, £4.99 less than buying them separately. Both use the same runner and colour. They’re made in different places, so they arrive separately.',
     details: ['Saves £4.99', 'Same runner and colour on both'] },
   { id: 'voucher-30', name: 'Gift voucher, £30', card: 'Gift voucher', fromPrice: true, price: 3000, live: true, kind: 'voucher', amount: 30, links: 'VOUCHERS', views: [['voucher', 'The voucher']],
-    blurb: 'Not sure of their parkrun details, or too late for Christmas delivery? A voucher they spend on any gift here, made from their own results. We email it to you to print or forward, usually by the next morning.',
+    blurb: 'Not sure of their parkrun details, or need a gift quickly? A voucher they spend on any gift here, made from their own results. We email it to you to print or forward, usually by the next morning.',
     details: ['Emailed as a printable A5 voucher with a one-use code', 'Valid for 12 months', 'Spent on anything in the shop in one order'] },
   { id: 'voucher-50', name: 'Gift voucher, £50', price: 5000, live: true, kind: 'voucher', amount: 50, links: 'VOUCHERS', inList: false, views: [['voucher', 'The voucher']],
-    blurb: 'Not sure of their parkrun details, or too late for Christmas delivery? A voucher they spend on any gift here, made from their own results. We email it to you to print or forward, usually by the next morning.',
+    blurb: 'Not sure of their parkrun details, or need a gift quickly? A voucher they spend on any gift here, made from their own results. We email it to you to print or forward, usually by the next morning.',
     details: ['Emailed as a printable A5 voucher with a one-use code', 'Valid for 12 months', 'Covers a framed poster or the poster + mug set'] }
 ];
 const byId = id => PRODUCTS.find(p => p.id === id);
