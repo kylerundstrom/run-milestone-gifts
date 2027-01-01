@@ -117,7 +117,7 @@ function printName(typed, official) {
 """
 
 JS = r"""
-async ([text, ref, exact]) => {
+async ([text, ref, exact, head, layout, word]) => {
   for (let i = 0; i < 100 && !state.geo; i++) await new Promise(r => setTimeout(r, 100));
   const parts = String(ref).trim().split('_');
   if (parts.length < 5) return { error: 'That does not look like an order reference: ' + ref };
@@ -134,6 +134,8 @@ async ([text, ref, exact]) => {
   const note = applyRef(ref);
   const pr = product(), skin = state.skin, name = state.data.name;
   const o = { geo: state.geo, word: SHOP.word, footer: 'Made with ' + SHOP.brand };
+  if (word) o.word = [word.replace(/s$/i, ''), word];   // e.g. PARKRUNS instead of FINISHES
+  if (head) o.head = head; if (layout) o.layout = layout;   // one-year t-shirts and totes only
   const files = [];
   // shown: what the buyer's preview shows, if not the print file itself (a folded card's preview is just its front).
   const make = (what, draw, shown) => {
@@ -171,7 +173,7 @@ async ([text, ref, exact]) => {
   return {
     ref, note, product: pr.label, design: isPanel(pr.id) ? DESIGN_NAMES[curView()] : null, colour: skin,
     design_in_ref: isPanel(pr.id) ? (parts[2].split('-')[1] || null) : null, design_drawn: isPanel(pr.id) ? curView() : null,
-    covers: current.year || 'whole career', name_on_print: name, name_on_results: parsedName,
+    covers: current.year || 'whole career', year_in_ref: +parts[4] || null, name_on_print: name, name_on_results: parsedName,
     id_in_ref: refId, id_on_results: p.id || null, finishes: runs, first: dates[0] || null, last: dates[dates.length - 1] || null,
     files
   };
@@ -184,6 +186,9 @@ def main():
     ap.add_argument('--site', required=True)
     ap.add_argument('--results')
     ap.add_argument('--name', default='', help='the name to print, exactly as the buyer typed it (optional; overrides the name in the reference)')
+    ap.add_argument('--head', default='', help='headline for a one-year t-shirt or tote, e.g. "2026 PARKRUNS" (optional)')
+    ap.add_argument('--word', default='', help='plural word to print instead of FINISHES, e.g. PARKRUNS (optional)')
+    ap.add_argument('--layout', default='', choices=['', 'dates', 'mapdates', 'big'], help='layout for a one-year t-shirt or tote: dates = every date and venue; mapdates = the same under a map; big = the number over the venues (optional)')
     ap.add_argument('--code', default='')
     ap.add_argument('--expires', default='')
     ap.add_argument('--ref', required=True)
@@ -219,7 +224,7 @@ def main():
         page.evaluate("Promise.all([document.fonts.load('800 100px \"Barlow Condensed\"'), document.fonts.load('700 100px \"Barlow Condensed\"'), document.fonts.load('600 100px \"Barlow Condensed\"'), document.fonts.load('500 40px Barlow'), document.fonts.load('600 40px Barlow'), document.fonts.load('400 40px Barlow')])")
         page.add_script_tag(content=CARD_JS)
         page.add_script_tag(content=NAME_JS)
-        res = page.evaluate(VOUCHER_JS, [a.ref, a.code or 'RMG-XXXX-XXXX', a.expires or '', a.name]) if voucher else page.evaluate(JS, [text, a.ref, a.name])
+        res = page.evaluate(VOUCHER_JS, [a.ref, a.code or 'RMG-XXXX-XXXX', a.expires or '', a.name]) if voucher else page.evaluate(JS, [text, a.ref, a.name, a.head, a.layout, a.word])
         b.close()
     srv.shutdown()
     if res.get('error'):
@@ -236,6 +241,8 @@ def main():
         checks.append(f"The buyer typed \"{res['name_on_print']}\" but the results page says \"{res['name_on_results']}\".")
     if not voucher and res.get('design_in_ref') and res['design_in_ref'] != res.get('design_drawn'):
         checks.append(f"The order asks for design \"{res['design_in_ref']}\" but the tool doesn't know it (it knows stats, map = tour, number = varsity), so it drew \"{res['design_drawn']}\".")
+    if not voucher and res.get('year_in_ref') and res['covers'] != res['year_in_ref']:
+        checks.append(f"The order is for {res['year_in_ref']} only, but these results have no finishes in that year, so it drew the whole career.")
     if errs:
         checks.append('Page errors while drawing: ' + '; '.join(errs))
     out_files = []
