@@ -29,6 +29,13 @@ a { color: var(--link); }
 .toc a { font-weight: 600; }
 .box { background: var(--panel); border: 1px solid var(--line); border-left: 6px solid var(--hi); border-radius: 10px; padding: 12px 16px; }
 footer { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-2); }
+.voucher { margin: 18px 0; }
+.voucher canvas { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 8px; }
+.voucher .acts { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0 0; }
+.btn { font: 600 17px/1.2 var(--body); min-height: 48px; padding: 12px 18px; border-radius: 8px; border: 1px solid var(--ink); background: var(--ink); color: var(--ground); cursor: pointer; text-decoration: none; }
+.btn.quiet { background: transparent; color: var(--ink); }
+.btn:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+[hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -42,14 +49,15 @@ footer { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--line);
   </header>
   <h1>Thanks, your order’s in</h1>
   <p>Stripe will email you a receipt now.</p>
-  <div class="box">
+  <div id="vouchers" role="status" hidden></div>
+  <div class="box" id="next">
     <p><strong>What happens next</strong></p>
     <ol>
       <li>Within a day we look up each runner’s results, build their design and send it to print.</li>
       <li>We email you a picture of each design, to the address you paid with. There’s nothing you need to do.</li>
       <li>It usually arrives within a week. If anything’s wrong with it, reply to that email and we’ll replace it or refund you.</li>
     </ol>
-    <p class="sub">Bought a gift voucher? Nothing is posted: we email it to you to print or forward, usually by the next morning.</p>
+    <p class="sub" id="voucher-later">Bought a gift voucher? Nothing is posted: we email it to you to print or forward, usually by the next morning.</p>
   </div>
   <p>Questions? Email <a href="mailto:kyle.rundstrom@gmail.com">kyle.rundstrom@gmail.com</a>.</p>
   <footer>Run Milestone Gifts is an unofficial fan project, not affiliated with or endorsed by parkrun. <a href="terms.html">Terms, returns and privacy</a></footer>
@@ -62,6 +70,53 @@ try {
   try { off = localStorage.getItem('rmg-notrack') === '1'; } catch (e) {}
   if (cs && !off) fetch('https://hello-world-noisy-brook-c2cb.kyle-rundstrom.workers.dev/e', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ step: 'paid', session: cs }) }).catch(function () {});
 } catch (e) {}
+</script>
+<script src="voucher.js"></script>
+<script>
+// Gift vouchers: the checkout service makes the codes once Stripe says the order is paid, and they're drawn here to save or print.
+// If that isn't switched on or doesn't answer, the page stays as it was and the voucher is emailed.
+(function () {
+  var m = /^cs_[A-Za-z0-9_]+$/.exec(new URLSearchParams(location.search).get('session') || ''), box = document.getElementById('vouchers');
+  if (!m) return;
+  var tries = 0;
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function show(d) {
+    box.textContent = ''; box.hidden = false;
+    box.appendChild(el('h2', '', d.vouchers.length > 1 ? 'Your vouchers' : 'Your voucher'));
+    box.appendChild(el('p', '', 'Save or print ' + (d.vouchers.length > 1 ? 'them' : 'it') + ' now. Keep this page’s address too: it shows the voucher again if you lose it, so only share it with people who can use the code.'));
+    d.vouchers.forEach(function (v) {
+      var w = el('div', 'voucher'), cv = document.createElement('canvas'), name = 'gift-voucher-' + v.amount + '-' + v.code + '.png';
+      drawVoucherArt(cv, v.amount, v.name, 'light', 1, { code: v.code, expires: v.expires });
+      cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', '£' + v.amount + ' gift voucher for ' + v.name + ', code ' + v.code);
+      w.appendChild(cv);
+      w.appendChild(el('p', '', '£' + v.amount + ' for ' + v.name + '. Code: ' + v.code + '. ' + (v.used ? 'This code has been used.' : v.active ? 'Valid until ' + v.expires + '.' : 'This code is no longer valid.')));
+      var acts = el('div', 'acts'), save = el('button', 'btn', 'Save the voucher'), print = el('button', 'btn quiet', 'Print it');
+      save.type = print.type = 'button';
+      save.onclick = function () { cv.toBlob(function (b) { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000); }, 'image/png'); };
+      print.onclick = function () {
+        var f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0'; document.body.appendChild(f);
+        var img = f.contentDocument.createElement('img'); img.style.width = '100%';
+        img.onload = function () { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(function () { f.remove(); }, 60000); };
+        f.contentDocument.body.appendChild(img); img.src = cv.toDataURL('image/png');
+      };
+      acts.appendChild(save); acts.appendChild(print); w.appendChild(acts); box.appendChild(w);
+    });
+    document.getElementById('voucher-later').hidden = true;
+    if (!d.otherGifts) document.getElementById('next').hidden = true;
+  }
+  function ask() {
+    fetch('https://hello-world-noisy-brook-c2cb.kyle-rundstrom.workers.dev/voucher?session=' + m[0]).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.vouchers && d.vouchers.length) {
+        var fonts = document.fonts ? Promise.all(['800 100px "Barlow Condensed"', '700 100px "Barlow Condensed"', '500 30px Barlow', '600 30px Barlow'].map(function (f) { return document.fonts.load(f); })) : Promise.resolve();
+        var go = function () { show(d); };
+        fonts.then(go, go); return;
+      }
+      if (!d.expected || d.refunded) { box.hidden = true; return; }
+      if (tries++ < 4) { box.hidden = false; box.textContent = 'Making your voucher…'; setTimeout(ask, 2500); } else { box.hidden = false; box.textContent = 'Your voucher is taking longer than usual. We’ll email it to you, usually by the next morning.'; }
+    }).catch(function () { box.hidden = true; });
+  }
+  ask();
+})();
 </script>
 <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "fcc89a5ea78d45009370f6b307a01034"}'></script>
 </body>
