@@ -8,7 +8,11 @@ Nothing here can place an order: that needs Kyle's own key, on runmilestonegifts
 The key comes from the environment variable RMG_RUN_KEY. Without it a placeholder is sent, which a cloud environment's
 saved network secret replaces on the way out.
 """
-import argparse, json, os, re, sys, urllib.error, urllib.parse, urllib.request
+import argparse, importlib.util, json, os, re, sys, urllib.error, urllib.parse, urllib.request
+
+_spec = importlib.util.spec_from_file_location('make_print', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'make_print.py'))
+_mp = importlib.util.module_from_spec(_spec); sys.dont_write_bytecode = True; _spec.loader.exec_module(_mp)
+is_id, been_to, home_warning = _mp.is_id, _mp.been_to, _mp.home_warning
 
 API = os.environ.get('RMG_API', 'https://hello-world-noisy-brook-c2cb.kyle-rundstrom.workers.dev')
 PAGE = 'https://runmilestonegifts.co.uk/orders.html'
@@ -47,7 +51,14 @@ def main():
     gift = next((g for g in (order or {}).get('gifts', []) if g['gift'] == a.gift), None)
     if not gift or not gift['parts']:
         sys.exit('That order has no printed gift with that number.')
-    if gift['ref'] != summary['ref']:
+    theirs, ours = gift['ref'].split('_'), summary['ref'].split('_')
+    if gift['ref'] != summary['ref'] and len(theirs) > 2 and theirs[2:] == ours[2:] and not is_id(theirs[1]) and is_id(ours[1]):
+        # The order gave a home parkrun and the run put in the ID it found, so check the home parkrun here instead.
+        if str(summary.get('id_on_results') or '').upper().lstrip('A') != ours[1].upper().lstrip('A'):
+            sys.exit('The results used are not for the parkrun ID in the reference.')
+        if not been_to(theirs[1], summary.get('venues') or []):
+            summary['checks'] = (summary.get('checks') or []) + [home_warning(theirs[1])]
+    elif gift['ref'] != summary['ref']:
         sys.exit(f"These files were made for {summary['ref']}, but gift {a.gift} in the order is {gift['ref']}.")
     files = {}
     for part in gift['parts']:

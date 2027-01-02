@@ -28,6 +28,10 @@ const ORIGINS = [SITE, 'https://www.runmilestonegifts.co.uk', 'https://kylerunds
 // route_runner_product[-design][-size]_colour_year_Name
 const REF = /^(id|me)_[A-Za-z0-9-]{1,60}_[a-z]+(-[A-Za-z0-9]+){0,2}_(light|dark)_(all|\d{4})_[A-Za-z0-9-]{0,60}$/;
 
+// The product part of a reference, spelled exactly as the shop spells it, and the product on sale it belongs to.
+const GIFT = /^(poster|challenge|mug|both|framed|framed-a4|tee-(stats|map|number)-(S|M|L|XL|XXL)|(tote|coaster|card)-(stats|map|number)|voucher-(30|50))$/;
+const productOf = code => (GIFT.test(code) ? code.replace(/^(tee-[a-z]+)-.*$/, '$1').replace(/^(coaster|card)-.*$/, '$1') : '');
+
 const STEPS = ['visit', 'product', 'add', 'checkout_click', 'checkout', 'paid', 'paid_item'];
 const tidy = (v, n) => String(v == null ? '' : v).toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, n || 40);
 const cleanVid = v => (/^[a-z0-9]{6,24}$/.test(String(v || '')) ? String(v) : '');
@@ -132,8 +136,11 @@ async function stripe(env, method, path, form, headers) {
 /* ---------- Gift vouchers ----------
    GET /voucher?session=<Stripe Checkout session> returns the codes for the vouchers in a paid order, making them the first
    time it's asked. The thanks page calls it, so the buyer sees the voucher straight away; the nightly run calls it too, which
-   covers a buyer who closed the page. Everything is kept in Stripe: each voucher has a coupon whose id comes from the
-   session and the gift's number, so asking twice (or twice at once) can never make a second voucher. */
+   covers a buyer who closed the page.
+   It's off until the variable VOUCHERS_FROM holds a time such as 2027-01-05T12:00:00Z. Orders from before then never get a
+   code here, because those codes were made by hand.
+   Each voucher has one row in the database for good, written before anything is made in Stripe. Asking twice (or twice at
+   once) gives the same code, and a code that was used, switched off or deleted in Stripe is never replaced. */
 const STRIPE_CODES = '2025-09-30.clover';   // the API version whose promotion codes take promotion[coupon]
 const SESSION = /^cs_[A-Za-z0-9_]{10,200}$/;
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -163,29 +170,51 @@ function giftsOf(s) {
   return out;
 }
 
+const vouchersFrom = env => Date.parse(env.VOUCHERS_FROM || '') || 0;
+const vouchersOn = env => !!(env.STRIPE_KEY && env.DB && vouchersFrom(env));
+let voucherTable = false;
+async function vouchersDb(env) {
+  if (voucherTable) return;
+  // made: Stripe has had this code. off: switched off after a refund. released: Kyle said to issue it despite a hold.
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS vouchers (session TEXT, item INTEGER, code TEXT NOT NULL, made INTEGER DEFAULT 0, off INTEGER DEFAULT 0, released INTEGER DEFAULT 0, created INTEGER, PRIMARY KEY (session, item))').run();
+  voucherTable = true;
+}
+async function voucherRow(env, s, g) {
+  await env.DB.prepare('INSERT OR IGNORE INTO vouchers (session, item, code, created) VALUES (?, ?, ?, ?)').bind(s.id, g.n, newCode(), Date.now()).run();
+  return env.DB.prepare('SELECT * FROM vouchers WHERE session = ? AND item = ?').bind(s.id, g.n).first();
+}
+const findCode = async (env, code) => ((await stripe(env, 'GET', 'promotion_codes?limit=1&code=' + encodeURIComponent(code))).data || [])[0];
+
 async function makeVoucher(env, s, g) {
-  const id = 'rmg-voucher-' + (await sha(s.id + '|' + g.n)).slice(0, 24);
-  const d = new Date(s.created * 1000), until = Math.floor(Date.UTC(d.getUTCFullYear() + 1, d.getUTCMonth(), d.getUTCDate(), 23, 59, 59) / 1000);
-  const pay = (s.payment_intent && s.payment_intent.id) || s.payment_intent || s.id;
-  const get = () => stripe(env, 'GET', 'coupons/' + id);
-  let c;
-  try { c = await get(); } catch (e) {
-    if (e.status !== 404) throw e;
+  const row = await voucherRow(env, s, g), id = 'rmg-voucher-' + (await sha(s.id + '|' + g.n)).slice(0, 24);
+  const d = new Date(s.created * 1000), until = Math.floor(Date.UTC(d.getUTCFullYear() + 1, d.getUTCMonth(), d.getUTCDate(), 23, 59, 59) / 1000), pay = merchantRef(s);
+  let p = await findCode(env, row.code);
+  if (!p && !row.made) {
     const f = new URLSearchParams({ id, name: 'Gift voucher £' + g.amount, amount_off: String(g.amount * 100), currency: 'gbp', duration: 'once', max_redemptions: '1', redeem_by: String(until),
-      'metadata[code]': newCode(), 'metadata[payment]': pay, 'metadata[gift]': String(g.n) });
-    // If two requests race, Stripe accepts one coupon with this id and refuses the other, which then reads the winner's.
-    try { c = await stripe(env, 'POST', 'coupons', f); } catch (e2) { c = await get().catch(() => { throw e2; }); }
+      'metadata[payment]': pay, 'metadata[gift]': String(g.n) });
+    // If two requests race, Stripe refuses the second coupon and the second code, and both end up with the same pair.
+    try { await stripe(env, 'POST', 'coupons', f); } catch (e) { await stripe(env, 'GET', 'coupons/' + id).catch(() => { throw e; }); }
+    const f2 = new URLSearchParams({ 'promotion[type]': 'coupon', 'promotion[coupon]': id, code: row.code, max_redemptions: '1', expires_at: String(until), 'metadata[payment]': pay });
+    try { p = await stripe(env, 'POST', 'promotion_codes', f2, { 'Stripe-Version': STRIPE_CODES, 'Idempotency-Key': id + '-code' }); } catch (e) { p = await findCode(env, row.code); if (!p) throw e; }
   }
-  const code = c.metadata && c.metadata.code;
-  if (!code) throw new Error('The coupon for this voucher has no code');
-  const find = async () => ((await stripe(env, 'GET', 'promotion_codes?limit=1&code=' + encodeURIComponent(code))).data || [])[0];
-  let p = await find();
-  if (!p) {
-    const f = new URLSearchParams({ 'promotion[type]': 'coupon', 'promotion[coupon]': id, code, max_redemptions: '1', expires_at: String(c.redeem_by || until), 'metadata[payment]': pay });
-    try { p = await stripe(env, 'POST', 'promotion_codes', f, { 'Stripe-Version': STRIPE_CODES, 'Idempotency-Key': id + '-code' }); } catch (e) { p = await find(); if (!p) throw e; }
+  if (!row.made) await env.DB.prepare('UPDATE vouchers SET made = 1 WHERE session = ? AND item = ?').bind(s.id, g.n).run();
+  return { gift: g.n, amount: g.amount, name: g.name, code: row.code, used: !!(p && p.times_redeemed), active: !!(p && p.active),
+    expires: new Date(until * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) };
+}
+
+// After a full refund, stop the codes for that order from working.
+async function stopVouchers(env, id) {
+  const rows = (await env.DB.prepare('SELECT * FROM vouchers WHERE session = ? AND off = 0').bind(id).all()).results;
+  for (const r of rows) {
+    const p = await findCode(env, r.code);
+    if (p && p.active) await stripe(env, 'POST', 'promotion_codes/' + p.id, new URLSearchParams({ active: 'false' }));
+    await env.DB.prepare('UPDATE vouchers SET off = 1, made = 1 WHERE session = ? AND item = ?').bind(id, r.item).run();
   }
-  return { gift: g.n, amount: g.amount, name: g.name, code, used: !!p.times_redeemed, active: !!p.active,
-    expires: new Date((c.redeem_by || until) * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) };
+}
+// Anything but a clean payment waits for Kyle, who can issue the voucher from orders.html.
+async function voucherHeld(env, s) {
+  if (refundOf(s) === 'none') return false;
+  return !(await env.DB.prepare('SELECT 1 FROM vouchers WHERE session = ? AND released = 1').bind(s.id).first());
 }
 
 // The session with its payment, so a refund shows. If the Stripe key may not read payments, refunds come back unknown.
@@ -211,10 +240,15 @@ async function voucher(req, env, cors) {
   let s;
   try { s = await readSession(env, id); } catch (e) { return reply({ error: 'We couldn’t find that order' }, e.status === 404 ? 404 : 502, cors); }
   const all = giftsOf(s), mine = all.filter(g => g.amount);
-  const base = { expected: mine.length, otherGifts: all.filter(g => !g.voucher).length, vouchers: [] };
+  const on = vouchersOn(env) && s.created * 1000 >= vouchersFrom(env);
+  const base = { expected: mine.length, on, otherGifts: all.filter(g => !g.voucher).length, vouchers: [] };
   if (!settled(s)) return reply(Object.assign(base, { paid: false }), 200, cors);
-  if (refundOf(s) === 'full') return reply(Object.assign(base, { paid: true, refunded: true }), 200, cors);
+  if (!mine.length || !vouchersOn(env)) return reply(Object.assign(base, { paid: true }), 200, cors);
   try {
+    await vouchersDb(env);
+    if (refundOf(s) === 'full') { await stopVouchers(env, id); return reply(Object.assign(base, { paid: true, refunded: true }), 200, cors); }
+    if (!on) return reply(Object.assign(base, { paid: true }), 200, cors);
+    if (await voucherHeld(env, s)) return reply(Object.assign(base, { paid: true, held: true }), 200, cors);
     for (const g of mine) base.vouchers.push(await makeVoucher(env, s, g));
     return reply(Object.assign(base, { paid: true }), 200, cors);
   } catch (e) {
@@ -245,7 +279,7 @@ const PRINTS = {
   coaster: [['coaster', 'H-COAST-1PK']],
   card: [['card', 'CLASSIC-GRE-FEDR-7X5-BLA']]
 };
-const printsFor = g => PRINTS[g.code] || PRINTS[g.code.split('-')[0]] || null;
+const printsFor = g => (GIFT.test(g.code) ? PRINTS[g.code] || PRINTS[g.code.split('-')[0]] || null : null);
 const plain = v => String(v).toLowerCase().replace(/[^a-z0-9]/g, '');
 
 let orderTables = false;
@@ -340,7 +374,7 @@ function describe(s, row, files, who) {
   const status = refund === 'full' ? 'refunded' : !prints.length ? 'voucher' : row && row.status !== 'open' ? row.status
     : prints.every(g => g.parts && g.uploaded.length === g.parts.length) ? 'ready' : 'new';
   const warnings = [];
-  if (refund === 'unknown') warnings.push('Couldn’t check in Stripe whether this was refunded.');
+  if (refund === 'unknown') warnings.push('Couldn’t check in Stripe whether this was refunded. Give the checkout service’s Stripe key read access to PaymentIntents and Charges.');
   if (refund === 'part') warnings.push('Part of this payment has been refunded.');
   if (refund === 'disputed') warnings.push('The buyer has disputed this payment.');
   if (prints.some(g => !g.parts)) warnings.push('One of the gifts isn’t a product this page knows.');
@@ -350,6 +384,15 @@ function describe(s, row, files, who) {
     status, gifts, warnings, prodigi: row && row.prodigi_id || '', stage: row && row.stage || '', tracking: row && row.tracking || '', cost: row && row.cost || '', note: row && row.note || '' };
   if (who === 'owner') o.address = addressOf(s);
   return o;
+}
+
+// Mark the orders whose voucher is waiting for Kyle's say, as voucherHeld does for one.
+async function markHeld(env, sessions, out) {
+  if (!vouchersOn(env)) return out;
+  await vouchersDb(env);
+  const ok = new Set((await env.DB.prepare('SELECT DISTINCT session FROM vouchers WHERE released = 1').all()).results.map(r => r.session));
+  sessions.forEach((s, i) => { out[i].voucherHeld = giftsOf(s).some(g => g.amount) && s.created * 1000 >= vouchersFrom(env) && !['none', 'full'].includes(refundOf(s)) && !ok.has(s.id); });
+  return out;
 }
 
 const rowOf = (env, mode, id) => env.DB.prepare('SELECT * FROM print_orders WHERE session = ? AND mode = ?').bind(id, mode).first();
@@ -393,11 +436,16 @@ async function listOrders(env, mode, who, days) {
   const fresh = sessions.filter(s => !known.has(s.id) && giftsOf(s).some(g => !g.voucher)).slice(0, 8);
   await Promise.all(fresh.map(async s => {
     try {
-      const o = await already(env, s);
+      const o = await already(env, s, true);
       if (o) { await adopt(env, mode, s.id, o); rows.push(await rowOf(env, mode, s.id)); }
     } catch (e) { /* it stays in the list as new */ }
   }));
-  return sessions.map(s => describe(s, rows.find(r => r.session === s.id), files.filter(f => f.session === s.id), who));
+  if (vouchersOn(env)) {
+    await vouchersDb(env);
+    const live = new Set((await env.DB.prepare('SELECT DISTINCT session FROM vouchers WHERE off = 0').all()).results.map(r => r.session));
+    for (const s of sessions.filter(x => live.has(x.id) && refundOf(x) === 'full').slice(0, 4)) await stopVouchers(env, s.id).catch(e => console.error('voucher', e.message));
+  }
+  return markHeld(env, sessions, sessions.map(s => describe(s, rows.find(r => r.session === s.id), files.filter(f => f.session === s.id), who)));
 }
 
 // Everything needed to order: the choices in Prodigi's own words, the price, and Prodigi's checks on each file.
@@ -432,14 +480,26 @@ async function prepare(env, s, files) {
 }
 
 // An order already at Prodigi under this payment's reference, whether from here or placed by hand in the dashboard.
-async function already(env, s) {
-  const ref = merchantRef(s), r = await prodigi(env, 'GET', '/orders?limit=20&merchantReference=' + encodeURIComponent(ref));
-  return (r.data || []).find(o => o.merchantReference === ref && o.status !== 'cancelled' && o.status !== 'failed') || null;
+// It asks for the reference but doesn't rely on Prodigi filtering by it: every order since the payment is looked through,
+// and approving stops if that can't be finished. The list only looks at the first page, as a hint.
+async function already(env, s, hint) {
+  const ref = merchantRef(s), since = encodeURIComponent(new Date((s.created - 86400) * 1000).toISOString());
+  for (let page = 0, seen = 0; page < 20; page++) {
+    const r = await prodigi(env, 'GET', `/orders?limit=100&offset=${seen}&createdAfter=${since}&merchantReference=${encodeURIComponent(ref)}`), data = r.data;
+    if (!Array.isArray(data)) fail(502, 'Prodigi’s list of orders couldn’t be read, so nothing was ordered.');
+    const hit = data.find(o => o.merchantReference === ref && o.status !== 'cancelled' && o.status !== 'failed');
+    if (hit) return hit;
+    seen += data.length;
+    // Prodigi may hand back fewer than asked for, so only an empty page or its own total says this is the end.
+    if (hint || !data.length || (Number.isInteger(r.total) && seen >= r.total)) return null;
+  }
+  return fail(502, 'There are too many Prodigi orders to check this one isn’t there already, so nothing was ordered. Order it in the dashboard.');
 }
 const adopt = (env, mode, id, o) => setOrder(env, mode, id, 'ordered', { prodigi_id: String(o.id), stage: o.status, tracking: trackingOf(o) || null, cost: (o.totals && o.totals.total && o.totals.total.amount) || null });
 
 async function approve(env, mode, s, b) {
   const id = s.id;
+  if (!/^\d+(\.\d{1,2})?$/.test(String(b.total)) || typeof b.seen !== 'string') fail(400, 'The price you were shown is missing, so nothing was ordered. Reload the page.');
   if (refundOf(s) === 'full') fail(409, 'This payment has been refunded, so nothing was ordered.');
   const before = await already(env, s);
   if (before) { await adopt(env, mode, id, before); return 'This order was already at Prodigi, so nothing new was ordered.'; }
@@ -509,19 +569,27 @@ async function orders(req, env, cors, path) {
     if (!env.STRIPE_KEY) fail(503, 'The Stripe key isn’t set on the checkout service.');
     if (!mode) fail(503, 'The Prodigi key isn’t set on the checkout service (PRODIGI_KEY, starting live_ or sandbox_).');
     await ordersDb(env);
-    if (path === '/orders' && !post) return reply({ mode, orders: await listOrders(env, mode, who, Math.min(120, Math.max(1, +url.searchParams.get('days') || 30))) }, 200, cors);
+    if (path === '/orders' && !post) return reply({ mode, vouchers_from: vouchersOn(env) ? env.VOUCHERS_FROM : '', orders: await listOrders(env, mode, who, Math.min(120, Math.max(1, +url.searchParams.get('days') || 30))) }, 200, cors);
 
     const act = path.slice('/orders/'.length), b = post && act !== 'file' ? await req.json().catch(() => ({})) : {};
     const id = String(post && act !== 'file' ? b.session || '' : url.searchParams.get('session') || '');
     if (!SESSION.test(id)) fail(400, 'No order given');
-    const owners = ['one', 'approve', 'hold', 'done', 'reopen'];
+    const owners = ['one', 'approve', 'hold', 'done', 'reopen', 'voucher'];
     if (owners.includes(act) && who !== 'owner') fail(403, 'Only Kyle’s key can do that.');
     const s = await readSession(env, id);
     if (!settled(s)) fail(409, 'That order hasn’t been paid.');
     let message = '';
     if (act === 'file' && post) await upload(req, env, mode, s, url);
     else if (act === 'approve' && post) message = await approve(env, mode, s, b);
-    else if (['hold', 'done', 'reopen'].includes(act) && post) {
+    else if (act === 'voucher' && post) {
+      const mine = giftsOf(s).filter(g => g.amount);
+      if (!vouchersOn(env) || s.created * 1000 < vouchersFrom(env)) fail(409, 'Vouchers for this order are made by hand.');
+      if (!mine.length || refundOf(s) === 'full') fail(409, 'There’s no voucher to issue for this order.');
+      await vouchersDb(env);
+      for (const g of mine) { await voucherRow(env, s, g); await makeVoucher(env, s, g); }
+      await env.DB.prepare('UPDATE vouchers SET released = 1 WHERE session = ?').bind(id).run();
+      message = 'Voucher issued. The buyer’s thank-you page shows it, and the nightly run can email it.';
+    } else if (['hold', 'done', 'reopen'].includes(act) && post) {
       // Only an order nobody has started placing can be moved by hand; "done" also clears one whose outcome was unclear.
       await env.DB.prepare("INSERT OR IGNORE INTO print_orders (session, mode, status, updated) VALUES (?, ?, 'open', ?)").bind(id, mode, Date.now()).run();
       const from = { hold: "'open'", done: "'open','held','unsure','ordering'", reopen: "'held','done'" }[act], to = { hold: 'held', done: 'done', reopen: 'open' }[act];
@@ -529,7 +597,7 @@ async function orders(req, env, cors, path) {
       if (!r.meta.changes) fail(409, 'This order has moved on. Reload the page.');
     } else if (!(act === 'one' && !post)) fail(404, 'Not found');
 
-    const row = await rowOf(env, mode, id), files = await filesOf(env, mode, id), order = describe(s, row, files, who), out = { mode, message, order };
+    const row = await rowOf(env, mode, id), files = await filesOf(env, mode, id), [order] = await markHeld(env, [s], [describe(s, row, files, who)]), out = { mode, message, order };
     // An order whose placing was cut off is free to try again after five minutes; approving looks for it at Prodigi first.
     if (order.status === 'ordering' && Date.now() - row.updated > 3e5) { await env.DB.prepare("UPDATE print_orders SET status = 'unsure' WHERE session = ? AND mode = ? AND status = 'ordering'").bind(id, mode).run(); order.status = 'unsure'; }
     if (act === 'one' && ['ready', 'unsure'].includes(order.status)) {
@@ -555,7 +623,7 @@ export default {
     if (path === '/voucher') return req.method === 'GET' ? voucher(req, env, cors) : reply({ error: 'GET only' }, 405, cors);
     if (path === '/orders' || path.startsWith('/orders/')) return orders(req, env, cors, path);
     if (path === '/funnel') return req.method === 'GET' ? funnel(req, env, cors) : reply({ error: 'GET only' }, 405, cors);
-    if (req.method === 'GET') return reply({ ok: true, ready: !!env.STRIPE_KEY, counting: !!env.DB, vouchers: !!env.STRIPE_KEY, printing: env.DB && env.RUN_KEY && env.OWNER_KEY ? prodigiMode(env) : '' }, 200, cors);
+    if (req.method === 'GET') return reply({ ok: true, ready: !!env.STRIPE_KEY, counting: !!env.DB, vouchers: vouchersOn(env), printing: env.DB && env.RUN_KEY && env.OWNER_KEY ? prodigiMode(env) : '' }, 200, cors);
     if (req.method !== 'POST') return reply({ error: 'POST only' }, 405, cors);
     if (!env.STRIPE_KEY) return reply({ error: 'Checkout is not switched on yet' }, 503, cors);
 
@@ -576,7 +644,7 @@ export default {
     for (let i = 0; i < items.length; i++) {
       const it = items[i] || {}, price = PRICES[it.product], ref = String(it.ref || '');
       if (!price) return reply({ error: 'That gift isn’t on sale yet: ' + it.product }, 400, cors);
-      if (!REF.test(ref) || (ref.split('_')[2] + '-').indexOf(it.product + '-') !== 0) return reply({ error: 'Something’s wrong with gift ' + (i + 1) }, 400, cors);
+      if (!REF.test(ref) || productOf(ref.split('_')[2]) !== it.product) return reply({ error: 'Something’s wrong with gift ' + (i + 1) }, 400, cors);
       f.set(`line_items[${i}][price]`, price);
       f.set(`line_items[${i}][quantity]`, '1');
       f.set(`metadata[item_${i + 1}]`, ref);

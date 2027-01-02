@@ -111,8 +111,9 @@ try {
         var go = function () { show(d); };
         fonts.then(go, go); return;
       }
-      if (!d.expected || d.refunded) { box.hidden = true; return; }
-      if (tries++ < 4) { box.hidden = false; box.textContent = 'Making your voucher…'; setTimeout(ask, 2500); } else { box.hidden = false; box.textContent = 'Your voucher is taking longer than usual. We’ll email it to you, usually by the next morning.'; }
+      if (!d.expected || !d.on || d.refunded) { box.hidden = true; return; }
+      if (d.held) { tries = 9; }
+      if (tries++ < 4) { box.hidden = false; box.textContent = 'Making your voucher…'; setTimeout(ask, 2500); } else { box.hidden = false; box.textContent = 'Your voucher isn’t ready yet. We’ll email it to you, usually by the next morning.'; }
     }).catch(function () { box.hidden = true; });
   }
   ask();

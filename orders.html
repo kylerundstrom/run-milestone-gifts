@@ -100,22 +100,23 @@ function product(code) {
 const STAGES = { draft: 'needs fixing in Prodigi', on_hold: 'on hold at Prodigi', failed: 'failed at Prodigi', cancelled: 'cancelled at Prodigi', pending_submission: 'sent to Prodigi', submitted: 'sent to Prodigi', paused: 'waiting to print', in_production: 'printing', partially_shipped: 'partly posted', shipped: 'posted', completed: 'finished' };
 const GROUPS = [
   ['Ready for you', o => ['ready', 'unsure', 'ordering'].includes(o.status)],
-  ['Needs attention', o => o.status === 'ordered' && ['draft', 'on_hold', 'failed', 'cancelled'].includes(o.stage)],
+  ['Needs attention', o => o.voucherHeld || (o.status === 'ordered' && ['draft', 'on_hold', 'failed', 'cancelled'].includes(o.stage))],
   ['Being prepared', o => ['new', 'held'].includes(o.status)],
-  ['With Prodigi', o => o.status === 'ordered' && !['draft', 'on_hold', 'failed', 'cancelled'].includes(o.stage)],
+  ['With Prodigi', o => o.status === 'ordered'],
   ['Nothing to print', o => ['voucher', 'done', 'refunded'].includes(o.status)]
-];
+];   // an order goes under the first heading it fits
 function line(o) {
   if (o.status === 'ordered') return esc(STAGES[o.stage] || o.stage || 'sent to Prodigi') + (o.cost ? ' · cost £' + esc(o.cost) : '') + ' · <a href="https://dashboard.prodigi.com/" target="_blank" rel="noopener">Prodigi ' + esc(o.prodigi) + '</a>'
     + o.tracking.split(' ').filter(Boolean).map(t => /^https?:\/\//.test(t) ? ' · <a href="' + esc(t) + '" target="_blank" rel="noopener">tracking</a>' : ' · tracking ' + esc(t)).join('');
-  return esc({ new: 'The nightly run hasn’t made the print files yet.', held: 'You stopped this one. The nightly run will make new files.', voucher: 'Voucher only. The buyer gets it on the thank-you page.', done: 'Marked as dealt with by hand.', refunded: 'Refunded.', ready: 'Waiting for you to approve.', unsure: 'Not clear whether this went through. Look again to find out.', ordering: 'Being placed now.' }[o.status] || o.status);
+  return esc({ new: 'The nightly run hasn’t made the print files yet.', held: 'You stopped this one. The nightly run will make new files.', voucher: 'Voucher only.', done: 'Marked as dealt with by hand.', refunded: 'Refunded.', ready: 'Waiting for you to approve.', unsure: 'Not clear whether this went through. Look again to find out.', ordering: 'Being placed now.' }[o.status] || o.status);
 }
 function card(o) {
   return `<div class="card" id="o-${esc(o.session)}" data-s="${esc(o.session)}">
     <div class="top"><h3>${o.gifts.map(g => esc(product(g.product)) + ' for ' + esc(g.name || '?')).join('<br>')}</h3><span>${gbp(o.paid)}</span></div>
     <p class="sub">${esc(o.buyer)} · ${day(o.created)}</p><p>${line(o)}</p>${o.note ? `<p class="warn">${esc(o.note)}</p>` : ''}
+    ${o.voucherHeld ? `<p class="warn">The voucher hasn’t been issued. ${esc(o.warnings.join(' '))}</p>` : ''}
     <div data-open></div>
-    <div class="row" data-acts>${['ready', 'unsure', 'ordering'].includes(o.status) ? '<button class="btn" data-do="one">Look and approve</button>' : ''}${o.status === 'new' ? '<button class="btn quiet" data-do="done">I’ve dealt with this by hand</button>' : ''}${['held', 'done'].includes(o.status) ? '<button class="btn quiet" data-do="reopen">Put it back in the queue</button>' : ''}</div>
+    <div class="row" data-acts>${['ready', 'unsure', 'ordering'].includes(o.status) ? '<button class="btn" data-do="one">Look and approve</button>' : ''}${o.status === 'new' ? '<button class="btn quiet" data-do="done">I’ve dealt with this by hand</button>' : ''}${o.voucherHeld ? '<button class="btn quiet" data-do="voucher">Issue the voucher anyway</button>' : ''}${['held', 'done'].includes(o.status) ? '<button class="btn quiet" data-do="reopen">Put it back in the queue</button>' : ''}</div>
   </div>`;
 }
 function detail(d) {
@@ -142,7 +143,7 @@ async function load(then) {
   try {
     const d = await call('?days=60');
     $('#signin').hidden = true; $('#foot').hidden = false; $('#practice').hidden = d.mode === 'live';
-    $('#list').innerHTML = GROUPS.map(([title, test]) => { const some = d.orders.filter(test); return some.length ? `<h2>${title}</h2>` + some.map(card).join('') : ''; }).join('') || '<div class="card"><p>No orders in the last 60 days.</p></div>';
+    $('#list').innerHTML = GROUPS.map(([title], i) => { const some = d.orders.filter(o => GROUPS.findIndex(g => g[1](o)) === i); return some.length ? `<h2>${title}</h2>` + some.map(card).join('') : ''; }).join('') || '<div class="card"><p>No orders in the last 60 days.</p></div>';
     say(then || '');
     const want = location.hash.slice(1), el = want && !then && document.getElementById('o-' + want);
     if (el) { el.scrollIntoView(); const b = el.querySelector('[data-do="one"]'); if (b) b.click(); }

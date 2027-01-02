@@ -174,11 +174,29 @@ async ([text, ref, exact, head, layout, word]) => {
     ref, note, product: pr.label, design: isPanel(pr.id) ? DESIGN_NAMES[curView()] : null, colour: skin,
     design_in_ref: isPanel(pr.id) ? (parts[2].split('-')[1] || null) : null, design_drawn: isPanel(pr.id) ? curView() : null,
     covers: current.year || 'whole career', year_in_ref: +parts[4] || null, name_on_print: name, name_on_results: parsedName,
-    id_in_ref: refId, id_on_results: p.id || null, finishes: runs, first: dates[0] || null, last: dates[dates.length - 1] || null,
+    id_in_ref: refId, id_on_results: p.id || null, venues: [...new Set(state.data.runs.map(r => r.event))], finishes: runs, first: dates[0] || null, last: dates[dates.length - 1] || null,
     files
   };
 }
 """
+
+
+def is_id(runner):
+    import re
+    return bool(re.fullmatch(r'A?\d{2,9}', str(runner or ''), re.I))
+
+
+def been_to(home, venues):
+    """Whether one of the venues is the home parkrun in the reference, which is what the buyer typed with hyphens for spaces."""
+    import re, unicodedata
+    def key(v):
+        t = ''.join(c for c in unicodedata.normalize('NFD', str(v or '')) if not unicodedata.combining(c)).lower()
+        return re.sub(r'-?parkrun$', '', re.sub(r'[^a-z0-9]+', '-', t).strip('-')[:60])
+    return bool(key(home)) and key(home) in {key(v) for v in venues}
+
+
+def home_warning(home):
+    return f"The buyer gave {str(home).replace('-', ' ')} as the home parkrun, but these results have no finish there."
 
 
 def main():
@@ -230,7 +248,11 @@ def main():
     if res.get('error'):
         print(res['error']); sys.exit(1)
     checks = []
-    if not voucher and res['id_on_results'] and res['id_in_ref'].upper().lstrip('A') != str(res['id_on_results']).upper().lstrip('A'):
+    # An order gives either the runner's parkrun ID or, more often, their home parkrun.
+    has_id = not voucher and is_id(res['id_in_ref'])
+    if not voucher and not has_id and not been_to(res['id_in_ref'], res['venues']):
+        checks.append(home_warning(res['id_in_ref']))
+    if has_id and res['id_on_results'] and res['id_in_ref'].upper().lstrip('A') != str(res['id_on_results']).upper().lstrip('A'):
         checks.append(f"The order says parkrun ID {res['id_in_ref']} but these results are for {res['id_on_results']}.")
     def words(v):  # letters only, accents off, split on anything else: "Anne-Marie O'BRIEN" -> anne, marie, o, brien
         import re, unicodedata

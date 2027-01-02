@@ -1,6 +1,10 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFile } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { start, OWNER, RUN } from './standin.mjs';
 
 const open = [];
@@ -9,7 +13,7 @@ after(() => Promise.all(open.map(m => m.dispose())));
 const POSTER = 'id_A1234567_poster_dark_all_Sam-Taylor';
 
 test('a paid voucher gets one code, however often and however fast it is asked for', async () => {
-  const x = await shop({ noDb: true }), s = x.order(['id_gift_voucher-30_light_all_Sam-Taylor', 'id_gift_voucher-50_light_all_Jo']);
+  const x = await shop(), s = x.order(['id_gift_voucher-30_light_all_Sam-Taylor', 'id_gift_voucher-50_light_all_Jo']);
   const all = await Promise.all(Array.from({ length: 6 }, () => x.call('/voucher?session=' + s.id)));
   for (const r of all) assert.deepEqual(r.vouchers.map(v => v.code), all[0].vouchers.map(v => v.code));
   assert.equal(x.st.promos.length, 2);
@@ -21,7 +25,7 @@ test('a paid voucher gets one code, however often and however fast it is asked f
 });
 
 test('no voucher without payment, after a refund, or from a payment link’s editable reference', async () => {
-  const x = await shop({ noDb: true }), V = 'id_gift_voucher-50_light_all_Sam';
+  const x = await shop(), V = 'id_gift_voucher-50_light_all_Sam';
   for (const s of [x.order([V], { session: { payment_status: 'unpaid' } }), x.order([V], { session: { status: 'open', payment_status: 'unpaid' } }),
     x.order([V], { session: { payment_intent: { id: 'pi_r', latest_charge: { refunded: true } } } }), x.order([V], { link: true }), x.order(['id_gift_voucher-500_light_all_Sam'])]) {
     assert.deepEqual((await x.call('/voucher?session=' + s.id)).vouchers, []);
@@ -31,10 +35,90 @@ test('no voucher without payment, after a refund, or from a payment link’s edi
 });
 
 test('a voucher that was switched off after a refund is not replaced', async () => {
-  const x = await shop({ noDb: true }), s = x.order(['id_gift_voucher-30_light_all_Sam']);
+  const x = await shop(), s = x.order(['id_gift_voucher-30_light_all_Sam']);
   await x.call('/voucher?session=' + s.id); x.st.promos[0].active = false;
   const r = await x.call('/voucher?session=' + s.id);
   assert.equal(r.vouchers[0].active, false); assert.equal(x.st.promos.length, 1);
+});
+
+test('codes start at the switch-on time, and not before one is set', async () => {
+  const V = 'id_gift_voucher-30_light_all_Sam';
+  for (const from of ['', 'soon', new Date(Date.now() - 60e3).toISOString()]) {      // test orders are an hour old
+    const x = await shop({ env: { VOUCHERS_FROM: from } }), s = x.order([V]), r = await x.call('/voucher?session=' + s.id);
+    assert.deepEqual([r.status, r.on, r.vouchers], [200, false, []]);
+    assert.equal(Object.keys(x.st.coupons).length + x.st.promos.length, 0);
+    assert.equal((await x.call('/orders/voucher', { key: OWNER, body: { session: s.id } })).status, 409);
+  }
+});
+
+test('a full refund switches the code off, from the voucher page or the order list', async () => {
+  const x = await shop();
+  for (const see of [s => x.call('/voucher?session=' + s.id), () => x.call('/orders', { key: RUN })]) {
+    const s = x.order(['id_gift_voucher-30_light_all_Sam']); await x.call('/voucher?session=' + s.id);
+    const p = x.st.promos.at(-1); assert.equal(p.active, true);
+    s.payment_intent.latest_charge.refunded = true; await see(s);
+    assert.equal(p.active, false);
+    assert.deepEqual((await x.call('/voucher?session=' + s.id)).vouchers, []);
+  }
+});
+
+test('a part refund, a dispute or an unknown refund holds the voucher until Kyle issues it', async () => {
+  const x = await shop(), V = 'id_gift_voucher-50_light_all_Sam';
+  for (const charge of [{ refunded: false, amount_refunded: 5000 }, { refunded: false, disputed: true }, null]) {
+    const s = x.order([V, 'id_A1_mug_dark_all_Sam'], { session: { payment_intent: charge ? { id: 'pi_h', latest_charge: charge } : 'pi_h' } }), before = x.st.promos.length;
+    const r = await x.call('/voucher?session=' + s.id); assert.deepEqual([r.held, r.vouchers], [true, []]);
+    assert.equal(x.st.promos.length, before);
+    assert.equal((await x.call('/orders', { key: RUN })).orders.find(o => o.session === s.id).voucherHeld, true);
+    assert.equal((await x.call('/orders/voucher', { key: RUN, body: { session: s.id } })).status, 403);
+    assert.equal((await x.call('/orders/voucher', { key: OWNER, body: { session: s.id } })).order.voucherHeld, false);
+    assert.equal((await x.call('/voucher?session=' + s.id)).vouchers.length, 1);
+  }
+});
+
+test('a voucher deleted in Stripe is not made again', async () => {
+  const x = await shop(), s = x.order(['id_gift_voucher-30_light_all_Sam']), first = (await x.call('/voucher?session=' + s.id)).vouchers[0].code;
+  x.st.coupons = {}; x.st.promos.length = 0;
+  const r = await x.call('/voucher?session=' + s.id);
+  assert.deepEqual([r.vouchers[0].code, r.vouchers[0].active], [first, false]);
+  assert.equal(Object.keys(x.st.coupons).length + x.st.promos.length, 0);
+});
+
+test('checkout takes only the exact products the shop sells, at their own price', async () => {
+  const x = await shop(), buy = (product, code) => x.call('/', { body: { items: [{ product, ref: `id_A1_${code}_dark_all_Sam` }] } });
+  for (const [p, c] of [['framed-a4', 'framed-a4-x'], ['framed', 'framed-a4'], ['framed-a4', 'framed'], ['mug', 'mug-x'], ['tee-stats', 'tee-map-M'], ['tee-stats', 'tee-stats'], ['voucher-30', 'voucher-30-50'], ['voucher-30', 'voucher-50'], ['card', 'card-x']]) assert.equal((await buy(p, c)).status, 400, c);
+  for (const [p, c] of [['poster', 'poster'], ['challenge', 'challenge'], ['mug', 'mug'], ['both', 'both'], ['framed', 'framed'], ['framed-a4', 'framed-a4'], ['tee-stats', 'tee-stats-XXL'], ['tote-map', 'tote-map'], ['coaster', 'coaster-number'], ['card', 'card-stats'], ['voucher-50', 'voucher-50']]) assert.equal((await buy(p, c)).status, 200, c);
+  const s = x.order(['id_A1_framed-a4-x_dark_all_Sam']);
+  assert.equal((await x.send(s, 1, 'framed-a3')).status, 400);
+});
+
+test('a hand-placed order is found however far down Prodigi’s list it is', async () => {
+  for (const pageCap of [100, 20]) {
+    const x = await shop(), s = x.order([POSTER]); await x.send(s, 1, 'poster'); const seen = await x.look(s);
+    Object.assign(x.st, { ignoreFilter: true, pageCap });
+    x.st.orders = Array.from({ length: 230 }, (_, i) => ({ id: String(100 + i), merchantReference: 'other-' + i, status: 'shipped' })).concat({ id: '99', merchantReference: 'pi_1', status: 'in_production' });
+    const r = await x.approve(s, seen); assert.equal(r.order.prodigi, '99'); assert.equal(x.placed().length, 0);
+  }
+});
+
+test('approving without the price or files that were shown orders nothing', async () => {
+  const x = await shop(), s = x.order([POSTER]); await x.send(s, 1, 'poster'); const seen = await x.look(s);
+  for (const bad of [{ total: undefined }, { total: null }, { total: '' }, { total: 'abc' }, { total: 'Infinity' }, { seen: undefined }]) assert.equal((await x.approve(s, seen, bad)).status, 400);
+  assert.equal(x.placed().length, 0);
+});
+
+test('an order with a home parkrun: no false warning, and a real one when they never ran there', async () => {
+  const x = await shop(), dir = mkdtempSync(join(tmpdir(), 'rmg-')), tool = fileURLToPath(new URL('../../tools/orders.py', import.meta.url));
+  writeFileSync(join(dir, 'a-poster-dark-career-print.png'), 'x');
+  const go = async (home, made, results = 'A1234567') => {
+    const s = x.order([`id_${home}_poster_dark_all_Sam`]);
+    writeFileSync(join(dir, 'summary.json'), JSON.stringify({ ref: `id_${made}_poster_dark_all_Sam`, id_on_results: results, venues: ['Bushy Park', 'York'], checks: [], files: [{ print: 'a-poster-dark-career-print.png' }] }));
+    const r = await new Promise(ok => execFile('python3', ['-I', tool, 'send', '--session', s.id, '--gift', '1', '--out', dir], { env: { ...process.env, RMG_API: x.base, RMG_RUN_KEY: RUN } }, (e, out, err) => ok(e ? 'refused ' + err : out)));
+    return [/ready/.test(r), (await x.call('/orders', { key: RUN })).orders.find(o => o.session === s.id).warnings];
+  };
+  assert.deepEqual(await go('Bushy-Park', 'A1234567'), [true, []]);
+  const [ok, warnings] = await go('Poole', 'A1234567'); assert.ok(ok); assert.match(warnings.join(), /Poole.*no finish there/);
+  assert.deepEqual(await go('Bushy-Park', 'A1234567', 'A7654321'), [false, []]);
+  assert.deepEqual(await go('A1111111', 'A1234567'), [false, []]);
 });
 
 test('the order list and its actions need the right key, and the run’s key cannot approve', async () => {

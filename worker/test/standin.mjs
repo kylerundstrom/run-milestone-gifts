@@ -15,7 +15,7 @@ const VARIANTS = {
 };
 
 export async function start(opts = {}) {
-  const st = { sessions: {}, coupons: {}, promos: [], orders: [], assets: {}, keys: {}, calls: [], price: '13.20', orderFails: null, denyPayments: false, validate: { valid: true, status: 'valid', issues: [] }, slow: 0 };
+  const st = { sessions: {}, coupons: {}, promos: [], orders: [], assets: {}, keys: {}, calls: [], price: '13.20', orderFails: null, denyPayments: false, ignoreFilter: false, pageCap: 100, validate: { valid: true, status: 'valid', issues: [] }, slow: 0 };
   let n = 0;
   async function outbound(req) {
     const u = new URL(req.url), p = u.pathname, body = req.method === 'GET' ? null : p.startsWith('/v5/assets/uploads') ? new Uint8Array(await req.arrayBuffer()) : await req.text();
@@ -30,8 +30,9 @@ export async function start(opts = {}) {
       if ((m = /^\/v1\/coupons\/(.+)$/.exec(p))) return st.coupons[m[1]] ? json(st.coupons[m[1]]) : err(404, 'No such coupon');
       if (p === '/v1/coupons') {
         const id = f.get('id'); if (st.coupons[id]) return err(400, 'Coupon already exists');
-        return json(st.coupons[id] = { id, name: f.get('name'), amount_off: +f.get('amount_off'), currency: f.get('currency'), max_redemptions: +f.get('max_redemptions'), redeem_by: +f.get('redeem_by'), metadata: { code: f.get('metadata[code]'), payment: f.get('metadata[payment]') } });
+        return json(st.coupons[id] = { id, name: f.get('name'), amount_off: +f.get('amount_off'), currency: f.get('currency'), max_redemptions: +f.get('max_redemptions'), redeem_by: +f.get('redeem_by'), metadata: { payment: f.get('metadata[payment]') } });
       }
+      if ((m = /^\/v1\/promotion_codes\/(.+)$/.exec(p))) { const x = st.promos.find(q => q.id === m[1]); x.active = f.get('active') !== 'false'; return json(x); }
       if (p === '/v1/promotion_codes' && req.method === 'GET') return json({ data: st.promos.filter(x => x.code === u.searchParams.get('code') && (!u.searchParams.get('active') || x.active)) });
       if (p === '/v1/promotion_codes') {
         if (!f.get('promotion[coupon]') || req.headers.get('stripe-version') !== '2025-09-30.clover') return err(400, 'Received unknown parameter: promotion');
@@ -49,7 +50,10 @@ export async function start(opts = {}) {
       if ((m = /^\/v5\/assets\/uploads\/tok(\d+)$/.exec(p))) { if (body.length !== +m[1]) return err(400, 'Size mismatch'); const id = 'ast_' + ++n; st.assets[id] = body; return json({ data: { id, status: 'processing' } }, 201); }
       if ((m = /^\/v5\/assets\/([^/]+)\/validate$/.exec(p))) return json({ data: st.validate });
       if ((m = /^\/v5\/assets\/([^/]+)$/.exec(p))) return st.assets[m[1]] ? json({ data: { id: m[1], status: 'ready', url: 'https://files.example/' + m[1] + '.png', dimensions: { widthPx: 1, heightPx: 1 } } }) : err(404, 'No asset');
-      if (p === '/v5/orders' && req.method === 'GET') return json({ data: st.orders.filter(o => o.merchantReference === u.searchParams.get('merchantReference')) });
+      if (p === '/v5/orders' && req.method === 'GET') {
+        const q = u.searchParams, all = st.orders.filter(o => st.ignoreFilter || o.merchantReference === q.get('merchantReference')), at = +q.get('offset') || 0;
+        return json({ data: all.slice(at, at + Math.min(+q.get('limit') || 20, st.pageCap)), total: all.length });
+      }
       if (p === '/v5/orders') {
         if (st.slow) await new Promise(r => setTimeout(r, st.slow));
         const f = st.orderFails; st.orderFails = null;
@@ -65,7 +69,7 @@ export async function start(opts = {}) {
   }
   const mf = new Miniflare({
     modules: true, script: readFileSync(new URL('../checkout.js', import.meta.url), 'utf8'), compatibilityDate: '2026-01-01', d1Databases: opts.noDb ? [] : { DB: 'test' }, outboundService: outbound, port: opts.port || 0,
-    bindings: Object.assign({ STRIPE_KEY: 'rk_test', PRODIGI_KEY: 'live_x', OWNER_KEY: OWNER, RUN_KEY: RUN }, opts.env)
+    bindings: Object.assign({ STRIPE_KEY: 'rk_test', PRODIGI_KEY: 'live_x', OWNER_KEY: OWNER, RUN_KEY: RUN, VOUCHERS_FROM: '2026-01-01T00:00:00Z' }, opts.env)
   });
   const base = String(await mf.ready).replace(/\/$/, '');
   const call = async (path, o = {}) => {
