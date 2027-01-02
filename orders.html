@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Orders | Run Milestone Gifts</title>
+<!-- Kyle's order page: look at each print and approve it, which orders it from Prodigi through the checkout service
+     (worker/checkout.js, /orders). It shows nothing without the secret OWNER_KEY, and isn't linked from the shop. -->
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme: light; --ground: #F1F4EE; --panel: #FFFFFF; --ink: #12211B; --ink-2: #4B5B53; --line: #D3D9D0; --hi: #DDF235; --on-hi: #12211B; --link: #0A6B49; --bad: #B3261E; --warn: #8A5A00;
+  --display: 'Barlow Condensed', 'Arial Narrow', 'Helvetica Neue', sans-serif; --body: 'Barlow', 'Helvetica Neue', Arial, sans-serif; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --ground: #0E1713; --panel: #16221C; --ink: #EEF2EA; --ink-2: #A7B4AB; --line: #2B3A33; --link: #7FD9AE; --bad: #FF8A80; --warn: #F2C14E; } }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 17px/1.5 var(--body); overflow-wrap: anywhere; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 20px 16px 70px; }
+h1 { font: 700 38px/1.05 var(--display); text-transform: uppercase; margin: 8px 0 4px; }
+h2 { font: 700 24px/1.15 var(--display); text-transform: uppercase; margin: 30px 0 4px; }
+h3 { font: 700 23px/1.15 var(--display); margin: 0; }
+p { margin: 6px 0; }
+a { color: var(--link); }
+.sub { color: var(--ink-2); font-size: 15px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-top: 12px; }
+.top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.banner { border-left: 6px solid var(--hi); }
+.banner.err { border-left-color: var(--bad); }
+.top > span { white-space: nowrap; }
+.btn { font: 600 17px/1.2 var(--body); min-height: 50px; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--ink); background: var(--ink); color: var(--ground); cursor: pointer; }
+.btn.go { width: 100%; background: var(--hi); border-color: var(--hi); color: var(--on-hi); font-size: 19px; }
+.btn.quiet { background: transparent; color: var(--ink); min-height: 44px; font-size: 15px; }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+input[type=password], input[type=text], textarea { font: inherit; width: 100%; min-height: 48px; padding: 9px 11px; border: 1px solid var(--ink-2); border-radius: 8px; background: var(--ground); color: var(--ink); }
+label { display: block; font-weight: 600; margin-top: 8px; }
+label.tick { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; margin: 12px 0; }
+label.tick input { width: 24px; height: 24px; flex: none; margin: 1px 0 0; }
+.print { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.pic { display: block; border: 1px solid var(--line); border-radius: 8px; padding: 10px; text-align: center; margin: 8px 0; background: #fff; }
+.pic.dark { background: #1B1C1F; }
+.pic img { max-width: 100%; max-height: 460px; display: inline-block; }
+.warn { color: var(--warn); font-weight: 600; }
+.bad { color: var(--bad); font-weight: 600; }
+ul { margin: 6px 0; padding-left: 20px; }
+code { font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Orders</h1>
+  <div id="status" class="card banner" role="status" hidden></div>
+  <div id="practice" class="card banner" hidden><strong>Practice mode.</strong> The checkout service has Prodigi’s sandbox key, so approving here prints nothing and costs nothing.</div>
+
+  <form id="signin" class="card" hidden>
+    <label for="key">Your owner key</label>
+    <input type="password" id="key" autocomplete="current-password">
+    <p class="sub">The OWNER_KEY secret from the checkout service. This device remembers it.</p>
+    <div class="row"><button class="btn">Open orders</button></div>
+    <details style="margin-top:14px"><summary>First time? Make the two keys</summary>
+      <p class="sub">These are made on this device and aren’t sent anywhere. Copy each into Cloudflare as a secret with that name. Keep OWNER_KEY to yourself: it can place orders. RUN_KEY only lets the nightly run upload print files.</p>
+      <div class="row"><button class="btn quiet" type="button" id="make">Make keys</button></div>
+      <div id="made" hidden><label>OWNER_KEY <input type="text" id="k-owner" readonly></label><label>RUN_KEY <input type="text" id="k-run" readonly></label></div>
+    </details>
+  </form>
+
+  <div id="list"></div>
+  <p class="row" id="foot" hidden><button class="btn quiet" id="reload" type="button">Reload</button><button class="btn quiet" id="forget" type="button">Forget the key on this device</button></p>
+</div>
+<script>
+const API = 'https://hello-world-noisy-brook-c2cb.kyle-rundstrom.workers.dev/orders';
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const gbp = p => '£' + (p / 100).toFixed(2);
+const day = t => new Date(t * 1000).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+const KEY = 'rmg-owner-key';
+let key = '', opened = {};
+try { key = localStorage.getItem(KEY) || ''; } catch (e) { /* asks each time */ }
+
+function say(text, bad) { const el = $('#status'); el.hidden = !text; el.classList.toggle('err', !!bad); el.textContent = text || ''; }
+async function call(path, body) {
+  let r;
+  try { r = await fetch(API + path, { method: body ? 'POST' : 'GET', headers: Object.assign({ Authorization: 'Bearer ' + key }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined }); } catch (e) { throw new Error('Couldn’t reach the checkout service. Check your connection, then reload to see where the order stands.'); }
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) { signin(); throw new Error('That key isn’t right.'); }
+  if (!r.ok) throw new Error(d.error || 'The checkout service answered ' + r.status + '.');
+  return d;
+}
+function signin() { $('#signin').hidden = false; $('#foot').hidden = true; $('#list').innerHTML = ''; }
+
+const NAMES = { poster: 'A3 poster', challenge: 'Challenge poster', mug: 'Mug', both: 'Poster + mug set', framed: 'Framed A3 poster', 'framed-a4': 'Framed A4 poster', tee: 'T-shirt', tote: 'Tote bag', coaster: 'Coaster', card: 'Card', voucher: 'Gift voucher' };
+const DESIGN = { stats: 'key stats', map: 'tour', number: 'varsity' };
+function product(code) {
+  if (NAMES[code]) return NAMES[code];
+  const [a, b, c] = code.split('-');
+  return (NAMES[a] || code) + (a === 'voucher' ? ' £' + b : (b ? ', ' + (DESIGN[b] || b) : '') + (c ? ', size ' + c : ''));
+}
+const STAGES = { draft: 'needs fixing in Prodigi', on_hold: 'on hold at Prodigi', failed: 'failed at Prodigi', cancelled: 'cancelled at Prodigi', pending_submission: 'sent to Prodigi', submitted: 'sent to Prodigi', paused: 'waiting to print', in_production: 'printing', partially_shipped: 'partly posted', shipped: 'posted', completed: 'finished' };
+const GROUPS = [
+  ['Ready for you', o => ['ready', 'unsure', 'ordering'].includes(o.status)],
+  ['Needs attention', o => o.status === 'ordered' && ['draft', 'on_hold', 'failed', 'cancelled'].includes(o.stage)],
+  ['Being prepared', o => ['new', 'held'].includes(o.status)],
+  ['With Prodigi', o => o.status === 'ordered' && !['draft', 'on_hold', 'failed', 'cancelled'].includes(o.stage)],
+  ['Nothing to print', o => ['voucher', 'done', 'refunded'].includes(o.status)]
+];
+function line(o) {
+  if (o.status === 'ordered') return esc(STAGES[o.stage] || o.stage || 'sent to Prodigi') + (o.cost ? ' · cost £' + esc(o.cost) : '') + ' · <a href="https://dashboard.prodigi.com/" target="_blank" rel="noopener">Prodigi ' + esc(o.prodigi) + '</a>'
+    + o.tracking.split(' ').filter(Boolean).map(t => /^https?:\/\//.test(t) ? ' · <a href="' + esc(t) + '" target="_blank" rel="noopener">tracking</a>' : ' · tracking ' + esc(t)).join('');
+  return esc({ new: 'The nightly run hasn’t made the print files yet.', held: 'You stopped this one. The nightly run will make new files.', voucher: 'Voucher only. The buyer gets it on the thank-you page.', done: 'Marked as dealt with by hand.', refunded: 'Refunded.', ready: 'Waiting for you to approve.', unsure: 'Not clear whether this went through. Look again to find out.', ordering: 'Being placed now.' }[o.status] || o.status);
+}
+function card(o) {
+  return `<div class="card" id="o-${esc(o.session)}" data-s="${esc(o.session)}">
+    <div class="top"><h3>${o.gifts.map(g => esc(product(g.product)) + ' for ' + esc(g.name || '?')).join('<br>')}</h3><span>${gbp(o.paid)}</span></div>
+    <p class="sub">${esc(o.buyer)} · ${day(o.created)}</p><p>${line(o)}</p>${o.note ? `<p class="warn">${esc(o.note)}</p>` : ''}
+    <div data-open></div>
+    <div class="row" data-acts>${['ready', 'unsure', 'ordering'].includes(o.status) ? '<button class="btn" data-do="one">Look and approve</button>' : ''}${o.status === 'new' ? '<button class="btn quiet" data-do="done">I’ve dealt with this by hand</button>' : ''}${['held', 'done'].includes(o.status) ? '<button class="btn quiet" data-do="reopen">Put it back in the queue</button>' : ''}</div>
+  </div>`;
+}
+function detail(d) {
+  const o = d.order, p = d.print, a = o.address, warnings = o.warnings.concat(p ? p.warnings : []);
+  const blocked = d.problem || (p && (p.lines.find(l => l.blocked) || {}).blocked) || '';
+  const prints = p ? p.lines.map(l => {
+    const g = o.gifts.find(x => x.gift === l.gift), f = g.facts || {}, dark = g.ref.split('_')[3] === 'dark' && /tee|tote/.test(l.part);
+    return `<div class="print"><strong>${esc(product(g.product))} for ${esc(g.name)}</strong>
+      <p class="sub">${esc([l.name].concat(Object.entries(l.attributes).map(([k, v]) => k + ': ' + v)).join(' · '))}</p>
+      ${l.picture ? `<a class="pic${dark ? ' dark' : ''}" href="${esc(l.picture)}" target="_blank" rel="noopener noreferrer"><img src="${esc(l.picture)}" alt="Print file: ${esc(product(g.product))} for ${esc(g.name)}"></a>` : '<p class="warn">Prodigi hasn’t sent a picture of this file yet. Look at the one in the Ready to print email, or reload in a minute.</p>'}
+      ${f.name_on_results ? `<p class="sub">Results page: ${esc(f.name_on_results)}${f.finishes ? ', ' + esc(f.finishes) + ' finishes' : ''}${f.last ? ', last run ' + esc(f.last) : ''}</p>` : ''}</div>`;
+  }).join('') : '';
+  return prints + `<div class="print"><p><strong>Post to</strong><br>${[a.name, a.line1, a.line2, a.townOrCity, a.stateOrCounty, a.postalOrZipCode].filter(Boolean).map(esc).join('<br>')}</p>
+    ${p ? `<p>Prodigi will charge <strong>£${esc(p.total)}</strong> <span class="sub">(budget post ${p.post ? '£' + esc(p.post) : 'included'}, VAT ${p.tax ? '£' + esc(p.tax) : 'included'}). The buyer paid ${gbp(o.paid)}.</span></p>` : ''}
+    ${warnings.length ? `<p class="warn">Check these first:</p><ul>${warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : ''}
+    ${blocked ? `<p class="bad">${esc(blocked)}</p>` : `${warnings.length ? '<label class="tick"><input type="checkbox" data-checked> I’ve looked at these and it’s right to print</label>' : ''}
+    <button class="btn go" data-do="approve">${d.mode === 'live' ? 'Approve and order' : 'Approve (practice)'} · £${esc(p.total)}</button>`}
+    <div class="row"><button class="btn quiet" data-do="hold">Something’s wrong, remake it</button><button class="btn quiet" data-do="done">I’ve dealt with this by hand</button></div></div>`;
+}
+
+async function load(then) {
+  if (!key) { signin(); return; }
+  say('Loading…');
+  try {
+    const d = await call('?days=60');
+    $('#signin').hidden = true; $('#foot').hidden = false; $('#practice').hidden = d.mode === 'live';
+    $('#list').innerHTML = GROUPS.map(([title, test]) => { const some = d.orders.filter(test); return some.length ? `<h2>${title}</h2>` + some.map(card).join('') : ''; }).join('') || '<div class="card"><p>No orders in the last 60 days.</p></div>';
+    say(then || '');
+    const want = location.hash.slice(1), el = want && !then && document.getElementById('o-' + want);
+    if (el) { el.scrollIntoView(); const b = el.querySelector('[data-do="one"]'); if (b) b.click(); }
+  } catch (e) { say(e.message, true); }
+}
+$('#signin').addEventListener('submit', e => { e.preventDefault(); key = $('#key').value.trim(); try { localStorage.setItem(KEY, key); } catch (x) { /* this visit only */ } load(); });
+$('#make').addEventListener('click', () => {
+  const k = () => [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, '0')).join('');
+  $('#k-owner').value = k(); $('#k-run').value = k(); $('#made').hidden = false; $('#k-owner').select();
+});
+$('#reload').addEventListener('click', () => load());
+$('#forget').addEventListener('click', () => { key = ''; try { localStorage.removeItem(KEY); } catch (e) { /* nothing kept */ } $('#key').value = ''; signin(); });
+$('#list').addEventListener('click', async e => {
+  const b = e.target.closest('[data-do]');
+  if (!b) return;
+  const el = b.closest('[data-s]'), session = el.dataset.s, act = b.dataset.do, box = el.querySelector('[data-open]'), was = b.textContent;
+  const body = { session };
+  if (act === 'approve') { const p = opened[session].print, t = el.querySelector('[data-checked]'); Object.assign(body, { total: p.total, seen: p.seen, checked: !!(t && t.checked) });
+    if (t && !t.checked) { say('Tick the box to say you’ve looked at the warnings.', true); t.focus(); return; } }
+  if (act === 'hold') { const n = prompt('What’s wrong? The nightly run reads this before it makes new files.'); if (n == null) return; body.note = n; }
+  el.querySelectorAll('button').forEach(x => { x.disabled = true; });
+  b.textContent = { one: 'Checking with Prodigi…', approve: 'Ordering…' }[act] || 'Saving…';
+  say('');
+  try {
+    if (act === 'one') {
+      const d = await call('/one?session=' + encodeURIComponent(session));
+      if (!['ready', 'unsure'].includes(d.order.status)) { await load(d.order.status === 'ordering' ? 'That order is still being placed. Reload in a few minutes.' : 'That order has moved on.'); return; }
+      opened[session] = d; box.innerHTML = detail(d); el.querySelector('[data-acts]').hidden = true;
+      b.textContent = was; el.querySelectorAll('button').forEach(x => { x.disabled = false; });
+    } else { const d = await call('/' + act, body); await load(d.message || 'Saved.'); scrollTo(0, 0); }
+  } catch (x) { say(x.message, true); $('#status').scrollIntoView({ block: 'nearest' }); b.textContent = was; el.querySelectorAll('button').forEach(y => { y.disabled = false; }); }
+});
+load();
+</script>
+</body>
+</html>

@@ -1641,7 +1641,7 @@ function drawVoucherArt(canvas, amount, name, skinName, scale, opts) {
   g.font = dispFont(44, 700); teeSpaced(g, 'GIFT VOUCHER', bx + bw / 2, by + 375, 6);
   // left column
   g.textAlign = 'left'; g.fillStyle = ink;
-  g.font = bodyFont(30, 600); g.fillStyle = ink2; teeSpaced(g, 'A GIFT FOR', pad, 250, 4);
+  g.font = bodyFont(30, 600); g.fillStyle = ink2; teeSpaced(g, 'A GIFT FOR', pad, 226, 4);
   g.fillStyle = ink; const nm = (name || 'Someone special').toUpperCase();
   teeFit(g, nm, px => dispFont(px, 800), 110, 640, 50);
   g.fillText(clipText(g, nm, 640), pad, 350);
