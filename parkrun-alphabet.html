@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<!-- Made by tools/build_pages.js. Change the words there, not here. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>parkrun Alphabet: Find Your Nearest for Every Letter</title>
+<meta name="description" content="Type your home parkrun and see the nearest one for every letter, A to Z, with distances and a map. Tick off the letters you’ve done. Free, no sign-up.">
+<link rel="canonical" href="https://runmilestonegifts.co.uk/parkrun-alphabet.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Run Milestone Gifts">
+<meta property="og:title" content="parkrun Alphabet: Find Your Nearest for Every Letter">
+<meta property="og:description" content="Type your home parkrun and see the nearest one for every letter, A to Z, with distances and a map. Tick off the letters you’ve done. Free, no sign-up.">
+<meta property="og:url" content="https://runmilestonegifts.co.uk/parkrun-alphabet.html">
+<meta property="og:image" content="https://runmilestonegifts.co.uk/img/parkrun-challenge-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Run Milestone Gifts","item":"https://runmilestonegifts.co.uk/"},{"@type":"ListItem","position":2,"name":"parkrun alphabet finder","item":"https://runmilestonegifts.co.uk/parkrun-alphabet.html"}]}]}</script>
+<style>
+:root { --ground: #F1F4EE; --panel: #FFFFFF; --ink: #12211B; --ink-2: #4B5B53; --line: #D3D9D0; --hi: #DDF235; --on-hi: #12211B; --link: #0A6B49;
+  --display: 'Barlow Condensed', 'Arial Narrow', 'Helvetica Neue', sans-serif; --body: 'Barlow', 'Helvetica Neue', Arial, sans-serif; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --ground: #0E1713; --panel: #16221C; --ink: #EEF2EA; --ink-2: #A7B4AB; --line: #2B3A33; --link: #7FD9AE; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 17px/1.5 var(--body); -webkit-text-size-adjust: 100%; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 18px; }
+.top { border-bottom: 1px solid var(--line); }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font: 700 22px/1 var(--display); text-transform: uppercase; letter-spacing: .02em; }
+a { color: var(--link); }
+h1, h2, h3 { font-family: var(--display); line-height: 1.05; margin: 0 0 10px; }
+h1, h2 { text-transform: uppercase; }
+h1 { font-size: clamp(38px, 8vw, 60px); }
+h2 { font-size: clamp(28px, 5vw, 38px); margin-top: 40px; }
+h3 { font-size: 26px; }
+p { margin: 0 0 10px; }
+.intro { padding-top: 30px; padding-bottom: 24px; }
+.lede { font-size: 19px; max-width: 38em; }
+.sub { color: var(--ink-2); font-size: 15px; }
+.btn { font: 600 18px/1 var(--body); color: var(--on-hi); background: var(--hi); border: 2px solid var(--ink); border-radius: 10px; padding: 12px 18px; text-decoration: none; display: inline-flex; align-items: center; min-height: 46px; }
+.btn:focus-visible, a.item:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+.grid.one { max-width: 520px; }
+a.item { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; text-decoration: none; color: var(--ink); display: flex; flex-direction: column; }
+a.item:hover { border-color: var(--ink); }
+.item img { width: 100%; height: auto; display: block; }
+.item div { padding: 14px 16px 16px; display: flex; flex-direction: column; flex: 1; }
+.item p { color: var(--ink-2); font-size: 16px; }
+.item .go { margin: auto 0 0; color: var(--ink); font-weight: 600; }
+.steps { padding-left: 22px; max-width: 42em; }
+.steps li { margin: 6px 0; }
+.faq h3 { font: 600 18px/1.3 var(--body); margin: 20px 0 4px; }
+.faq p { max-width: 42em; color: var(--ink-2); }
+.more { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
+.more a { display: block; text-decoration: none; color: var(--ink); font-weight: 600; font-size: 15px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); }
+footer { margin-top: 44px; padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 15px; color: var(--ink-2); }
+.tool label { display: block; font-weight: 600; margin-bottom: 5px; }
+.tool input, .tool select { font: 400 18px/1.2 var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--ink-2); border-radius: 10px; padding: 11px 12px; min-height: 48px; width: 100%; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; max-width: 620px; } .row > div, .row > input { flex: 1 1 220px; }
+.btn.quiet { background: var(--panel); color: var(--ink); font-size: 16px; }
+.err { color: var(--ink); font-weight: 600; min-height: 1.5em; margin: 8px 0; }
+.tally { font: 700 24px/1.2 var(--display); }
+.split { display: grid; gap: 18px; align-items: start; } @media (min-width: 900px) { .split { grid-template-columns: 1.5fr 1fr; } .mapbox { position: sticky; top: 12px; } }
+.split canvas { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 6px; }
+[hidden] { display: none !important; }
+.tiles { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); margin-bottom: 14px; }
+.tile { display: flex; align-items: center; gap: 12px; text-align: left; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; min-height: 60px; }
+button.tile { cursor: pointer; } button.tile:hover { border-color: var(--ink); } button.tile:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+.tile b { flex: none; width: 34px; font: 800 34px/1 var(--display); text-align: center; } .tile strong, .tile small { display: block; line-height: 1.25; } .tile small { color: var(--ink-2); font-size: 14px; }
+.tile.on { background: var(--hi); color: var(--on-hi); border-color: var(--ink); } .tile.on small { color: var(--on-hi); } .tile.none { color: var(--ink-2); }
+.bars { list-style: none; padding: 0; display: grid; gap: 3px; max-width: 620px; } .bars li { display: flex; align-items: center; gap: 10px; } .bars b { width: 20px; font: 700 20px/1 var(--display); } .bars span { flex: 1; } .bars i { display: block; height: 16px; background: var(--link); border-radius: 0 4px 4px 0; } .bars em { width: 34px; font-style: normal; font-size: 15px; color: var(--ink-2); }
+.rare { max-width: 46em; } .rare div { display: flex; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); } .rare dt { flex: none; width: 24px; font: 800 26px/1 var(--display); } .rare dd { margin: 0; }
+.dates { list-style: none; padding: 0; max-width: 620px; } .dates li { display: flex; align-items: baseline; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); } .dates b { width: 74px; font: 800 34px/1 var(--display); } .dates span { flex: 1; } .dates em { font-style: normal; color: var(--ink-2); font-size: 15px; } .dates li:first-child { font-weight: 600; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar"><a class="brand" href="./"><svg width="30" height="30" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="5" width="32" height="24" rx="5" fill="var(--hi)" stroke="var(--ink)" stroke-width="2"/><path d="M8 11v12M11.5 11v12M14 11v12M18.5 11v12M21 11v12M25.5 11v12" stroke="var(--on-hi)" stroke-width="1.6"/></svg><span>Run Milestone Gifts</span></a><a href="./#gifts">All gifts</a></div></header>
+<main>
+  <section class="wrap intro">
+    <h1>parkrun alphabet finder</h1>
+    <p class="lede">Type your home parkrun to see the nearest one for every letter. Tap the letters you’ve already done to see what’s left.</p>
+
+  </section>
+  <section class="wrap tool" id="tool">
+    <label for="home">Your home parkrun</label>
+    <div class="row"><input id="home" type="text" list="venues" autocomplete="off" placeholder="Start typing, e.g. Bushy Park" maxlength="60"><datalist id="venues"></datalist><button class="btn" id="go" type="button">Find them</button></div>
+    <p class="err" id="msg" role="status"></p>
+    <div id="out" hidden>
+      <p class="tally" id="tally" aria-live="polite"></p>
+      <div class="split"><div class="tiles" id="tiles"></div><div class="mapbox"><canvas id="map" width="720" height="760" role="img" aria-label="Map of the nearest parkrun for each letter"></canvas><p class="sub" id="key"></p></div></div>
+      <p><button class="btn quiet" id="copy" type="button">Copy a link to my list</button> <span class="sub" id="copied" role="status"></span></p>
+      <p class="sub">Distances are in a straight line, so the drive is longer. Events move and pause: check the event’s own page before you travel. We don’t store what you type; it’s kept in the link.</p>
+    </div>
+  </section>
+  <section class="wrap">
+    <h2>How many UK parkruns start with each letter</h2>
+    <p class="lede">B is the easiest letter, with 99. C has 93. Nothing in the UK starts with X or Z.</p>
+    <ol class="bars"><li><b>A</b><span><i style="width:37.4%"></i></span><em>37</em></li><li><b>B</b><span><i style="width:100.0%"></i></span><em>99</em></li><li><b>C</b><span><i style="width:93.9%"></i></span><em>93</em></li><li><b>D</b><span><i style="width:33.3%"></i></span><em>33</em></li><li><b>E</b><span><i style="width:26.3%"></i></span><em>26</em></li><li><b>F</b><span><i style="width:33.3%"></i></span><em>33</em></li><li><b>G</b><span><i style="width:38.4%"></i></span><em>38</em></li><li><b>H</b><span><i style="width:66.7%"></i></span><em>66</em></li><li><b>I</b><span><i style="width:6.1%"></i></span><em>6</em></li><li><b>J</b><span><i style="width:6.1%"></i></span><em>6</em></li><li><b>K</b><span><i style="width:18.2%"></i></span><em>18</em></li><li><b>L</b><span><i style="width:52.5%"></i></span><em>52</em></li><li><b>M</b><span><i style="width:52.5%"></i></span><em>52</em></li><li><b>N</b><span><i style="width:24.2%"></i></span><em>24</em></li><li><b>O</b><span><i style="width:16.2%"></i></span><em>16</em></li><li><b>P</b><span><i style="width:51.5%"></i></span><em>51</em></li><li><b>Q</b><span><i style="width:7.1%"></i></span><em>7</em></li><li><b>R</b><span><i style="width:35.4%"></i></span><em>35</em></li><li><b>S</b><span><i style="width:80.8%"></i></span><em>80</em></li><li><b>T</b><span><i style="width:47.5%"></i></span><em>47</em></li><li><b>U</b><span><i style="width:8.1%"></i></span><em>8</em></li><li><b>V</b><span><i style="width:10.1%"></i></span><em>10</em></li><li><b>W</b><span><i style="width:63.6%"></i></span><em>63</em></li><li><b>X</b><span><i style="width:0.0%"></i></span><em>0</em></li><li><b>Y</b><span><i style="width:6.1%"></i></span><em>6</em></li><li><b>Z</b><span><i style="width:0.0%"></i></span><em>0</em></li></ol>
+    <p class="sub">906 UK parkruns, including Jersey, Guernsey and the Isle of Man where they have one. 5k events only. List from November 2026.</p>
+    <h2>The hard letters</h2>
+    <dl class="rare"><div><dt>I</dt><dd>Ifield Mill Pond · Impey Walk Knightshayes · Ingrebourne Hill · Irchester Country · Isabel Trail · Itchen Valley Country</dd></div><div><dt>J</dt><dd>Jersey · Jersey Farm · Jeskyns Community Woodland · Jesmond Dene · Jubilee · Jubilee, Bedford</dd></div><div><dt>Q</dt><dd>Quakers Walk · Queen Elizabeth · Queen Elizabeth’s Grammar School · Queen’s, Belfast · Queen’s, Glasgow · Queensway · Queenswood Country Park</dd></div><div><dt>U</dt><dd>Uckfield · University of Northampton · University of Stirling · University Parks · Upton Court · Upton House · Ury Riverside · Ushaw Historic House</dd></div><div><dt>V</dt><dd>Vale Park, Burslem · Valentines · Valley · Vermuyden Way · Vicar Water Country Park · Victoria · Victoria Dock · Victoria Embankment · Victoria Park, Newbury · Vogrie</dd></div><div><dt>Y</dt><dd>Y Promenâd · Y Promenâd, Abermaw · Y Promenâd, Llandrillo-yn-Rhos · Yarborough Leisure Centre · York · York Community Woodland</dd></div>
+      <div><dt>Z</dt><dd>None in the UK. The Netherlands has Zuiderpark, Zegerplas, Zuiderpark in Hoogeveen, Zonnestraal, Zuiderpark in Rotterdam. Poland, Germany, Australia and South Africa have some too.</dd></div>
+      <div><dt>X</dt><dd>None anywhere on our list, so most people leave it out and call 25 letters the full set.</dd></div></dl>
+  </section>
+  <section class="wrap">
+    <h2>Done a few letters?</h2>
+    <div class="grid">
+      <a class="item" href="./#p/challenge"><img src="img/parkrun-challenge-poster.jpg" width="800" height="800" alt="Your alphabet on a poster: example challenge poster made from a made-up runner’s parkrun results"><div><h3>Your alphabet on a poster</h3><p>We look up your results and fill in a tile for every letter you’ve done, with the parkrun that ticked it off.</p><p class="go">£29.99 →</p></div></a>
+      <a class="item" href="./#p/tee-map"><img src="img/parkrun-t-shirt-tour.jpg" width="800" height="800" alt="Tour t-shirt: example tour t-shirt made from a made-up runner’s parkrun results" loading="lazy"><div><h3>Tour t-shirt</h3><p>Every parkrun you’ve been to, listed like tour dates under a map.</p><p class="go">£24.99 →</p></div></a>
+    </div>
+    <p class="sub" style="margin-top:12px">Pictures show a made-up runner. Yours is built from the real results.</p>
+  </section>
+  <section class="wrap faq">
+    <h2>Questions</h2>
+    <h3>What is the parkrun alphabet?</h3>
+    <p>An unofficial challenge: do a parkrun starting with every letter of the alphabet. There’s no order and no time limit. People who finish it are often called alphabeteers.</p>
+    <h3>Is there a parkrun starting with Z in the UK?</h3>
+    <p>No. The nearest ones are in the Netherlands, which is why the last letter usually means a weekend away.</p>
+    <h3>Is there one starting with X?</h3>
+    <p>No, so most people leave X out.</p>
+    <h3>Is this made by parkrun?</h3>
+    <p>No. Run Milestone Gifts is an unofficial fan project, not affiliated with or endorsed by parkrun. For event details, go to <a href="https://www.parkrun.org.uk/events/">parkrun’s own event pages</a>.</p>
+  </section>
+  <section class="wrap">
+    <h2>More gifts for parkrunners</h2>
+    <ul class="more">
+      <li><a href="parkrun-mug.html">Personalised parkrun mug</a></li>
+      <li><a href="parkrun-t-shirt.html">Personalised parkrun t-shirts</a></li>
+      <li><a href="parkrun-poster.html">Personalised parkrun poster</a></li>
+      <li><a href="parkrun-milestone-gifts.html">Gifts for a parkrun milestone</a></li>
+      <li><a href="2026-parkruns.html">Their 2026 in parkruns</a></li>
+      <li><a href="parkrun-gift-voucher.html">Gift voucher for a parkrunner</a></li>
+      <li><a href="parkrun-gifts-for-her-and-him.html">parkrun gifts for her or him</a></li>
+      <li><a href="parkrun-tourist-gifts.html">Gifts for a parkrun tourist</a></li>
+      <li><a href="small-parkrun-gifts.html">Small parkrun gifts under £20</a></li>
+      <li><a href="parkrun-gift-ideas.html">parkrun gift ideas</a></li>
+      <li><a href="parkrun-milestone-calculator.html">When will I hit my parkrun milestone?</a></li>
+      <li><a href="./#gifts">Everything in the shop</a></li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap">
+  <p><strong>Run Milestone Gifts</strong> is an unofficial fan project, not affiliated with or endorsed by parkrun.</p>
+  <p><a href="terms.html">Terms, returns and privacy</a> · <a href="mailto:kyle.rundstrom@gmail.com">kyle.rundstrom@gmail.com</a></p>
+</footer>
+<script>(function () {
+  var q = new URLSearchParams(location.search), h = '';
+  try { h = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : ''; } catch (e) {}
+  if (!q.get('utm_source') && !/clid|rdt_cid/.test(location.search) && h && h !== location.hostname.replace(/^www\./, '')) {
+    var s = (h.match(/google|bing|duckduckgo|instagram|facebook|reddit|etsy|tiktok|strava/) || [h])[0];
+    q.set('utm_source', s); q.set('utm_medium', /google|bing|duckduckgo/.test(s) ? 'search' : 'referral');
+  }
+  if (!q.get('utm_source') && !q.toString()) return;
+  if (!q.get('utm_campaign')) q.set('utm_campaign', 'parkrun-alphabet');
+  document.querySelectorAll('a[href^="./#p/"], a[href="./#gifts"]').forEach(function (a) { a.href = './?' + q + a.hash; });
+})();</script>
+<script>(function () {
+  var $ = function (i) { return document.getElementById(i); }, V = [], LAND = [], home = null, done = {}, near = {};
+  var key = function (n) { return n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''); };
+  var letter = function (n) { return n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').charAt(0).toUpperCase(); };
+  var miles = function (a, b) { var r = Math.PI / 180, x = Math.sin((b[1] - a[1]) * r / 2), y = Math.sin((b[2] - a[2]) * r / 2); return 7917.5 * Math.asin(Math.sqrt(x * x + Math.cos(a[1] * r) * Math.cos(b[1] * r) * y * y)); };
+  var el = function (t, c, s) { var e = document.createElement(t); if (c) e.className = c; if (s != null) e.textContent = s; return e; };
+  function work() {
+    near = {};
+    V.forEach(function (v) {
+      var l = letter(v[0]); if (!/[A-Z]/.test(l)) return;
+      var d = miles(home, v), o = near[l] = near[l] || [];
+      o.push({ v: v, d: d, uk: v[3] === 'United Kingdom' });
+    });
+    var ukHome = home[3] === 'United Kingdom';
+    Object.keys(near).forEach(function (l) {
+      // from a UK home, stay in the UK when the letter exists there
+      var o = near[l], uk = o.filter(function (x) { return x.uk; });
+      near[l] = (ukHome && uk.length ? uk : o).sort(function (a, b) { return a.d - b.d; }).slice(0, 2);
+    });
+  }
+  function save() { try { history.replaceState(null, '', '#from=' + encodeURIComponent(home[0]) + (Object.keys(done).length ? '&done=' + Object.keys(done).sort().join('') : '')); } catch (e) {} }
+  function draw() {
+    var box = $('tiles'), L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''), all = L.filter(function (l) { return near[l]; }), left = all.filter(function (l) { return !done[l]; });
+    box.textContent = '';
+    L.forEach(function (l) {
+      var o = near[l];
+      if (!o) { var x = el('div', 'tile none'); x.append(el('b', '', l), el('span', '', 'No parkrun starts with ' + l)); box.append(x); return; }
+      var b = el('button', 'tile' + (done[l] ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-pressed', !!done[l]);
+      var s = el('span'); s.append(el('strong', '', o[0].v[0] + (o[0].uk ? '' : ', ' + o[0].v[3])), el('small', '', done[l] ? 'Done' : (o[0].d < 0.5 ? 'Your home parkrun' : Math.round(o[0].d).toLocaleString('en-GB') + (Math.round(o[0].d) === 1 ? ' mile' : ' miles')) + (o[1] ? ' · then ' + o[1].v[0] + ', ' + Math.round(o[1].d).toLocaleString('en-GB') : '')));
+      b.append(el('b', '', l), s);
+      b.onclick = function () { if (done[l]) delete done[l]; else done[l] = 1; save(); draw(); var again = box.querySelectorAll('.tile')[L.indexOf(l)]; if (again) again.focus(); };
+      box.append(b);
+    });
+    var far = left.slice().sort(function (a, b) { return near[b][0].d - near[a][0].d; })[0], next = left.slice().sort(function (a, b) { return near[a][0].d - near[b][0].d; })[0];
+    $('tally').textContent = (all.length - left.length) + ' of ' + all.length + ' letters done. ' + (left.length ? 'Nearest to go: ' + near[next][0].v[0] + ' (' + next + '). Furthest: ' + near[far][0].v[0] + ' (' + far + ').' : 'That’s the whole alphabet.');
+    map(all);
+  }
+  function map(all) {
+    var c = $('map'), g = c.getContext('2d'), W = c.width, H = c.height, cs = getComputedStyle(document.documentElement), col = function (n) { return cs.getPropertyValue(n).trim(); };
+    // Centred on home and wide enough for most of the letters; the far ones sit on the edge, pointing the way.
+    var ukL = all.filter(function (l) { return near[l][0].uk; }), ds = ukL.map(function (l) { return near[l][0].d; }).sort(function (a, b) { return a - b; });
+    var R = Math.max(8, ds[Math.floor(ds.length * 0.8)] * 1.12), k = Math.cos(home[1] * Math.PI / 180), s = (W / 2 - 24) / (R / 69.1), X = function (lo) { return W / 2 + (lo - home[2]) * s * k; }, Y = function (la) { return H / 2 - (la - home[1]) * s; };
+    g.clearRect(0, 0, W, H); g.fillStyle = col('--line');
+    LAND.forEach(function (p) { g.beginPath(); for (var i = 0; i < p.length; i += 2) g[i ? 'lineTo' : 'moveTo'](X(p[i]), Y(p[i + 1])); g.fill(); });
+    var placed = ukL.map(function (l) {
+      var v = near[l][0].v, x = X(v[2]), y = Y(v[1]), t = Math.min(1, (W / 2 - 26) / Math.max(1, Math.abs(x - W / 2)), (H / 2 - 26) / Math.max(1, Math.abs(y - H / 2)));
+      return { l: l, x: W / 2 + (x - W / 2) * t, y: H / 2 + (y - H / 2) * t, far: t < 1 };
+    });
+    // nudge circles apart so every letter can be read
+    for (var n = 0; n < 60; n++) placed.forEach(function (a, i) { placed.slice(i + 1).forEach(function (b) { var dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, o = (40 - d) / 2; if (o > 0) { if (d === 1) dx = 1; a.x -= dx / d * o; a.y -= dy / d * o; b.x += dx / d * o; b.y += dy / d * o; } }); });
+    placed.forEach(function (q) {
+      q.x = Math.max(22, Math.min(W - 22, q.x)); q.y = Math.max(22, Math.min(H - 22, q.y));
+      g.beginPath(); g.arc(q.x, q.y, 18, 0, 7); g.fillStyle = done[q.l] ? '#DDF235' : col('--panel'); g.fill(); g.setLineDash(q.far ? [4, 4] : []); var me = near[q.l][0].v === home; g.strokeStyle = col(me ? '--link' : '--ink'); g.lineWidth = me ? 7 : 2; g.stroke(); g.setLineDash([]);
+      g.fillStyle = done[q.l] ? '#12211B' : col('--ink'); g.font = '700 24px "Barlow Condensed", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(q.l, q.x, q.y + 1);
+    });
+    $('key').textContent = 'Thick green ring: home. Dashed ring: further away, in that direction. Close ones are nudged apart so you can read them.';
+  }
+  function start(name) {
+    var k = key(name), hit = V.filter(function (v) { return key(v[0]) === k; })[0] || (k.length > 3 && V.filter(function (v) { return v[3] === 'United Kingdom' && key(v[0]).indexOf(k) === 0; })[0]);
+    if (!hit) { $('msg').textContent = name.trim() ? 'We don’t know that one. Pick it from the list as you type.' : 'Type your home parkrun first.'; return; }
+    $('msg').textContent = ''; home = hit; $('home').value = hit[0]; $('out').hidden = false; work(); save(); draw();
+  }
+  $('go').onclick = function () { start($('home').value); };
+  $('home').addEventListener('keydown', function (e) { if (e.key === 'Enter') start($('home').value); });
+  $('copy').onclick = function () { navigator.clipboard.writeText(location.href.split('?')[0].split('#')[0] + location.hash).then(function () { $('copied').textContent = 'Copied.'; }, function () { $('copied').textContent = 'Copy the address at the top of your browser instead.'; }); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (home) draw(); });
+  fetch('venues.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+    V = d.venues.map(function (v) { return [v[0], v[1], v[2], d.countries[v[3]]]; }); LAND = d.land;
+    var f = document.createDocumentFragment(); V.slice().sort(function (a, b) { return a[0].localeCompare(b[0]); }).forEach(function (v) { var o = document.createElement('option'); o.value = v[0]; f.append(o); }); $('venues').append(f);
+    var h = new URLSearchParams(location.hash.slice(1)); (h.get('done') || '').toUpperCase().replace(/[A-Z]/g, function (l) { done[l] = 1; }); if (h.get('from')) start(h.get('from'));
+  }).catch(function () { $('msg').textContent = 'The list of parkruns didn’t load. Refresh the page to try again.'; });
+})();</script>
+<!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "fcc89a5ea78d45009370f6b307a01034"}'></script>
+</body>
+</html>

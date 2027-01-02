@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<!-- Made by tools/build_pages.js. Change the words there, not here. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>parkrun Milestone Calculator: When Is Your 50th or 100th?</title>
+<meta name="description" content="Put in how many parkruns you’ve done and how often you go, and see the Saturday you’ll reach 25, 50, 100, 250, 500 or 1,000. Add it to your calendar.">
+<link rel="canonical" href="https://runmilestonegifts.co.uk/parkrun-milestone-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Run Milestone Gifts">
+<meta property="og:title" content="parkrun Milestone Calculator: When Is Your 50th or 100th?">
+<meta property="og:description" content="Put in how many parkruns you’ve done and how often you go, and see the Saturday you’ll reach 25, 50, 100, 250, 500 or 1,000. Add it to your calendar.">
+<meta property="og:url" content="https://runmilestonegifts.co.uk/parkrun-milestone-calculator.html">
+<meta property="og:image" content="https://runmilestonegifts.co.uk/img/parkrun-100-mug.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Run Milestone Gifts","item":"https://runmilestonegifts.co.uk/"},{"@type":"ListItem","position":2,"name":"When will I hit my parkrun milestone?","item":"https://runmilestonegifts.co.uk/parkrun-milestone-calculator.html"}]}]}</script>
+<style>
+:root { --ground: #F1F4EE; --panel: #FFFFFF; --ink: #12211B; --ink-2: #4B5B53; --line: #D3D9D0; --hi: #DDF235; --on-hi: #12211B; --link: #0A6B49;
+  --display: 'Barlow Condensed', 'Arial Narrow', 'Helvetica Neue', sans-serif; --body: 'Barlow', 'Helvetica Neue', Arial, sans-serif; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --ground: #0E1713; --panel: #16221C; --ink: #EEF2EA; --ink-2: #A7B4AB; --line: #2B3A33; --link: #7FD9AE; color-scheme: dark; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 17px/1.5 var(--body); -webkit-text-size-adjust: 100%; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 18px; }
+.top { border-bottom: 1px solid var(--line); }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font: 700 22px/1 var(--display); text-transform: uppercase; letter-spacing: .02em; }
+a { color: var(--link); }
+h1, h2, h3 { font-family: var(--display); line-height: 1.05; margin: 0 0 10px; }
+h1, h2 { text-transform: uppercase; }
+h1 { font-size: clamp(38px, 8vw, 60px); }
+h2 { font-size: clamp(28px, 5vw, 38px); margin-top: 40px; }
+h3 { font-size: 26px; }
+p { margin: 0 0 10px; }
+.intro { padding-top: 30px; padding-bottom: 24px; }
+.lede { font-size: 19px; max-width: 38em; }
+.sub { color: var(--ink-2); font-size: 15px; }
+.btn { font: 600 18px/1 var(--body); color: var(--on-hi); background: var(--hi); border: 2px solid var(--ink); border-radius: 10px; padding: 12px 18px; text-decoration: none; display: inline-flex; align-items: center; min-height: 46px; }
+.btn:focus-visible, a.item:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+.grid.one { max-width: 520px; }
+a.item { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; text-decoration: none; color: var(--ink); display: flex; flex-direction: column; }
+a.item:hover { border-color: var(--ink); }
+.item img { width: 100%; height: auto; display: block; }
+.item div { padding: 14px 16px 16px; display: flex; flex-direction: column; flex: 1; }
+.item p { color: var(--ink-2); font-size: 16px; }
+.item .go { margin: auto 0 0; color: var(--ink); font-weight: 600; }
+.steps { padding-left: 22px; max-width: 42em; }
+.steps li { margin: 6px 0; }
+.faq h3 { font: 600 18px/1.3 var(--body); margin: 20px 0 4px; }
+.faq p { max-width: 42em; color: var(--ink-2); }
+.more { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
+.more a { display: block; text-decoration: none; color: var(--ink); font-weight: 600; font-size: 15px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); }
+footer { margin-top: 44px; padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 15px; color: var(--ink-2); }
+.tool label { display: block; font-weight: 600; margin-bottom: 5px; }
+.tool input, .tool select { font: 400 18px/1.2 var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--ink-2); border-radius: 10px; padding: 11px 12px; min-height: 48px; width: 100%; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; max-width: 620px; } .row > div, .row > input { flex: 1 1 220px; }
+.btn.quiet { background: var(--panel); color: var(--ink); font-size: 16px; }
+.err { color: var(--ink); font-weight: 600; min-height: 1.5em; margin: 8px 0; }
+.tally { font: 700 24px/1.2 var(--display); }
+.split { display: grid; gap: 18px; align-items: start; } @media (min-width: 900px) { .split { grid-template-columns: 1.5fr 1fr; } .mapbox { position: sticky; top: 12px; } }
+.split canvas { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 6px; }
+[hidden] { display: none !important; }
+.tiles { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); margin-bottom: 14px; }
+.tile { display: flex; align-items: center; gap: 12px; text-align: left; font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; min-height: 60px; }
+button.tile { cursor: pointer; } button.tile:hover { border-color: var(--ink); } button.tile:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+.tile b { flex: none; width: 34px; font: 800 34px/1 var(--display); text-align: center; } .tile strong, .tile small { display: block; line-height: 1.25; } .tile small { color: var(--ink-2); font-size: 14px; }
+.tile.on { background: var(--hi); color: var(--on-hi); border-color: var(--ink); } .tile.on small { color: var(--on-hi); } .tile.none { color: var(--ink-2); }
+.bars { list-style: none; padding: 0; display: grid; gap: 3px; max-width: 620px; } .bars li { display: flex; align-items: center; gap: 10px; } .bars b { width: 20px; font: 700 20px/1 var(--display); } .bars span { flex: 1; } .bars i { display: block; height: 16px; background: var(--link); border-radius: 0 4px 4px 0; } .bars em { width: 34px; font-style: normal; font-size: 15px; color: var(--ink-2); }
+.rare { max-width: 46em; } .rare div { display: flex; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); } .rare dt { flex: none; width: 24px; font: 800 26px/1 var(--display); } .rare dd { margin: 0; }
+.dates { list-style: none; padding: 0; max-width: 620px; } .dates li { display: flex; align-items: baseline; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); } .dates b { width: 74px; font: 800 34px/1 var(--display); } .dates span { flex: 1; } .dates em { font-style: normal; color: var(--ink-2); font-size: 15px; } .dates li:first-child { font-weight: 600; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar"><a class="brand" href="./"><svg width="30" height="30" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="5" width="32" height="24" rx="5" fill="var(--hi)" stroke="var(--ink)" stroke-width="2"/><path d="M8 11v12M11.5 11v12M14 11v12M18.5 11v12M21 11v12M25.5 11v12" stroke="var(--on-hi)" stroke-width="1.6"/></svg><span>Run Milestone Gifts</span></a><a href="./#gifts">All gifts</a></div></header>
+<main>
+  <section class="wrap intro">
+    <h1>When will I hit my parkrun milestone?</h1>
+    <p class="lede">Put in how many you’ve done and how often you go. You’ll get the Saturday each milestone lands on.</p>
+
+  </section>
+  <section class="wrap tool" id="tool">
+    <div class="row">
+      <div><label for="n">parkruns done so far</label><input id="n" type="number" inputmode="numeric" min="0" max="999" value="43"></div>
+      <div><label for="rate">How often you go</label><select id="rate"><option value="1">Every Saturday</option><option value="0.75">3 weeks in 4</option><option value="0.5">Every other week</option><option value="0.25">About once a month</option></select></div>
+    </div>
+    <p class="err" id="msg" role="status"></p>
+    <ol class="dates" id="dates" aria-live="polite"></ol>
+    <p><button class="btn quiet" id="ics" type="button">Add the next one to my calendar</button></p>
+    <p class="sub">Counts Saturdays from the next one. It doesn’t know about cancellations, or the extra events some parkruns hold on Christmas Day and New Year’s Day.</p>
+  </section>
+  <section class="wrap">
+    <h2>For when the day comes</h2>
+    <div class="grid">
+      <a class="item" href="./#p/mug"><img src="img/parkrun-100-mug.jpg" width="800" height="800" alt="A mug with the number on: example mug made from a made-up runner’s parkrun results"><div><h3>A mug with the number on</h3><p>Their finish count on a race number, with their stats and map round the rest.</p><p class="go">£16.99 →</p></div></a>
+      <a class="item" href="./#p/tee-number"><img src="img/parkrun-100-t-shirt.jpg" width="800" height="800" alt="Varsity t-shirt: example varsity t-shirt made from a made-up runner’s parkrun results" loading="lazy"><div><h3>Varsity t-shirt</h3><p>The milestone in big outlined numbers, with their name arched over it.</p><p class="go">£24.99 →</p></div></a>
+      <a class="item" href="./#p/poster"><img src="img/parkrun-100-poster.jpg" width="800" height="800" alt="Poster of every finish: example a3 poster made from a made-up runner’s parkrun results" loading="lazy"><div><h3>Poster of every finish</h3><p>Every week, every time and a map, up to the milestone.</p><p class="go">£29.99 →</p></div></a>
+    </div>
+    <p class="sub" style="margin-top:12px">Pictures show a made-up runner. Yours is built from the real results.</p>
+  </section>
+  <section class="wrap faq">
+    <h2>Questions</h2>
+    <h3>What are the parkrun milestones?</h3>
+    <p>25, 50, 100, 250, 500 and 1,000. They count finishes, and volunteering has its own.</p>
+    <h3>When should I order a milestone gift?</h3>
+    <p>Once the milestone result is published, usually the same day. We build the design from the results on the day we make it, so a gift ordered too early would show the number before.</p>
+    <h3>How do I have something to give on the day?</h3>
+    <p>Give a <a href="parkrun-gift-voucher.html">gift voucher</a>. We email it, usually by the next morning, and they choose the gift once the result is in.</p>
+    <h3>Is this made by parkrun?</h3>
+    <p>No. Run Milestone Gifts is an unofficial fan project, not affiliated with or endorsed by parkrun.</p>
+  </section>
+  <section class="wrap">
+    <h2>More gifts for parkrunners</h2>
+    <ul class="more">
+      <li><a href="parkrun-mug.html">Personalised parkrun mug</a></li>
+      <li><a href="parkrun-t-shirt.html">Personalised parkrun t-shirts</a></li>
+      <li><a href="parkrun-poster.html">Personalised parkrun poster</a></li>
+      <li><a href="parkrun-milestone-gifts.html">Gifts for a parkrun milestone</a></li>
+      <li><a href="2026-parkruns.html">Their 2026 in parkruns</a></li>
+      <li><a href="parkrun-gift-voucher.html">Gift voucher for a parkrunner</a></li>
+      <li><a href="parkrun-gifts-for-her-and-him.html">parkrun gifts for her or him</a></li>
+      <li><a href="parkrun-tourist-gifts.html">Gifts for a parkrun tourist</a></li>
+      <li><a href="small-parkrun-gifts.html">Small parkrun gifts under £20</a></li>
+      <li><a href="parkrun-gift-ideas.html">parkrun gift ideas</a></li>
+      <li><a href="parkrun-alphabet.html">parkrun alphabet finder</a></li>
+      <li><a href="./#gifts">Everything in the shop</a></li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap">
+  <p><strong>Run Milestone Gifts</strong> is an unofficial fan project, not affiliated with or endorsed by parkrun.</p>
+  <p><a href="terms.html">Terms, returns and privacy</a> · <a href="mailto:kyle.rundstrom@gmail.com">kyle.rundstrom@gmail.com</a></p>
+</footer>
+<script>(function () {
+  var q = new URLSearchParams(location.search), h = '';
+  try { h = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : ''; } catch (e) {}
+  if (!q.get('utm_source') && !/clid|rdt_cid/.test(location.search) && h && h !== location.hostname.replace(/^www\./, '')) {
+    var s = (h.match(/google|bing|duckduckgo|instagram|facebook|reddit|etsy|tiktok|strava/) || [h])[0];
+    q.set('utm_source', s); q.set('utm_medium', /google|bing|duckduckgo/.test(s) ? 'search' : 'referral');
+  }
+  if (!q.get('utm_source') && !q.toString()) return;
+  if (!q.get('utm_campaign')) q.set('utm_campaign', 'parkrun-milestone-calculator');
+  document.querySelectorAll('a[href^="./#p/"], a[href="./#gifts"]').forEach(function (a) { a.href = './?' + q + a.hash; });
+})();</script>
+<script>(function () {
+  var $ = function (i) { return document.getElementById(i); }, M = [25, 50, 100, 250, 500, 1000], DAY = 864e5, next = null;
+  var t = new Date(), today = Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()), first = today + ((6 - new Date(today).getUTCDay() + 7) % 7 || 7) * DAY;
+  var say = function (d) { return new Date(d).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); };
+  function run() {
+    var n = Math.floor(+$('n').value), r = +$('rate').value, out = $('dates'); out.textContent = ''; next = null;
+    if ($('n').value === '' || !(n >= 0 && n < 1000)) { $('msg').textContent = 'Put in a number from 0 to 999.'; $('ics').hidden = true; return; }
+    $('msg').textContent = '';
+    M.filter(function (m) { return m > n; }).forEach(function (m, i) {
+      var d = first + (Math.ceil((m - n) / r) - 1) * 7 * DAY, li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'), e = document.createElement('em');
+      b.textContent = m.toLocaleString('en-GB'); s.textContent = say(d); e.textContent = (m - n) + ' to go'; li.append(b, s, e); out.append(li); if (!i) next = { m: m, d: d };
+    });
+    $('ics').hidden = !next;
+  }
+  $('ics').onclick = function () {
+    var f = function (d) { return new Date(d).toISOString().slice(0, 10).replace(/-/g, ''); }, name = 'parkrun number ' + next.m;
+    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Run Milestone Gifts//Milestone calculator//EN', 'BEGIN:VEVENT', 'UID:parkrun-' + next.m + '-' + f(next.d) + '@runmilestonegifts.co.uk', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), 'DTSTART;VALUE=DATE:' + f(next.d), 'DTEND;VALUE=DATE:' + f(next.d + DAY), 'SUMMARY:' + name, 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = name.replace(/ /g, '-') + '.ics'; document.body.append(a); a.click(); a.remove();
+  };
+  $('n').oninput = $('rate').onchange = run; run();
+})();</script>
+<!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "fcc89a5ea78d45009370f6b307a01034"}'></script>
+</body>
+</html>

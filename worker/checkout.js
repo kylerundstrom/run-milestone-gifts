@@ -153,6 +153,16 @@ export default {
     if (vouchers < items.length) f.set('shipping_address_collection[allowed_countries][0]', 'GB');
     f.set('locale', 'en-GB');
     f.set('custom_text[submit][message]', 'We build each design within a day and email you a picture of it.');
+    // No Link (Stripe's saved-card account): the first buyer said the email box kept switching to it. Cards, Apple Pay and Google Pay stay.
+    f.set('wallet_options[link][display]', 'never');
+    // An optional question, because most visitors arrive with no trace of where they came from. Answers show on the payment in Stripe.
+    f.set('custom_fields[0][key]', 'foundus');
+    f.set('custom_fields[0][label][type]', 'custom');
+    f.set('custom_fields[0][label][custom]', 'How did you find us?');
+    f.set('custom_fields[0][type]', 'dropdown');
+    f.set('custom_fields[0][optional]', 'true');
+    [['Google or another search', 'search'], ['ChatGPT or another AI', 'ai'], ['Facebook', 'facebook'], ['Instagram', 'instagram'], ['Reddit', 'reddit'], ['A friend, or at parkrun', 'friend'], ['Somewhere else', 'other']]
+      .forEach(([label, value], i) => { f.set(`custom_fields[0][dropdown][options][${i}][label]`, label); f.set(`custom_fields[0][dropdown][options][${i}][value]`, value); });
     for (let i = 0; i < items.length; i++) {
       const it = items[i] || {}, price = PRICES[it.product], ref = String(it.ref || '');
       if (!price) return reply({ error: 'That gift isn’t on sale yet: ' + it.product }, 400, cors);
