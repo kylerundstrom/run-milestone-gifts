@@ -7,13 +7,17 @@
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http');
 const { chromium } = require('playwright');
+const { ALPHABET, MILESTONE, TOOL_CSS, alphabetFacts } = require('./tool_pages.js');
+const VENUES_AS_OF = 'November 2026'; // when geo.json was last refreshed
 const ROOT = path.join(__dirname, '..'), SITE = 'https://runmilestonegifts.co.uk/';
 
-/* Pictures: file name -> [product id, colour, view, year] */
+/* Pictures: file name -> [product id, colour, view, year, only the made-up runner's first n finishes] */
 const PICS = {
   'parkrun-mug-stats': ['mug', 'dark', 'stats', 0], 'parkrun-mug-map': ['mug', 'dark', 'map', 0], 'parkrun-mug-number': ['mug', 'light', 'number', 0],
   'parkrun-t-shirt-tour': ['tee-map', 'dark', 'front', 0], 'parkrun-t-shirt-key-stats': ['tee-stats', 'light', 'front', 0], 'parkrun-t-shirt-varsity': ['tee-number', 'dark', 'front', 0],
   'parkrun-poster': ['poster', 'light', 'full', 0], 'parkrun-poster-map': ['poster', 'dark', 'map', 0], 'parkrun-poster-framed': ['framed-a4', 'dark', 'framed', 0], 'parkrun-challenge-poster': ['challenge', 'light', 'full', 0],
+  'parkrun-100-mug': ['mug', 'light', 'number', 0, 100], 'parkrun-100-t-shirt': ['tee-number', 'dark', 'front', 0, 100], 'parkrun-100-poster': ['poster', 'light', 'full', 0, 100], 'parkrun-100-card': ['card', 'light', 'number', 0, 100],
+  'parkrun-coaster': ['coaster', 'dark', 'map', 0], 'parkrun-tote-bag': ['tote-map', 'light', 'front', 0], 'parkrun-alphabet-poster': ['challenge', 'dark', 'alpha', 0], 'parkrun-poster-and-mug': ['both', 'light', 'set', 0],
   'parkrun-milestone-card': ['card', 'light', 'number', 0], 'parkrun-gift-voucher': ['voucher-30', 'light', 'voucher', 0],
   '2026-parkruns-t-shirt': ['tee-map', 'dark', 'front', 2026], '2026-parkruns-mug': ['mug', 'light', 'stats', 2026], '2026-parkruns-poster': ['poster', 'dark', 'full', 2026]
 };
@@ -24,7 +28,7 @@ const OFFICIAL = 'No. Run Milestone Gifts is an unofficial fan project, not affi
 /* One entry per page. items: [product id, link, picture, heading, words] */
 const PAGES = [
   { file: 'parkrun-mug.html', nav: 'Mugs', title: 'Personalised parkrun Mug, Made From Their Results', h1: 'Personalised parkrun mug',
-    desc: 'A parkrun mug with their own numbers on it: total finishes, fastest time and a map of everywhere they’ve run. Just give us a name and home parkrun. {mug}, free UK delivery.',
+    desc: 'A parkrun mug with their own numbers on it: finishes, fastest time and a map of everywhere they’ve run. We just need a name and home parkrun. {mug}, free UK delivery.',
     lede: 'Most parkrun mugs say the same thing for everyone. This one is printed with one runner’s own record: their key numbers, a map of everywhere they’ve run, and their finish count on a race number.',
     product: 'mug',
     items: [
@@ -54,11 +58,11 @@ const PAGES = [
     desc: 'Gifts for a 25th, 50th, 100th or 250th parkrun, made from the runner’s own results. Cards from {card}, mugs {mug}, t-shirts and posters. Free UK delivery.',
     lede: 'For a 25th, 50th, 100th, 250th or 500th parkrun. Every gift carries their own finish count and the runs that got them there, not just a number anyone could have.',
     items: [
-      ['card', '#p/card', 'parkrun-milestone-card', 'A card', 'Their finish count, tour map or key stats on the front. Blank inside, with an envelope.'],
-      ['mug', '#p/mug', 'parkrun-mug-number', 'A mug', 'The finish count on a race number, with their stats and map round the rest.'],
-      ['tee-number', '#p/tee-number', 'parkrun-t-shirt-varsity', 'A varsity t-shirt', 'The milestone in big outlined numbers, with their name arched over it.'],
-      ['poster', '#p/poster', 'parkrun-poster', 'A poster', 'Every finish up to the milestone, every time, and a map of where they ran.']],
-    faq: [['When should I order?', 'The design counts the results published on the day we make it, usually within a day of your order. For a gift that says 100, order once the 100th result is up. To have something on the day itself, a <a href="parkrun-gift-voucher.html">gift voucher</a> works better.'], ['Does it have to be a round number?', 'No. It prints whatever their count is.'], ['What do you need from me?', SAME], ['When will it arrive?', WHEN], ['Are these official parkrun milestone items?', OFFICIAL]] },
+      ['card', '#p/card', 'parkrun-100-card', 'A card', 'Their finish count, tour map or key stats on the front. Blank inside, with an envelope.'],
+      ['mug', '#p/mug', 'parkrun-100-mug', 'A mug', 'The finish count on a race number, with their stats and map round the rest.'],
+      ['tee-number', '#p/tee-number', 'parkrun-100-t-shirt', 'A varsity t-shirt', 'The milestone in big outlined numbers, with their name arched over it.'],
+      ['poster', '#p/poster', 'parkrun-100-poster', 'A poster', 'Every finish up to the milestone, every time, and a map of where they ran.']],
+    faq: [['When should I order?', 'The design counts the results published on the day we make it, usually within a day of your order. For a gift that says 100, order once the 100th result is up. The <a href="parkrun-milestone-calculator.html">milestone calculator</a> shows which Saturday that should be. To have something on the day itself, a <a href="parkrun-gift-voucher.html">gift voucher</a> works better.'], ['Does it have to be a round number?', 'No. It prints whatever their count is.'], ['What do you need from me?', SAME], ['When will it arrive?', WHEN], ['Are these official parkrun milestone items?', OFFICIAL]] },
   { file: '2026-parkruns.html', nav: '2026', title: 'Their 2026 in parkruns: T-Shirt, Mug or Poster', h1: 'Their 2026 in parkruns',
     desc: 'One year of parkruns on a t-shirt, mug or poster: every date and venue from 2026, made from the runner’s own results. From {mug}, free UK delivery.',
     lede: 'The year is finished, so put it on something. We take only their 2026 parkruns and build the gift from those: how many, where, and how fast.',
@@ -72,7 +76,60 @@ const PAGES = [
     lede: 'Good when you need something quickly, or don’t know their home parkrun. They choose the gift, and we make it from their own results.',
     product: 'voucher-30',
     items: [['voucher-30', '#p/voucher-30', 'parkrun-gift-voucher', '£30 or £50', 'Their name is printed on it with a one-use code. £30 covers a mug, a t-shirt or the A3 poster; £50 covers the A4 framed poster or the poster and mug set.']],
-    faq: [['How does it reach me?', 'By email, usually by the next morning, as a printable A5 voucher. Print it or forward it. Nothing is posted.'], ['How long does it last?', '12 months. It’s spent in one order on anything in the shop.'], ['Can I get a refund?', 'Yes, within 14 days of buying it if it hasn’t been used. See the <a href="terms.html#vouchers">voucher terms</a>.'], ['Can it be spent in parkrun’s own shop?', 'No. It’s for Run Milestone Gifts only. We’re an unofficial fan project, not affiliated with or endorsed by parkrun.']] }
+    faq: [['How does it reach me?', 'By email, usually by the next morning, as a printable A5 voucher. Print it or forward it. Nothing is posted.'], ['How long does it last?', '12 months. It’s spent in one order on anything in the shop.'], ['Can I get a refund?', 'Yes, within 14 days of buying it if it hasn’t been used. See the <a href="terms.html#vouchers">voucher terms</a>.'], ['Can it be spent in parkrun’s own shop?', 'No. It’s for Run Milestone Gifts only. We’re an unofficial fan project, not affiliated with or endorsed by parkrun.']] },
+  { file: 'parkrun-gifts-for-her-and-him.html', nav: 'For her or him', title: 'parkrun Gifts for Her or Him: Mum, Dad, Wife, Husband', h1: 'parkrun gifts for her or him',
+    desc: 'Personal gifts for a mum, dad, wife, husband or friend who does parkrun, made from their own results. Mugs {mug}, t-shirts {tee-map}, posters {poster}. Free UK delivery.',
+    cta: 'See all the gifts',
+    lede: 'The same results make a different gift depending on who it’s for. Here’s what suits whom, and when to order for the days that matter.',
+    items: [
+      ['mug', '#p/mug', 'parkrun-mug-stats', 'For a mum or dad: the mug', 'Used every day, and the map gives them something to show people.'],
+      ['tee-map', '#p/tee-map', 'parkrun-t-shirt-tour', 'For a wife or husband: the tour t-shirt', 'Their name like a band’s, with everywhere they’ve run listed underneath. S to XXL.'],
+      ['both', '#p/both', 'parkrun-poster-and-mug', 'For a big birthday: poster and mug', 'Every finish on the wall and the headline numbers on the desk.'],
+      ['voucher-30', '#p/voucher-30', 'parkrun-gift-voucher', 'For someone you don’t want to ask: a voucher', 'They pick the gift and add their own details.']],
+    faq: [['When should I order for Mother’s Day?', 'Mother’s Day in the UK is Sunday 7 March 2027. Gifts usually arrive within a week, so order by Wednesday 24 February to leave room for slow post.'], ['And Father’s Day?', 'Sunday 20 June 2027. Order by Wednesday 9 June.'], ['How do I order without giving it away?', 'You need their name and home parkrun, and you probably know both. Their results are public, so there’s nothing to ask them for.'], ['What if I get their home parkrun wrong?', 'If we can’t find them, we email you before making anything.'], ['When will it arrive?', WHEN], ['Is this made by parkrun?', OFFICIAL]] },
+  { file: 'parkrun-tourist-gifts.html', nav: 'Tourists', title: 'parkrun Tourist Gifts: Alphabet Poster and Tour T-Shirt', h1: 'Gifts for a parkrun tourist',
+    desc: 'For someone who collects parkruns: an A3 poster of their alphabet and other challenges, a tour t-shirt and a tote with every venue on. Made from their own results.',
+    lede: 'For the person who plans holidays around a Saturday morning. Each of these is about where they’ve been, not how fast they were.',
+    product: 'challenge',
+    items: [
+      ['challenge', '#p/challenge', 'parkrun-alphabet-poster', 'Challenge poster', 'A tile for every letter with the parkrun that ticked it off, plus stopwatch bingo, the Cowell Club, Pirates and more.'],
+      ['tee-map', '#p/tee-map', 'parkrun-t-shirt-tour', 'Tour t-shirt', 'A map, then every venue listed with how many times they’ve been.'],
+      ['tote-map', '#p/tote-map', 'parkrun-tote-bag', 'Tour tote bag', 'The same tour design on a bag, for the cake run afterwards.']],
+    faq: [['Do they need to have finished the alphabet?', 'No. Letters they haven’t done are left blank, and the poster says how many they’ve got.'], ['How many places do they need for the map?', 'There’s no minimum, but these look best from about ten different parkruns.'], ['Can I see which letters they have left?', 'Use the free <a href="parkrun-alphabet.html">alphabet finder</a>: it shows the nearest parkrun for every letter.'], ['What do you need from me?', SAME], ['When will it arrive?', WHEN], ['Is this made by parkrun?', OFFICIAL]] },
+  { file: 'small-parkrun-gifts.html', nav: 'Under £20', title: 'Small parkrun Gifts Under £20: Mugs, Coasters, Cards', h1: 'Small parkrun gifts under £20',
+    desc: 'parkrun gifts under £20, each made from the runner’s own results: cards {card}, coasters {coaster}, mugs {mug} and tote bags {tote-map}. Free UK delivery included.',
+    lede: 'Everything here is under £20 with delivery included, and still made from one runner’s own results.',
+    items: [
+      ['card', '#p/card', 'parkrun-milestone-card', 'A card', '7 × 5 inches, blank inside, with an envelope.'],
+      ['coaster', '#p/coaster', 'parkrun-coaster', 'A coaster', 'Their map, key stats or finish count.'],
+      ['mug', '#p/mug', 'parkrun-mug-map', 'A mug', '11oz, printed all the way round with stats, map and finish count.'],
+      ['tote-map', '#p/tote-map', 'parkrun-tote-bag', 'A tote bag', 'Every venue listed like tour dates, in black or natural canvas.']],
+    faq: [['Is delivery really included?', 'Yes, to any UK address. The price you see is the price you pay.'], ['Can I send one straight to them?', 'Yes. Put their address in as the delivery address at checkout. The picture of the design comes to you, not them.'], ['What do you need from me?', SAME], ['When will it arrive?', WHEN], ['Is this made by parkrun?', OFFICIAL]] },
+  { file: 'parkrun-gift-ideas.html', nav: 'Gift ideas', title: 'parkrun Gift Ideas: 9 Presents a parkrunner Will Use', h1: 'parkrun gift ideas',
+    desc: 'Nine ideas for someone who does parkrun, from free to £60: a new parkrun together, an official milestone shirt, a barcode wristband, or a gift made from their results.',
+    cta: 'See all the gifts',
+    lede: 'Nine ideas, from free upwards. We make four of them. The rest are here because they’re good.',
+    items: [
+      ['mug', '#p/mug', 'parkrun-mug-stats', 'Their results on a mug', 'Places run, kilometres and fastest time, with a map and their finish count.'],
+      ['poster', '#p/poster', 'parkrun-poster', 'Every finish on a poster', 'Good for a 100th or a big birthday. Also comes framed.'],
+      ['tee-map', '#p/tee-map', 'parkrun-t-shirt-tour', 'A tour t-shirt', 'Everywhere they’ve run, listed like a band’s dates.'],
+      ['card', '#p/card', 'parkrun-100-card', 'A card with their number on', 'For a milestone when you don’t want to spend much.']],
+    extra: `
+  <section class="wrap faq">
+    <h2>Five we don’t sell</h2>
+    <h3>An official milestone t-shirt</h3>
+    <p>If they’ve reached 25, 50, 100, 250, 500 or 1,000 and don’t have the shirt yet, that’s probably the one they want. Get it from <a href="https://shop.parkrun.com/">parkrun’s own shop</a>.</p>
+    <h3>A barcode they can’t forget</h3>
+    <p>No barcode, no time. A wristband or a tag for their keys with their barcode on solves it. Look for one that lets you enter their parkrun ID.</p>
+    <h3>A weekend at a parkrun they’ve never done</h3>
+    <p>Pick a letter they’re missing with the <a href="parkrun-alphabet.html">alphabet finder</a>, book somewhere to stay on the Friday, and buy breakfast after.</p>
+    <h3>Company</h3>
+    <p>If you’ve never been, go with them. It’s free, you can walk it, and someone always finishes after you: there’s a volunteer whose job is to be last.</p>
+    <h3>Something warm for the start line</h3>
+    <p>A changing robe, a good pair of gloves or a flask. January start lines are cold.</p>
+  </section>`,
+    faq: [['What’s a good gift for a 50th or 100th parkrun?', 'Something with the number on it. See <a href="parkrun-milestone-gifts.html">milestone gifts</a>, or work out the date with the <a href="parkrun-milestone-calculator.html">milestone calculator</a>.'], ['I don’t know their parkrun ID. Is that a problem?', SAME], ['I need it this week. What can I get?', 'A <a href="parkrun-gift-voucher.html">gift voucher</a>, which we email, usually by the next morning.'], ['Are you part of parkrun?', OFFICIAL]] },
+  ALPHABET, MILESTONE
 ];
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -128,7 +185,15 @@ const CARRY = `(function () {
   document.querySelectorAll('a[href^="./#p/"], a[href="./#gifts"]').forEach(function (a) { a.href = './?' + q + a.hash; });
 })();`;
 
+/* The venue list for the alphabet finder: the same places as geo.json, with only the land around the UK. */
+function writeVenues() {
+  const g = JSON.parse(fs.readFileSync(path.join(ROOT, 'geo.json'), 'utf8')), near = p => { let a = 180, b = -180, c = 90, d = -90; for (let i = 0; i < p.length; i += 2) { a = Math.min(a, p[i]); b = Math.max(b, p[i]); c = Math.min(c, p[i + 1]); d = Math.max(d, p[i + 1]); } return b > -11 && a < 2.5 && a > -11 && d > 49 && c < 61; };
+  fs.writeFileSync(path.join(ROOT, 'venues.json'), JSON.stringify({ asOf: VENUES_AS_OF, countries: g.c, venues: g.e, land: g.land.filter(near) }));
+  return alphabetFacts(g.e.map(e => [e[0], e[1], e[2], g.c[e[3]]]), VENUES_AS_OF);
+}
+
 function build(P, pages) {
+  const facts = writeVenues();
   const gbp = id => { const p = P[id]; if (!p) throw new Error('No product ' + id); return '£' + (p.price / 100).toFixed(2).replace(/\.00$/, ''); };
   const fill = s => s.replace(/\{([a-z0-9-]+)\}/g, (_, id) => gbp(id));
   for (const pg of pages) {
@@ -162,7 +227,7 @@ function build(P, pages) {
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')}</script>
 <style>
-${CSS}
+${CSS}${pg.html ? TOOL_CSS : ''}
 </style>
 </head>
 <body>
@@ -171,16 +236,16 @@ ${CSS}
   <section class="wrap intro">
     <h1>${esc(pg.h1)}</h1>
     <p class="lede">${fill(pg.lede)}</p>
-    <p><a class="btn" href="./${first[1]}">${pg.product && P[pg.product].kind !== 'voucher' ? 'Choose yours, ' + gbp(pg.product) : pg.product ? 'Choose a voucher' : 'Start with the ' + esc(first[3].replace(/^An? /, ''))}</a></p>
-    <p class="sub">${pg.product && P[pg.product].kind === 'voucher' ? 'Emailed to you. Nothing is posted.' : 'Made to order in the UK. Free UK delivery.'}</p>
-  </section>
+${pg.html ? '' : `    <p><a class="btn" href="./${pg.cta ? '#gifts' : first[1]}">${pg.cta ? esc(pg.cta) : pg.product && P[pg.product].kind !== 'voucher' ? 'Choose yours, ' + gbp(pg.product) : pg.product ? 'Choose a voucher' : 'Start with the ' + esc(first[3].replace(/^An? /, ''))}</a></p>
+    <p class="sub">${pg.product && P[pg.product].kind === 'voucher' ? 'Emailed to you. Nothing is posted.' : 'Made to order in the UK. Free UK delivery.'}</p>`}
+  </section>${pg.html || ''}${pg === ALPHABET ? facts.html : ''}
   <section class="wrap">
-    <div class="grid${pg.items.length === 1 ? ' one' : ''}">
+${pg.html ? '    <h2>' + (pg === ALPHABET ? 'Done a few letters?' : 'For when the day comes') + '</h2>\n' : ''}    <div class="grid${pg.items.length === 1 ? ' one' : ''}">
 ${pg.items.map((i, n) => `      <a class="item" href="./${i[1]}"><img src="img/${i[2]}.jpg" width="800" height="800" alt="${esc(i[3] + ': example ' + P[i[0]].name.toLowerCase() + (P[i[0]].kind === 'voucher' ? '' : ' made from a made-up runner’s parkrun results'))}"${n ? ' loading="lazy"' : ''}><div><h3>${esc(i[3])}</h3><p>${fill(i[4])}</p><p class="go">${P[i[0]].fromPrice ? 'From ' : ''}${gbp(i[0])} →</p></div></a>`).join('\n')}
     </div>
     <p class="sub" style="margin-top:12px">${pg.product && P[pg.product].kind === 'voucher' ? 'Example voucher. Yours has their name and a real code.' : 'Pictures show a made-up runner. Yours is built from the real results.'}</p>
   </section>
-  <section class="wrap faq">
+${pg.extra ? fill(pg.extra).replace(/^\n/, '') + '\n' : ''}  <section class="wrap faq">
     <h2>Questions</h2>
 ${pg.faq.map(f => `    <h3>${esc(f[0])}</h3>\n    <p>${fill(f[1])}</p>`).join('\n')}
   </section>
@@ -196,7 +261,7 @@ ${pages.filter(o => o !== pg).map(o => `      <li><a href="${o.file}">${esc(o.h1
   <p><strong>Run Milestone Gifts</strong> is an unofficial fan project, not affiliated with or endorsed by parkrun.</p>
   <p><a href="terms.html">Terms, returns and privacy</a> · <a href="mailto:kyle.rundstrom@gmail.com">kyle.rundstrom@gmail.com</a></p>
 </footer>
-<script>${CARRY.replace('PAGE', pg.file.replace('.html', ''))}</script>
+<script>${CARRY.replace('PAGE', pg.file.replace('.html', ''))}</script>${pg.script ? '\n<script>' + pg.script + '</script>' : ''}
 <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "fcc89a5ea78d45009370f6b307a01034"}'></script>
 </body>
 </html>
@@ -224,8 +289,11 @@ ${pages.filter(o => o !== pg).map(o => `      <li><a href="${o.file}">${esc(o.h1
     if (!process.argv.includes('--no-images')) {
       fs.mkdirSync(path.join(ROOT, 'img'), { recursive: true });
       for (const [name, a] of Object.entries(PICS)) {
-        const data = await page.evaluate(([id, skin, view, year]) => {
+        const data = await page.evaluate(([id, skin, view, year, n]) => {
+          const fresh = () => { for (const k in artCache) delete artCache[k]; };
+          const whole = example(); if (n) { state.S = summarise(enrich(parseResults(EXAMPLE.text).runs.slice(0, n), state.geo), null); fresh(); }
           const c = document.createElement('canvas'); drawProduct(c, byId(id), skin, view, year);
+          if (n) { state.S = whole; fresh(); }
           const o = document.createElement('canvas'); o.width = o.height = 800; const g = o.getContext('2d');
           g.fillStyle = tileBack(skin); g.fillRect(0, 0, 800, 800); const s = Math.min(800 / c.width, 800 / c.height);
           g.imageSmoothingQuality = 'high'; g.drawImage(c, (800 - c.width * s) / 2, (800 - c.height * s) / 2, c.width * s, c.height * s);
